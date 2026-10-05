@@ -1,0 +1,52 @@
+table 'build_info'
+
+	column 'window_start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: window_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'window_end'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: window_end
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'holdings_start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: holdings_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'navall_snapshot'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: navall_snapshot
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'threshold_main'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: threshold_main
+
+	column 'generated_at'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: generated_at
+
+	partition 'build_info' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("build_info"),
+				    Typed = Table.TransformColumnTypes(Source, {{"window_start", type date}, {"window_end", type date}, {"holdings_start", type date}, {"navall_snapshot", type date}, {"threshold_main", type number}, {"generated_at", type text}}, "en-US")
+				in
+				    Typed

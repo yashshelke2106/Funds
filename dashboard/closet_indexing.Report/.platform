@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "closet_indexing"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "af722bf6-03e2-58e6-9de3-c6568adb6018"
+  }
+}

@@ -1,0 +1,41 @@
+table 'fact_variant'
+
+	column 'fund_id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: fund_id
+
+	column 'class_variant'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: class_variant
+
+	column 'threshold'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: threshold
+
+	column 'active_share_version'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: active_share_version
+
+	column 'underperformance'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: underperformance
+
+	column 'agrees_with_main'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: agrees_with_main
+
+	partition 'fact_variant' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fact_variant"),
+				    Typed = Table.TransformColumnTypes(Source, {{"fund_id", type text}, {"class_variant", type text}, {"threshold", type number}, {"active_share_version", type text}, {"underperformance", type text}, {"agrees_with_main", type logical}}, "en-US")
+				in
+				    Typed

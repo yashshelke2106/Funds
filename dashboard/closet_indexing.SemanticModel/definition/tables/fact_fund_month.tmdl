@@ -1,0 +1,87 @@
+table 'fact_fund_month'
+
+	column 'fund_id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: fund_id
+
+	column 'available_from'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: available_from
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'active_share_main'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: active_share_main
+
+	column 'active_share_equity_only'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: active_share_equity_only
+
+	column 'n_holdings_main'
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: n_holdings_main
+
+	column 'dropped_main'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: dropped_main
+
+	column 'option_net'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: option_net
+
+	column 'no_isin_weight'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: no_isin_weight
+
+	column 'within_part'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: within_part
+
+	column 'out_part'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: out_part
+
+	column 'out_of_index_weight'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: out_of_index_weight
+
+	column 'turnover_main'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: turnover_main
+
+	column 'turnover_equity_only'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: turnover_equity_only
+
+	column 'month_start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'fact_fund_month' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fact_fund_month"),
+				    Typed = Table.TransformColumnTypes(Source, {{"fund_id", type text}, {"available_from", type date}, {"active_share_main", type number}, {"active_share_equity_only", type number}, {"n_holdings_main", Int64.Type}, {"dropped_main", type number}, {"option_net", type number}, {"no_isin_weight", type number}, {"within_part", type number}, {"out_part", type number}, {"out_of_index_weight", type number}, {"turnover_main", type number}, {"turnover_equity_only", type number}, {"month_start", type date}}, "en-US")
+				in
+				    Typed

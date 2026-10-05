@@ -1,0 +1,28 @@
+table 'passive_floor'
+
+	column 'nifty50_etf_as'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: nifty50_etf_as
+
+	column 'index_plus_sleeve_as'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: index_plus_sleeve_as
+
+	column 'month_start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'passive_floor' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("passive_floor"),
+				    Typed = Table.TransformColumnTypes(Source, {{"nifty50_etf_as", type number}, {"index_plus_sleeve_as", type number}, {"month_start", type date}}, "en-US")
+				in
+				    Typed

@@ -5,6 +5,26 @@ Source: `data/powerbi/*.csv`, written by `python run_pipeline.py --offline` (ste
 the export before writing it (unique keys; every fund, date and plan in a fact table exists in its dimension).
 Refresh = re-run the pipeline, then Home > Refresh in Power BI.
 
+## 0. Fast path: open the generated project (D-061)
+
+`dashboard/closet_indexing.pbip` already contains everything in sections 1 and 2: the `DataFolder` parameter,
+`fnLoad`, the 12 typed queries, the 14 relationships, the date table, sort-by columns, the `Threshold` table and
+all 35 measures (in display folders, formatted). It contains **no visuals**: one empty page.
+
+1. Run `python run_pipeline.py --offline` so `data\powerbi\` exists.
+2. Double-click `dashboard\closet_indexing.pbip`. If Power BI Desktop will not open it, enable
+   File > Options > Preview features > "Power BI Project (.pbip) save option", restart, and try again.
+3. If the repo is not at `C:\Users\yashs\Documents\Project1`: Home > Transform data > Edit parameters >
+   `DataFolder` = full path of `data\powerbi\` with a trailing backslash.
+4. Home > Refresh. Then check the model before building anything (section 5, check 0).
+5. Build the pages from section 4 and save (Ctrl+S keeps the project format, which is what goes in git).
+   Also File > Save as > `closet_indexing.pbix` if a single file is wanted.
+
+`Threshold` here is an ordinary table (0.20 to 0.70 in steps of 0.01), not a what-if parameter: add it to a
+slicer and set the slicer style to **Single value**.
+Regenerate with `python -m src.export.pbip`. It refuses to run once the project exists, because regenerating
+discards the pages; `--force` overrides. If the project cannot be opened at all, use sections 1 and 2 by hand.
+
 ## 1. Load the data (once)
 
 1. **Parameter for the folder.** Home > Transform data > Manage Parameters > New: name `DataFolder`, type Text,
@@ -121,6 +141,10 @@ Text boxes (from `README.md` / `DECISIONS.md`, kept short):
 - **Table:** `build_info` (window, NAV snapshot, threshold, generated at).
 
 ## 5. Acceptance checks (P6)
+0. **Model, before any visual** (only when using the generated project). After Refresh: no query errors;
+   Model view shows 14 relationships, all many-to-one, single direction; row counts in Table view equal the
+   `=== export ===` line of the pipeline (dim_fund 38, dim_date 1,096, fact_daily 51,621, fact_ter_daily 52,822,
+   fact_rolling 3,648, fact_fund_month 204, fact_variant 960); a card with `[Funds Classified]` shows 17.
 1. Page 1 cards equal `data/analysis/class_summary.csv`: Funds Classified = 17; Closet Funds = closet + closet
    underperforming funds (10); Closet Underperforming = 1; Annual Fee Gap Closet = the sum of
    `annual_fee_gap_rs_crore_at_q4fy26_aaum` over those two rows.

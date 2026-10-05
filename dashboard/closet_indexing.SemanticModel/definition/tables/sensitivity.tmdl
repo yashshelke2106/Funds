@@ -1,0 +1,50 @@
+table 'sensitivity'
+
+	column 'threshold'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: threshold
+
+	column 'threshold_value'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: threshold_value
+
+	column 'active_share'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: active_share
+
+	column 'underperformance'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: underperformance
+
+	column 'truly_active'
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: truly_active
+
+	column 'closet'
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: closet
+
+	column 'closet_underperforming'
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: closet_underperforming
+
+	column 'not_classified'
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: not_classified
+
+	partition 'sensitivity' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("sensitivity"),
+				    Typed = Table.TransformColumnTypes(Source, {{"threshold", type number}, {"threshold_value", type number}, {"active_share", type text}, {"underperformance", type text}, {"truly_active", Int64.Type}, {"closet", Int64.Type}, {"closet_underperforming", Int64.Type}, {"not_classified", Int64.Type}}, "en-US")
+				in
+				    Typed

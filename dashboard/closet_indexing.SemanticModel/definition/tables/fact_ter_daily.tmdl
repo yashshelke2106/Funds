@@ -1,0 +1,60 @@
+table 'fact_ter_daily'
+
+	column 'fund_id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: fund_id
+
+	column 'plan'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: plan
+
+	column 'date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'ter_fund'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: ter_fund
+
+	column 'total_ex_costs'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: total_ex_costs
+
+	column 'format'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: format
+
+	column 'filled'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: filled
+
+	column 'ter_comparator'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: ter_comparator
+
+	column 'ter_gap_pp'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: ter_gap_pp
+
+	partition 'fact_ter_daily' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fact_ter_daily"),
+				    Typed = Table.TransformColumnTypes(Source, {{"fund_id", type text}, {"plan", type text}, {"date", type date}, {"ter_fund", type number}, {"total_ex_costs", type number}, {"format", type text}, {"filled", type logical}, {"ter_comparator", type number}, {"ter_gap_pp", type number}}, "en-US")
+				in
+				    Typed

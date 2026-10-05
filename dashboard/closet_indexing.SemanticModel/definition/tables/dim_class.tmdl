@@ -1,0 +1,32 @@
+table 'dim_class'
+
+	column 'class_main'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: class_main
+
+	column 'class_sort'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: class_sort
+
+	column 'class_label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: class_label
+		sortByColumn: 'class_sort'
+
+	column 'class_description'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: class_description
+
+	partition 'dim_class' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_class"),
+				    Typed = Table.TransformColumnTypes(Source, {{"class_main", type text}, {"class_sort", Int64.Type}, {"class_label", type text}, {"class_description", type text}}, "en-US")
+				in
+				    Typed

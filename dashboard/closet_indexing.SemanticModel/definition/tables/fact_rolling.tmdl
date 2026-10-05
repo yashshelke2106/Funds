@@ -1,0 +1,95 @@
+table 'fact_rolling'
+
+	column 'fund_id'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: fund_id
+
+	column 'role'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: role
+
+	column 'plan'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: plan
+
+	column 'month_end'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'window'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: window
+
+	column 'n_obs'
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: n_obs
+
+	column 'status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column 'fund_return'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: fund_return
+
+	column 'bench_return'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: bench_return
+
+	column 'fund_return_ann'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: fund_return_ann
+
+	column 'bench_return_ann'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: bench_return_ann
+
+	column 'excess_ann'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: excess_ann
+
+	column 'tracking_error'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: tracking_error
+
+	column 'info_ratio'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: info_ratio
+
+	column 'te_one_day_only'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: te_one_day_only
+
+	column 'n_multi_day'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: n_multi_day
+
+	partition 'fact_rolling' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fact_rolling"),
+				    Typed = Table.TransformColumnTypes(Source, {{"fund_id", type text}, {"role", type text}, {"plan", type text}, {"month_end", type date}, {"window", type text}, {"n_obs", Int64.Type}, {"status", type text}, {"fund_return", type number}, {"bench_return", type number}, {"fund_return_ann", type number}, {"bench_return_ann", type number}, {"excess_ann", type number}, {"tracking_error", type number}, {"info_ratio", type number}, {"te_one_day_only", type number}, {"n_multi_day", type number}}, "en-US")
+				in
+				    Typed

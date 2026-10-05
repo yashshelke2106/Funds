@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "fnLoad", "dim_fund", "dim_date", "dim_class", "dim_plan", "fact_fund_month", "fact_rolling", "fact_daily", "fact_ter_daily", "fact_variant", "sensitivity", "passive_floor", "build_info", "Threshold", "_Measures"]
+
+ref table 'dim_fund'
+ref table 'dim_date'
+ref table 'dim_class'
+ref table 'dim_plan'
+ref table 'fact_fund_month'
+ref table 'fact_rolling'
+ref table 'fact_daily'
+ref table 'fact_ter_daily'
+ref table 'fact_variant'
+ref table 'sensitivity'
+ref table 'passive_floor'
+ref table 'build_info'
+ref table 'Threshold'
+ref table '_Measures'

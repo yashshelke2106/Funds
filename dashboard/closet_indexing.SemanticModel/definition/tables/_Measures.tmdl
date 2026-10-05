@@ -1,0 +1,187 @@
+table '_Measures'
+
+	measure 'Threshold Value' = SELECTEDVALUE ( 'Threshold'[Threshold], 0.40 )
+		formatString: 0.00
+		displayFolder: Robustness
+
+	measure 'Funds Classified' = CALCULATE ( COUNTROWS ( dim_fund ), dim_fund[has_holdings] = TRUE () )
+		formatString: 0
+		displayFolder: Counts
+
+	measure 'Closet Funds' = CALCULATE ( COUNTROWS ( dim_fund ), dim_fund[class_main] IN { "closet", "closet_underperforming" } )
+		formatString: 0
+		displayFolder: Counts
+
+	measure 'Closet Underperforming Funds' = CALCULATE ( COUNTROWS ( dim_fund ), dim_fund[class_main] = "closet_underperforming" )
+		formatString: 0
+		displayFolder: Counts
+
+	measure 'Truly Active Funds' = CALCULATE ( COUNTROWS ( dim_fund ), dim_fund[class_main] = "truly_active" )
+		formatString: 0
+		displayFolder: Counts
+
+	measure 'Funds Not Classified' = CALCULATE ( COUNTROWS ( dim_fund ), dim_fund[class_main] = "not_classified" )
+		formatString: 0
+		displayFolder: Counts
+
+	measure 'Annual Fee Gap Closet (Rs cr)' =
+			CALCULATE (
+			    SUM ( dim_fund[annual_cost_rs_crore_at_q4fy26_aaum] ),
+			    dim_fund[class_main] IN { "closet", "closet_underperforming" }
+			)
+		formatString: #,0
+		displayFolder: Fees
+
+	measure 'Annual Fee Gap (Rs cr)' = SUM ( dim_fund[annual_cost_rs_crore_at_q4fy26_aaum] )
+		formatString: #,0
+		displayFolder: Fees
+
+	measure 'Fee Gap pp (avg)' = AVERAGE ( dim_fund[gap_pp_regular_vs_bandhan] )
+		formatString: 0.00
+		displayFolder: Fees
+
+	measure 'Fee per Rs 1 lakh, 2y (avg)' = AVERAGE ( dim_fund[rs_per_lakh_regular_vs_bandhan] )
+		formatString: #,0
+		displayFolder: Fees
+
+	measure 'Regular AUM (Rs cr)' = SUM ( dim_fund[regular_aaum_crore] )
+		formatString: #,0
+		displayFolder: Fees
+
+	measure 'Active Share (12m avg)' = AVERAGE ( dim_fund[active_share_main_mean] )
+		formatString: 0.0%
+		displayFolder: Fund metrics
+
+	measure 'Excess Regular 24m' = AVERAGE ( dim_fund[excess_regular_24m] )
+		formatString: 0.00%
+		displayFolder: Fund metrics
+
+	measure 'Excess Regular 12m' = AVERAGE ( dim_fund[excess_regular_12m] )
+		formatString: 0.00%
+		displayFolder: Fund metrics
+
+	measure 'Excess Direct 24m' = AVERAGE ( dim_fund[excess_direct_24m] )
+		formatString: 0.00%
+		displayFolder: Fund metrics
+
+	measure 'Alpha Regular 24m' = AVERAGE ( dim_fund[alpha_ann_regular_24m] )
+		formatString: 0.00%
+		displayFolder: Fund metrics
+
+	measure 'Tracking Error 24m' = AVERAGE ( dim_fund[tracking_error_24m] )
+		formatString: 0.00%
+		displayFolder: Fund metrics
+
+	measure 'Turnover (monthly avg)' = AVERAGE ( dim_fund[turnover_main_mean] )
+		formatString: 0.00%
+		displayFolder: Fund metrics
+
+	measure 'Main Label Agreement' =
+			VAR a = SUM ( dim_fund[agreement_at_main_threshold] )
+			VAR n = SUM ( dim_fund[n_variants_at_main_threshold] )
+			RETURN DIVIDE ( a, n )
+		formatString: 0%
+		displayFolder: Robustness
+
+	measure 'Passive Floor (80% index + 20% outside)' = AVERAGE ( passive_floor[index_plus_sleeve_as] )
+		formatString: 0.0%
+		displayFolder: Passive floors
+
+	measure 'Nifty 50 ETF Active Share' = AVERAGE ( passive_floor[nifty50_etf_as] )
+		formatString: 0.0%
+		displayFolder: Passive floors
+
+	measure 'Closet at Threshold' =
+			COUNTROWS (
+			    FILTER ( dim_fund, dim_fund[has_holdings] = TRUE () && dim_fund[active_share_main_mean] < [Threshold Value] )
+			)
+		formatString: 0
+		displayFolder: Robustness
+
+	measure 'Closet Underperforming at Threshold' =
+			COUNTROWS (
+			    FILTER (
+			        dim_fund,
+			        dim_fund[has_holdings] = TRUE ()
+			            && dim_fund[active_share_main_mean] < [Threshold Value]
+			            && dim_fund[excess_regular_24m] < 0
+			    )
+			)
+		formatString: 0
+		displayFolder: Robustness
+
+	measure 'Truly Active at Threshold' = [Funds Classified] - [Closet at Threshold]
+		formatString: 0
+		displayFolder: Robustness
+
+	measure 'Class at Threshold' =
+			VAR a = SELECTEDVALUE ( dim_fund[active_share_main_mean] )
+			VAR x = SELECTEDVALUE ( dim_fund[excess_regular_24m] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT HASONEVALUE ( dim_fund[fund_id] ), BLANK (),
+			        ISBLANK ( a ), "Not classified",
+			        a >= [Threshold Value], "Truly active",
+			        x < 0, "Closet + underperforming",
+			        "Closet"
+			    )
+		displayFolder: Robustness
+
+	measure 'Fund Growth of 100' = IF ( HASONEVALUE ( dim_fund[fund_id] ) && HASONEVALUE ( dim_plan[plan] ), AVERAGE ( fact_daily[fund_growth_100] ) )
+		formatString: 0.0
+		displayFolder: Time series
+
+	measure 'Index Growth of 100' = IF ( HASONEVALUE ( dim_fund[fund_id] ) && HASONEVALUE ( dim_plan[plan] ), AVERAGE ( fact_daily[bench_growth_100] ) )
+		formatString: 0.0
+		displayFolder: Time series
+
+	measure 'Active Share (month)' = AVERAGE ( fact_fund_month[active_share_main] )
+		formatString: 0.0%
+		displayFolder: Time series
+
+	measure 'Out-of-Index Weight (month)' = AVERAGE ( fact_fund_month[out_of_index_weight] )
+		formatString: 0.0%
+		displayFolder: Time series
+
+	measure 'Rolling Tracking Error' = CALCULATE ( AVERAGE ( fact_rolling[tracking_error] ), fact_rolling[status] = "ok" )
+		formatString: 0.00%
+		displayFolder: Time series
+
+	measure 'Rolling Excess Return' = CALCULATE ( AVERAGE ( fact_rolling[excess_ann] ), fact_rolling[status] = "ok" )
+		formatString: 0.00%
+		displayFolder: Time series
+
+	measure 'Fund TER pp' = AVERAGE ( fact_ter_daily[ter_fund] )
+		formatString: 0.00
+		displayFolder: Fees
+
+	measure 'Index Fund TER pp' = AVERAGE ( fact_ter_daily[ter_comparator] )
+		formatString: 0.00
+		displayFolder: Fees
+
+	measure 'TER Gap pp' = AVERAGE ( fact_ter_daily[ter_gap_pp] )
+		formatString: 0.00
+		displayFolder: Fees
+
+	measure 'Variant Agreement %' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( fact_variant ), fact_variant[agrees_with_main] = TRUE () ),
+			    COUNTROWS ( fact_variant )
+			)
+		formatString: 0%
+		displayFolder: Robustness
+
+	column 'Placeholder'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition '_Measures' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source

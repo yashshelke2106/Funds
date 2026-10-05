@@ -1,0 +1,55 @@
+relationship 'fact_fund_month_fund_id__dim_fund'
+	fromColumn: 'fact_fund_month'.'fund_id'
+	toColumn: 'dim_fund'.'fund_id'
+
+relationship 'fact_rolling_fund_id__dim_fund'
+	fromColumn: 'fact_rolling'.'fund_id'
+	toColumn: 'dim_fund'.'fund_id'
+
+relationship 'fact_daily_fund_id__dim_fund'
+	fromColumn: 'fact_daily'.'fund_id'
+	toColumn: 'dim_fund'.'fund_id'
+
+relationship 'fact_ter_daily_fund_id__dim_fund'
+	fromColumn: 'fact_ter_daily'.'fund_id'
+	toColumn: 'dim_fund'.'fund_id'
+
+relationship 'fact_variant_fund_id__dim_fund'
+	fromColumn: 'fact_variant'.'fund_id'
+	toColumn: 'dim_fund'.'fund_id'
+
+relationship 'fact_daily_date__dim_date'
+	fromColumn: 'fact_daily'.'date'
+	toColumn: 'dim_date'.'date'
+
+relationship 'fact_ter_daily_date__dim_date'
+	fromColumn: 'fact_ter_daily'.'date'
+	toColumn: 'dim_date'.'date'
+
+relationship 'fact_rolling_month_end__dim_date'
+	fromColumn: 'fact_rolling'.'month_end'
+	toColumn: 'dim_date'.'date'
+
+relationship 'fact_fund_month_month_start__dim_date'
+	fromColumn: 'fact_fund_month'.'month_start'
+	toColumn: 'dim_date'.'date'
+
+relationship 'passive_floor_month_start__dim_date'
+	fromColumn: 'passive_floor'.'month_start'
+	toColumn: 'dim_date'.'date'
+
+relationship 'fact_daily_plan__dim_plan'
+	fromColumn: 'fact_daily'.'plan'
+	toColumn: 'dim_plan'.'plan'
+
+relationship 'fact_rolling_plan__dim_plan'
+	fromColumn: 'fact_rolling'.'plan'
+	toColumn: 'dim_plan'.'plan'
+
+relationship 'fact_ter_daily_plan__dim_plan'
+	fromColumn: 'fact_ter_daily'.'plan'
+	toColumn: 'dim_plan'.'plan'
+
+relationship 'dim_fund_class_main__dim_class'
+	fromColumn: 'dim_fund'.'class_main'
+	toColumn: 'dim_class'.'class_main'

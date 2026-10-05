@@ -1,0 +1,17 @@
+table 'Threshold'
+
+	column 'Threshold'
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: Threshold
+
+	partition 'Threshold' = m
+		mode: import
+		source =
+				let
+				    Steps = List.Transform({20..70}, each _ / 100),
+				    Source = Table.FromList(Steps, Splitter.SplitByNothing(), {"Threshold"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"Threshold", type number}})
+				in
+				    Typed

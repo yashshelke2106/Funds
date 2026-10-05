@@ -1,0 +1,27 @@
+table 'dim_plan'
+
+	column 'plan'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan
+
+	column 'plan_label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan_label
+		sortByColumn: 'plan_sort'
+
+	column 'plan_sort'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: plan_sort
+
+	partition 'dim_plan' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_plan"),
+				    Typed = Table.TransformColumnTypes(Source, {{"plan", type text}, {"plan_label", type text}, {"plan_sort", Int64.Type}}, "en-US")
+				in
+				    Typed

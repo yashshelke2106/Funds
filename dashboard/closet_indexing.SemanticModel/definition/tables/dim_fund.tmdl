@@ -1,0 +1,240 @@
+table 'dim_fund'
+
+	column 'fund_id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: fund_id
+
+	column 'role'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: role
+
+	column 'amc'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: amc
+
+	column 'scheme_name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scheme_name
+
+	column 'eligible'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: eligible
+
+	column 'report_group'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: report_group
+
+	column 'exclusion_reason'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: exclusion_reason
+
+	column 'active_share_main_mean'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: active_share_main_mean
+
+	column 'active_share_equity_only_mean'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: active_share_equity_only_mean
+
+	column 'tracking_error_24m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: tracking_error_24m
+
+	column 'turnover_main_mean'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: turnover_main_mean
+
+	column 'gap_pp_regular_vs_bandhan'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: gap_pp_regular_vs_bandhan
+
+	column 'rs_per_lakh_regular_vs_bandhan'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: rs_per_lakh_regular_vs_bandhan
+
+	column 'annual_cost_rs_crore_at_q4fy26_aaum'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: annual_cost_rs_crore_at_q4fy26_aaum
+
+	column 'within_part_mean'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: within_part_mean
+
+	column 'out_part_mean'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: out_part_mean
+
+	column 'out_of_index_weight_mean'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: out_of_index_weight_mean
+
+	column 'excess_direct_12m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: excess_direct_12m
+
+	column 'excess_direct_24m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: excess_direct_24m
+
+	column 'excess_regular_12m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: excess_regular_12m
+
+	column 'excess_regular_24m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: excess_regular_24m
+
+	column 'neg_share_12m_regular'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: neg_share_12m_regular
+
+	column 'n_12m_windows'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: n_12m_windows
+
+	column 'rolling12_majority_signal'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: rolling12_majority_signal
+
+	column 'alpha_ann_direct_24m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: alpha_ann_direct_24m
+
+	column 'alpha_ann_regular_24m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: alpha_ann_regular_24m
+
+	column 'beta_direct_24m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: beta_direct_24m
+
+	column 'beta_regular_24m'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: beta_regular_24m
+
+	column 'gap_pp_regular_vs_cheapest'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: gap_pp_regular_vs_cheapest
+
+	column 'gap_pp_regular_vs_average'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: gap_pp_regular_vs_average
+
+	column 'gap_pp_direct_vs_bandhan'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: gap_pp_direct_vs_bandhan
+
+	column 'gap_pp_regular_vs_bandhan_ex_costs'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: gap_pp_regular_vs_bandhan_ex_costs
+
+	column 'threshold_main'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: threshold_main
+
+	column 'stable_band_low'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: stable_band_low
+
+	column 'stable_band_high'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: stable_band_high
+
+	column 'class_main'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: class_main
+
+	column 'main_label_agreement'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: main_label_agreement
+
+	column 'n_variants'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: n_variants
+
+	column 'agreement_at_main_threshold'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: agreement_at_main_threshold
+
+	column 'n_variants_at_main_threshold'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: n_variants_at_main_threshold
+
+	column 'has_holdings'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_holdings
+
+	column 'regular_aaum_lakh'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: regular_aaum_lakh
+
+	column 'fund_ter_regular_mean'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: fund_ter_regular_mean
+
+	column 'comparator_ter_regular_mean'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: comparator_ter_regular_mean
+
+	column 'regular_aaum_crore'
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: regular_aaum_crore
+
+	column 'fund_label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: fund_label
+
+	partition 'dim_fund' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_fund"),
+				    Typed = Table.TransformColumnTypes(Source, {{"fund_id", type text}, {"role", type text}, {"amc", type text}, {"scheme_name", type text}, {"eligible", type logical}, {"report_group", type text}, {"exclusion_reason", type text}, {"active_share_main_mean", type number}, {"active_share_equity_only_mean", type number}, {"tracking_error_24m", type number}, {"turnover_main_mean", type number}, {"gap_pp_regular_vs_bandhan", type number}, {"rs_per_lakh_regular_vs_bandhan", type number}, {"annual_cost_rs_crore_at_q4fy26_aaum", type number}, {"within_part_mean", type number}, {"out_part_mean", type number}, {"out_of_index_weight_mean", type number}, {"excess_direct_12m", type number}, {"excess_direct_24m", type number}, {"excess_regular_12m", type number}, {"excess_regular_24m", type number}, {"neg_share_12m_regular", type number}, {"n_12m_windows", type number}, {"rolling12_majority_signal", type number}, {"alpha_ann_direct_24m", type number}, {"alpha_ann_regular_24m", type number}, {"beta_direct_24m", type number}, {"beta_regular_24m", type number}, {"gap_pp_regular_vs_cheapest", type number}, {"gap_pp_regular_vs_average", type number}, {"gap_pp_direct_vs_bandhan", type number}, {"gap_pp_regular_vs_bandhan_ex_costs", type number}, {"threshold_main", type number}, {"stable_band_low", type number}, {"stable_band_high", type number}, {"class_main", type text}, {"main_label_agreement", type number}, {"n_variants", type number}, {"agreement_at_main_threshold", type number}, {"n_variants_at_main_threshold", type number}, {"has_holdings", type logical}, {"regular_aaum_lakh", type number}, {"fund_ter_regular_mean", type number}, {"comparator_ter_regular_mean", type number}, {"regular_aaum_crore", type number}, {"fund_label", type text}}, "en-US")
+				in
+				    Typed
