@@ -41,7 +41,7 @@ def test_parse_measures_rejects_duplicates_orphans_and_empty():
 
 def test_committed_measures_file_parses():
     names = [n for n, _ in pbip.parse_measures((pbip.DASHBOARD / "measures.dax").read_text(encoding="utf-8"))]
-    assert len(names) == 35 and names[0] == "Threshold Value" and "Annual Fee Gap Closet (Rs cr)" in names
+    assert len(names) == 41 and names[0] == "Threshold Value" and "Annual Fee Gap Closet (Rs cr)" in names
 
 
 def test_measure_formats_follow_the_units():
@@ -105,7 +105,7 @@ def test_full_scaffold_is_consistent(tmp_path):
     files = pbip.build_files(pbip.POWERBI, pbip.DASHBOARD / "measures.dax", "C:\\data\\powerbi\\")
     sm = "closet_indexing.SemanticModel/definition/"
     assert {f"{sm}tables/{t}.tmdl" for t in pbip.TABLES + ["Threshold", "_Measures"]} <= set(files)
-    assert files[sm + "tables/_Measures.tmdl"].count("\tmeasure ") == 35
+    assert files[sm + "tables/_Measures.tmdl"].count("\tmeasure ") == 41
     assert 'expression DataFolder = "C:\\data\\powerbi\\" meta' in files[sm + "expressions.tmdl"]
     for name in ("closet_indexing.pbip", "closet_indexing.Report/definition.pbir", "closet_indexing.Report/report.json",
                  "closet_indexing.SemanticModel/definition.pbism"):
@@ -125,3 +125,12 @@ def test_run_refuses_to_overwrite_a_built_report(tmp_path):
 def test_data_folder_needs_trailing_separator():
     with pytest.raises(PbipError, match="path separator"):
         pbip.build_files(pbip.POWERBI, pbip.DASHBOARD / "measures.dax", "C:\\data\\powerbi")
+
+
+def test_rebuild_keeps_the_data_folder(tmp_path):
+    sm = tmp_path / "closet_indexing.SemanticModel" / "definition"
+    sm.mkdir(parents=True)
+    (sm / "expressions.tmdl").write_text('expression DataFolder = "D:\\\\mine\\\\" meta [IsParameterQuery=true]\n',
+                                         encoding="utf-8")
+    assert pbip.current_data_folder(tmp_path) == "D:\\\\mine\\\\"
+    assert pbip.current_data_folder(tmp_path / "nothing") is None

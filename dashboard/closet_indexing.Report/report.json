@@ -4,14 +4,379 @@
   "resourcePackages": [],
   "sections": [
     {
-      "name": "ReportSection1",
+      "name": "ReportSection0887ea98267f",
       "displayName": "The answer",
       "displayOption": 1,
       "width": 1280,
       "height": 720,
+      "ordinal": 0,
       "config": "{}",
       "filters": "[]",
-      "visualContainers": []
+      "visualContainers": [
+        {
+          "x": 16,
+          "y": 8,
+          "z": 0,
+          "width": 1248,
+          "height": 56,
+          "config": "{\"name\": \"b1d6860e05667db74a17\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 8, \"z\": 0, \"width\": 1248, \"height\": 56, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"How many large-cap funds are closet indexers, and what does it cost?\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\"}}]}, {\"textRuns\": [{\"value\": \"17 funds with holdings in scope (95.6% of category regular-plan assets). Holdings Sep-2025 to Aug-2026; returns and fees Sep-2024 to Aug-2026.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 72,
+          "z": 1000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"068fc17b1052c591e5b6\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 72, \"z\": 1000, \"width\": 300, \"height\": 110, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Funds Classified\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Funds Classified\"}, \"Name\": \"_Measures.Funds Classified\", \"NativeReferenceName\": \"Funds Classified\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Funds classified'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 332,
+          "y": 72,
+          "z": 2000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"7ad1497a6339bd853e09\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 332, \"y\": 72, \"z\": 2000, \"width\": 300, \"height\": 110, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Closet Funds\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Closet Funds\"}, \"Name\": \"_Measures.Closet Funds\", \"NativeReferenceName\": \"Closet Funds\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Closet indexers'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 648,
+          "y": 72,
+          "z": 3000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"4f327256cc07bc8b8fc4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 648, \"y\": 72, \"z\": 3000, \"width\": 300, \"height\": 110, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Closet Underperforming Funds\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Closet Underperforming Funds\"}, \"Name\": \"_Measures.Closet Underperforming Funds\", \"NativeReferenceName\": \"Closet Underperforming Funds\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Closet + underperforming'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 964,
+          "y": 72,
+          "z": 4000,
+          "width": 300,
+          "height": 110,
+          "config": "{\"name\": \"ca70b6d83090e5e4ca20\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 964, \"y\": 72, \"z\": 4000, \"width\": 300, \"height\": 110, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Annual Fee Gap Closet (Rs cr)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Annual Fee Gap Closet (Rs cr)\"}, \"Name\": \"_Measures.Annual Fee Gap Closet (Rs cr)\", \"NativeReferenceName\": \"Annual Fee Gap Closet (Rs cr)\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Fees paid above an index fund, Rs cr/yr'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 196,
+          "z": 5000,
+          "width": 400,
+          "height": 330,
+          "config": "{\"name\": \"4b2e3987f4067c758fa4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 196, \"z\": 5000, \"width\": 400, \"height\": 330, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"dim_class.class_label\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Fund Count\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_class\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"class_label\"}, \"Name\": \"dim_class.class_label\", \"NativeReferenceName\": \"class_label\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Fund Count\"}, \"Name\": \"_Measures.Fund Count\", \"NativeReferenceName\": \"Fund Count\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#2E6DB4'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Truly active'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#D99A00'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Closet indexer'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#C0392B'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Closet + underperforming'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#9AA0A6'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Not classified'\"}}}}}]}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Funds by class'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"df90b7fb9da4091d383c\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_class\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"Not\": {\"Expression\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"class_label\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'Index fund'\"}}], [{\"Literal\": {\"Value\": \"'Excluded'\"}}]]}}}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        },
+        {
+          "x": 432,
+          "y": 196,
+          "z": 6000,
+          "width": 832,
+          "height": 330,
+          "config": "{\"name\": \"aef811ce4a795c0a58c7\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 432, \"y\": 196, \"z\": 6000, \"width\": 832, \"height\": 330, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"dim_fund.fund_label\"}, {\"queryRef\": \"_Measures.Active Share (12m avg)\"}, {\"queryRef\": \"_Measures.Fee Gap pp (avg)\"}, {\"queryRef\": \"_Measures.Excess Regular 24m\"}, {\"queryRef\": \"_Measures.Excess Regular 12m\"}, {\"queryRef\": \"_Measures.Annual Fee Gap (Rs cr)\"}, {\"queryRef\": \"_Measures.Main Label Agreement\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_fund\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"fund_label\"}, \"Name\": \"dim_fund.fund_label\", \"NativeReferenceName\": \"fund_label\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Active Share (12m avg)\"}, \"Name\": \"_Measures.Active Share (12m avg)\", \"NativeReferenceName\": \"Active Share (12m avg)\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Fee Gap pp (avg)\"}, \"Name\": \"_Measures.Fee Gap pp (avg)\", \"NativeReferenceName\": \"Fee Gap pp (avg)\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Excess Regular 24m\"}, \"Name\": \"_Measures.Excess Regular 24m\", \"NativeReferenceName\": \"Excess Regular 24m\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Excess Regular 12m\"}, \"Name\": \"_Measures.Excess Regular 12m\", \"NativeReferenceName\": \"Excess Regular 12m\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Annual Fee Gap (Rs cr)\"}, \"Name\": \"_Measures.Annual Fee Gap (Rs cr)\", \"NativeReferenceName\": \"Annual Fee Gap (Rs cr)\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Main Label Agreement\"}, \"Name\": \"_Measures.Main Label Agreement\", \"NativeReferenceName\": \"Main Label Agreement\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Active Share (12m avg)\"}}}]}, \"columnProperties\": {\"dim_fund.fund_label\": {\"displayName\": \"Fund\"}, \"_Measures.Annual Fee Gap (Rs cr)\": {\"displayName\": \"Fee gap (Rs cr/yr)\"}}, \"objects\": {\"values\": [{\"properties\": {\"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"Excess Regular 24m Colour\"}}}}}}, \"selector\": {\"data\": [{\"dataViewWildcard\": {\"matchingOption\": 1}}], \"metadata\": \"_Measures.Excess Regular 24m\"}}, {\"properties\": {\"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"Excess Regular 12m Colour\"}}}}}}, \"selector\": {\"data\": [{\"dataViewWildcard\": {\"matchingOption\": 1}}], \"metadata\": \"_Measures.Excess Regular 12m\"}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'The closet indexers (lowest active share first)'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"da56c029451c59d587f8\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_fund\"}}, \"Property\": \"class_main\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_fund\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"class_main\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'closet'\"}}], [{\"Literal\": {\"Value\": \"'closet_underperforming'\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        },
+        {
+          "x": 16,
+          "y": 540,
+          "z": 7000,
+          "width": 1248,
+          "height": 160,
+          "config": "{\"name\": \"f050ddcba54b5ff02ce4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 540, \"z\": 7000, \"width\": 1248, \"height\": 160, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Closet = active share below 0.40. Over 24 months 9 of these 10 funds beat the Nifty 100 TRI after regular-plan fees; over the latest 12 months 8 of the 10 trailed it. The fee figure is what investors paid above an index fund, not money lost.\", \"textStyle\": {\"fontSize\": \"12pt\"}}]}]}}]}}}",
+          "filters": "[]"
+        }
+      ]
+    },
+    {
+      "name": "ReportSectionfd8663983d41",
+      "displayName": "Active share vs outcome",
+      "displayOption": 1,
+      "width": 1280,
+      "height": 720,
+      "ordinal": 1,
+      "config": "{}",
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 16,
+          "y": 8,
+          "z": 0,
+          "width": 1248,
+          "height": 56,
+          "config": "{\"name\": \"22d1039083c7e2b95427\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 8, \"z\": 0, \"width\": 1248, \"height\": 56, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Active share vs outcome\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\"}}]}, {\"textRuns\": [{\"value\": \"Each dot is a fund, sized by regular-plan assets. Left of the 0.40 line = closet indexer. Below zero = trailed the index after fees. The 0.20 line is a passive portfolio using SEBI's 20% outside-index allowance.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 72,
+          "z": 1000,
+          "width": 760,
+          "height": 632,
+          "config": "{\"name\": \"2cf63d854ced82474c0c\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 72, \"z\": 1000, \"width\": 760, \"height\": 632, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"scatterChart\", \"projections\": {\"Category\": [{\"queryRef\": \"dim_fund.fund_label\", \"active\": true}], \"Series\": [{\"queryRef\": \"dim_class.class_label\"}], \"X\": [{\"queryRef\": \"_Measures.Active Share (12m avg)\"}], \"Y\": [{\"queryRef\": \"_Measures.Excess Regular 24m\"}], \"Size\": [{\"queryRef\": \"_Measures.Regular AUM (Rs cr)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_fund\", \"Type\": 0}, {\"Name\": \"d1\", \"Entity\": \"dim_class\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"fund_label\"}, \"Name\": \"dim_fund.fund_label\", \"NativeReferenceName\": \"fund_label\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d1\"}}, \"Property\": \"class_label\"}, \"Name\": \"dim_class.class_label\", \"NativeReferenceName\": \"class_label\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Active Share (12m avg)\"}, \"Name\": \"_Measures.Active Share (12m avg)\", \"NativeReferenceName\": \"Active Share (12m avg)\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Excess Regular 24m\"}, \"Name\": \"_Measures.Excess Regular 24m\", \"NativeReferenceName\": \"Excess Regular 24m\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Regular AUM (Rs cr)\"}, \"Name\": \"_Measures.Regular AUM (Rs cr)\", \"NativeReferenceName\": \"Regular AUM (Rs cr)\"}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#2E6DB4'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Truly active'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#D99A00'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Closet indexer'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#C0392B'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Closet + underperforming'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#9AA0A6'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Not classified'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#5B5B5B'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Index fund'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#CFCFCF'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Excluded'\"}}}}}]}}], \"xAxisReferenceLine\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"displayName\": {\"expr\": {\"Literal\": {\"Value\": \"'Closet threshold'\"}}}, \"value\": {\"expr\": {\"Literal\": {\"Value\": \"0.4D\"}}}, \"lineColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#5B5B5B'\"}}}}}, \"style\": {\"expr\": {\"Literal\": {\"Value\": \"'dashed'\"}}}, \"dataLabelShow\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}, \"selector\": {\"id\": \"1\"}}, {\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"displayName\": {\"expr\": {\"Literal\": {\"Value\": \"'Passive floor'\"}}}, \"value\": {\"expr\": {\"Literal\": {\"Value\": \"0.19999999999999987D\"}}}, \"lineColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#9AA0A6'\"}}}}}, \"style\": {\"expr\": {\"Literal\": {\"Value\": \"'dashed'\"}}}, \"dataLabelShow\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}, \"selector\": {\"id\": \"2\"}}], \"y1AxisReferenceLine\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"displayName\": {\"expr\": {\"Literal\": {\"Value\": \"'Index'\"}}}, \"value\": {\"expr\": {\"Literal\": {\"Value\": \"0.0D\"}}}, \"lineColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#5B5B5B'\"}}}}}, \"style\": {\"expr\": {\"Literal\": {\"Value\": \"'dashed'\"}}}, \"dataLabelShow\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}, \"selector\": {\"id\": \"1\"}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Active share (12m avg) vs regular-plan excess return over the TRI, 24m'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"85911298a9f909459de2\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_fund\"}}, \"Property\": \"has_holdings\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_fund\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"has_holdings\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"true\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        },
+        {
+          "x": 792,
+          "y": 72,
+          "z": 2000,
+          "width": 472,
+          "height": 632,
+          "config": "{\"name\": \"2c254c1dafcb36d77494\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 792, \"y\": 72, \"z\": 2000, \"width\": 472, \"height\": 632, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"barChart\", \"projections\": {\"Category\": [{\"queryRef\": \"dim_fund.fund_label\", \"active\": true}], \"Series\": [{\"queryRef\": \"dim_class.class_label\"}], \"Y\": [{\"queryRef\": \"_Measures.Fee Gap pp (avg)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_fund\", \"Type\": 0}, {\"Name\": \"d1\", \"Entity\": \"dim_class\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"fund_label\"}, \"Name\": \"dim_fund.fund_label\", \"NativeReferenceName\": \"fund_label\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d1\"}}, \"Property\": \"class_label\"}, \"Name\": \"dim_class.class_label\", \"NativeReferenceName\": \"class_label\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Fee Gap pp (avg)\"}, \"Name\": \"_Measures.Fee Gap pp (avg)\", \"NativeReferenceName\": \"Fee Gap pp (avg)\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Fee Gap pp (avg)\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#2E6DB4'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Truly active'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#D99A00'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Closet indexer'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#C0392B'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Closet + underperforming'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#9AA0A6'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Not classified'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#5B5B5B'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Index fund'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#CFCFCF'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_class\"}}, \"Property\": \"class_label\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Excluded'\"}}}}}]}}], \"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Regular-plan fee above an index fund (pp/yr), all eligible active funds'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"29064a521680fa931d38\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_fund\"}}, \"Property\": \"role\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_fund\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"role\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'active'\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}, {\"name\": \"b3c5e17441e21756303f\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_fund\"}}, \"Property\": \"eligible\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_fund\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"eligible\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"true\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        }
+      ]
+    },
+    {
+      "name": "ReportSectiona300c00f9160",
+      "displayName": "Fund detail",
+      "displayOption": 1,
+      "width": 1280,
+      "height": 720,
+      "ordinal": 2,
+      "config": "{}",
+      "filters": "[{\"name\": \"97770e142e03f233dd97\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_rolling\"}}, \"Property\": \"window\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"fact_rolling\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"window\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'12m'\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]",
+      "visualContainers": [
+        {
+          "x": 16,
+          "y": 8,
+          "z": 0,
+          "width": 1248,
+          "height": 56,
+          "config": "{\"name\": \"442d7fb2f19047aeb87c\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 8, \"z\": 0, \"width\": 1248, \"height\": 56, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Fund detail\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\"}}]}, {\"textRuns\": [{\"value\": \"Pick one fund and one plan. Lines are blank when more than one is selected.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 70,
+          "z": 1000,
+          "width": 460,
+          "height": 64,
+          "config": "{\"name\": \"9926571290641ac2c09b\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 70, \"z\": 1000, \"width\": 460, \"height\": 64, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"dim_fund.fund_label\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_fund\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"fund_label\"}, \"Name\": \"dim_fund.fund_label\", \"NativeReferenceName\": \"fund_label\"}]}, \"columnProperties\": {\"dim_fund.fund_label\": {\"displayName\": \"Fund\"}}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"general\": [{\"properties\": {\"filter\": {\"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_fund\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"fund_label\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'ICICI Prudential Large Cap Fund'\"}}]]}}}]}}}}]}}}",
+          "filters": "[{\"name\": \"29064a521680fa931d38\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_fund\"}}, \"Property\": \"role\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_fund\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"role\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'active'\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        },
+        {
+          "x": 492,
+          "y": 70,
+          "z": 2000,
+          "width": 260,
+          "height": 64,
+          "config": "{\"name\": \"501ae102867731c21114\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 492, \"y\": 70, \"z\": 2000, \"width\": 260, \"height\": 64, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"dim_plan.plan_label\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_plan\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"plan_label\"}, \"Name\": \"dim_plan.plan_label\", \"NativeReferenceName\": \"plan_label\"}]}, \"columnProperties\": {\"dim_plan.plan_label\": {\"displayName\": \"Plan\"}}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"general\": [{\"properties\": {\"filter\": {\"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_plan\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"plan_label\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'Regular plan'\"}}]]}}}]}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 142,
+          "z": 3000,
+          "width": 240,
+          "height": 92,
+          "config": "{\"name\": \"527a1dbb0eafda2ed1f8\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 142, \"z\": 3000, \"width\": 240, \"height\": 92, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Class at Threshold\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Class at Threshold\"}, \"Name\": \"_Measures.Class at Threshold\", \"NativeReferenceName\": \"Class at Threshold\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Class (at 0.40)'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 268,
+          "y": 142,
+          "z": 4000,
+          "width": 240,
+          "height": 92,
+          "config": "{\"name\": \"7929cb8d3f4ecef830af\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 268, \"y\": 142, \"z\": 4000, \"width\": 240, \"height\": 92, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Active Share (12m avg)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Active Share (12m avg)\"}, \"Name\": \"_Measures.Active Share (12m avg)\", \"NativeReferenceName\": \"Active Share (12m avg)\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Active share, 12m avg'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 520,
+          "y": 142,
+          "z": 5000,
+          "width": 240,
+          "height": 92,
+          "config": "{\"name\": \"172a38661b909ccc19c7\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 520, \"y\": 142, \"z\": 5000, \"width\": 240, \"height\": 92, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Fee Gap pp (avg)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Fee Gap pp (avg)\"}, \"Name\": \"_Measures.Fee Gap pp (avg)\", \"NativeReferenceName\": \"Fee Gap pp (avg)\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Fee above index fund, pp/yr'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 772,
+          "y": 142,
+          "z": 6000,
+          "width": 240,
+          "height": 92,
+          "config": "{\"name\": \"f12715f8f938f121da33\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 772, \"y\": 142, \"z\": 6000, \"width\": 240, \"height\": 92, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Fee per Rs 1 lakh, 2y (avg)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Fee per Rs 1 lakh, 2y (avg)\"}, \"Name\": \"_Measures.Fee per Rs 1 lakh, 2y (avg)\", \"NativeReferenceName\": \"Fee per Rs 1 lakh, 2y (avg)\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Fee per Rs 1 lakh over 2y, Rs'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1024,
+          "y": 142,
+          "z": 7000,
+          "width": 240,
+          "height": 92,
+          "config": "{\"name\": \"ec0b0189ca21284a51df\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1024, \"y\": 142, \"z\": 7000, \"width\": 240, \"height\": 92, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Tracking Error 24m\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Tracking Error 24m\"}, \"Name\": \"_Measures.Tracking Error 24m\", \"NativeReferenceName\": \"Tracking Error 24m\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Tracking error, 24m'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 244,
+          "z": 8000,
+          "width": 616,
+          "height": 226,
+          "config": "{\"name\": \"79d364213087efa203a5\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 244, \"z\": 8000, \"width\": 616, \"height\": 226, \"tabOrder\": 8000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"dim_date.date\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Fund Growth of 100\"}, {\"queryRef\": \"_Measures.Index Growth of 100\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_date\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"date\"}, \"Name\": \"dim_date.date\", \"NativeReferenceName\": \"date\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Fund Growth of 100\"}, \"Name\": \"_Measures.Fund Growth of 100\", \"NativeReferenceName\": \"Fund Growth of 100\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Index Growth of 100\"}, \"Name\": \"_Measures.Index Growth of 100\", \"NativeReferenceName\": \"Index Growth of 100\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Growth of 100: fund vs Nifty 100 TRI'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"301e1ba1a4e21866fdd3\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_date\"}}, \"Property\": \"in_window\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_date\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"in_window\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"true\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        },
+        {
+          "x": 648,
+          "y": 244,
+          "z": 9000,
+          "width": 616,
+          "height": 226,
+          "config": "{\"name\": \"c75737e87c4bf88ee6cf\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 648, \"y\": 244, \"z\": 9000, \"width\": 616, \"height\": 226, \"tabOrder\": 9000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"dim_date.month_start\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Active Share (month)\"}, {\"queryRef\": \"_Measures.Out-of-Index Weight (month)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_date\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"month_start\"}, \"Name\": \"dim_date.month_start\", \"NativeReferenceName\": \"month_start\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Active Share (month)\"}, \"Name\": \"_Measures.Active Share (month)\", \"NativeReferenceName\": \"Active Share (month)\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Out-of-Index Weight (month)\"}, \"Name\": \"_Measures.Out-of-Index Weight (month)\", \"NativeReferenceName\": \"Out-of-Index Weight (month)\"}]}, \"objects\": {\"y1AxisReferenceLine\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"displayName\": {\"expr\": {\"Literal\": {\"Value\": \"'Closet threshold'\"}}}, \"value\": {\"expr\": {\"Literal\": {\"Value\": \"0.4D\"}}}, \"lineColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#5B5B5B'\"}}}}}, \"style\": {\"expr\": {\"Literal\": {\"Value\": \"'dashed'\"}}}, \"dataLabelShow\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}, \"selector\": {\"id\": \"1\"}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Active share by month (blank = no holdings in scope)'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"a9f9a6d7dd1e6caf9bb5\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_date\"}}, \"Property\": \"in_holdings_window\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_date\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"in_holdings_window\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"true\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        },
+        {
+          "x": 16,
+          "y": 478,
+          "z": 10000,
+          "width": 616,
+          "height": 226,
+          "config": "{\"name\": \"846ec622b34493ba8f19\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 478, \"z\": 10000, \"width\": 616, \"height\": 226, \"tabOrder\": 10000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"fact_rolling.month_end\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Rolling Excess Return\"}, {\"queryRef\": \"_Measures.Rolling Tracking Error\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"f\", \"Entity\": \"fact_rolling\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"f\"}}, \"Property\": \"month_end\"}, \"Name\": \"fact_rolling.month_end\", \"NativeReferenceName\": \"month_end\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Rolling Excess Return\"}, \"Name\": \"_Measures.Rolling Excess Return\", \"NativeReferenceName\": \"Rolling Excess Return\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Rolling Tracking Error\"}, \"Name\": \"_Measures.Rolling Tracking Error\", \"NativeReferenceName\": \"Rolling Tracking Error\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Rolling 12m excess return and tracking error'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 648,
+          "y": 478,
+          "z": 11000,
+          "width": 616,
+          "height": 226,
+          "config": "{\"name\": \"26f67ada0743030253aa\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 648, \"y\": 478, \"z\": 11000, \"width\": 616, \"height\": 226, \"tabOrder\": 11000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"dim_date.date\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Fund TER pp\"}, {\"queryRef\": \"_Measures.Index Fund TER pp\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_date\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"date\"}, \"Name\": \"dim_date.date\", \"NativeReferenceName\": \"date\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Fund TER pp\"}, \"Name\": \"_Measures.Fund TER pp\", \"NativeReferenceName\": \"Fund TER pp\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Index Fund TER pp\"}, \"Name\": \"_Measures.Index Fund TER pp\", \"NativeReferenceName\": \"Index Fund TER pp\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Expense ratio, pp/yr: fund vs index fund'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"301e1ba1a4e21866fdd3\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_date\"}}, \"Property\": \"in_window\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_date\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"in_window\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"true\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        }
+      ]
+    },
+    {
+      "name": "ReportSection553e8374899e",
+      "displayName": "Robustness",
+      "displayOption": 1,
+      "width": 1280,
+      "height": 720,
+      "ordinal": 3,
+      "config": "{}",
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 16,
+          "y": 8,
+          "z": 0,
+          "width": 1248,
+          "height": 56,
+          "config": "{\"name\": \"8d4d5bfc65f5c65aa926\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 8, \"z\": 0, \"width\": 1248, \"height\": 56, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Robustness\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\"}}]}, {\"textRuns\": [{\"value\": \"Does the answer survive a different threshold, active-share definition or return test? Move the slider; the matrix shows all 30 fixed variants.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 70,
+          "z": 1000,
+          "width": 420,
+          "height": 84,
+          "config": "{\"name\": \"92ea401ed2219580a8d8\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 70, \"z\": 1000, \"width\": 420, \"height\": 84, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"Threshold.Threshold\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"Threshold\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"Threshold\"}, \"Name\": \"Threshold.Threshold\", \"NativeReferenceName\": \"Threshold\"}]}, \"columnProperties\": {\"Threshold.Threshold\": {\"displayName\": \"Closet threshold\"}}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"general\": [{\"properties\": {\"filter\": {\"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"Threshold\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"Threshold\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"0.4D\"}}]]}}}]}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 452,
+          "y": 70,
+          "z": 2000,
+          "width": 300,
+          "height": 84,
+          "config": "{\"name\": \"2843f14cd490a64270ff\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 452, \"y\": 70, \"z\": 2000, \"width\": 300, \"height\": 84, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"fact_variant.active_share_version\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"f\", \"Entity\": \"fact_variant\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"f\"}}, \"Property\": \"active_share_version\"}, \"Name\": \"fact_variant.active_share_version\", \"NativeReferenceName\": \"active_share_version\"}]}, \"columnProperties\": {\"fact_variant.active_share_version\": {\"displayName\": \"Active share version\"}}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"general\": [{\"properties\": {\"filter\": {\"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"fact_variant\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"active_share_version\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'main'\"}}]]}}}]}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 768,
+          "y": 70,
+          "z": 3000,
+          "width": 160,
+          "height": 84,
+          "config": "{\"name\": \"ea539513373212901846\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 768, \"y\": 70, \"z\": 3000, \"width\": 160, \"height\": 84, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Closet at Threshold\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Closet at Threshold\"}, \"Name\": \"_Measures.Closet at Threshold\", \"NativeReferenceName\": \"Closet at Threshold\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Closet at slider'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 936,
+          "y": 70,
+          "z": 4000,
+          "width": 160,
+          "height": 84,
+          "config": "{\"name\": \"14f2b4c2d1c6d6ee754e\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 936, \"y\": 70, \"z\": 4000, \"width\": 160, \"height\": 84, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Closet Underperforming at Threshold\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Closet Underperforming at Threshold\"}, \"Name\": \"_Measures.Closet Underperforming at Threshold\", \"NativeReferenceName\": \"Closet Underperforming at Threshold\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'of which underperforming'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1104,
+          "y": 70,
+          "z": 5000,
+          "width": 160,
+          "height": 84,
+          "config": "{\"name\": \"2266e2ded3bbab67833e\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1104, \"y\": 70, \"z\": 5000, \"width\": 160, \"height\": 84, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Truly Active at Threshold\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Truly Active at Threshold\"}, \"Name\": \"_Measures.Truly Active at Threshold\", \"NativeReferenceName\": \"Truly Active at Threshold\"}]}, \"objects\": {\"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Truly active at slider'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 164,
+          "z": 6000,
+          "width": 800,
+          "height": 540,
+          "config": "{\"name\": \"5df6413c162069a81999\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 164, \"z\": 6000, \"width\": 800, \"height\": 540, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"pivotTable\", \"projections\": {\"Rows\": [{\"queryRef\": \"dim_fund.fund_label\"}], \"Columns\": [{\"queryRef\": \"fact_variant.threshold\"}, {\"queryRef\": \"fact_variant.underperformance\"}], \"Values\": [{\"queryRef\": \"_Measures.Variant Class\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"dim_fund\", \"Type\": 0}, {\"Name\": \"f\", \"Entity\": \"fact_variant\", \"Type\": 0}, {\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"fund_label\"}, \"Name\": \"dim_fund.fund_label\", \"NativeReferenceName\": \"fund_label\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"f\"}}, \"Property\": \"threshold\"}, \"Name\": \"fact_variant.threshold\", \"NativeReferenceName\": \"threshold\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"f\"}}, \"Property\": \"underperformance\"}, \"Name\": \"fact_variant.underperformance\", \"NativeReferenceName\": \"underperformance\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Variant Class\"}, \"Name\": \"_Measures.Variant Class\", \"NativeReferenceName\": \"Variant Class\"}]}, \"columnProperties\": {\"dim_fund.fund_label\": {\"displayName\": \"Fund\"}, \"_Measures.Variant Class\": {\"displayName\": \"Class\"}}, \"objects\": {\"values\": [{\"properties\": {\"backColor\": {\"solid\": {\"color\": {\"expr\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"Variant Colour\"}}}}}}, \"selector\": {\"data\": [{\"dataViewWildcard\": {\"matchingOption\": 1}}], \"metadata\": \"_Measures.Variant Class\"}}, {\"properties\": {\"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"Variant Font Colour\"}}}}}}, \"selector\": {\"data\": [{\"dataViewWildcard\": {\"matchingOption\": 1}}], \"metadata\": \"_Measures.Variant Class\"}}], \"subTotals\": [{\"properties\": {\"rowSubtotals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"columnSubtotals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Class of each fund under every variant'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"85911298a9f909459de2\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"dim_fund\"}}, \"Property\": \"has_holdings\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"dim_fund\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"has_holdings\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"true\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        },
+        {
+          "x": 832,
+          "y": 164,
+          "z": 7000,
+          "width": 432,
+          "height": 380,
+          "config": "{\"name\": \"b3ed9752d561507ecb14\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 832, \"y\": 164, \"z\": 7000, \"width\": 432, \"height\": 380, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"sensitivity.threshold\"}, {\"queryRef\": \"sensitivity.underperformance\"}, {\"queryRef\": \"sensitivity.truly_active\"}, {\"queryRef\": \"sensitivity.closet\"}, {\"queryRef\": \"sensitivity.closet_underperforming\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"sensitivity\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"threshold\"}, \"Name\": \"sensitivity.threshold\", \"NativeReferenceName\": \"threshold\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"underperformance\"}, \"Name\": \"sensitivity.underperformance\", \"NativeReferenceName\": \"underperformance\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"truly_active\"}, \"Name\": \"sensitivity.truly_active\", \"NativeReferenceName\": \"truly_active\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"closet\"}, \"Name\": \"sensitivity.closet\", \"NativeReferenceName\": \"closet\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"closet_underperforming\"}, \"Name\": \"sensitivity.closet_underperforming\", \"NativeReferenceName\": \"closet_underperforming\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"threshold\"}}}, {\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"underperformance\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Fund counts by variant (main active share)'\"}}}}}]}}}",
+          "filters": "[{\"name\": \"6f6060e4958fdc16aafb\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"sensitivity\"}}, \"Property\": \"active_share\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"t\", \"Entity\": \"sensitivity\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t\"}}, \"Property\": \"active_share\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'active_share_main_mean'\"}}]]}}}]}, \"type\": \"Categorical\", \"howCreated\": 1}]"
+        },
+        {
+          "x": 832,
+          "y": 552,
+          "z": 8000,
+          "width": 432,
+          "height": 152,
+          "config": "{\"name\": \"0c04fc7398dcdec3c50a\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 832, \"y\": 552, \"z\": 8000, \"width\": 432, \"height\": 152, \"tabOrder\": 8000}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"No fund changes class for any threshold between 0.37 and 0.43. Changing the return window from 24 to 12 months moves 7 of the 10 closet funds from 'closet' to 'closet + underperforming'.\", \"textStyle\": {\"fontSize\": \"11pt\"}}]}]}}]}}}",
+          "filters": "[]"
+        }
+      ]
+    },
+    {
+      "name": "ReportSectionda7976e91c38",
+      "displayName": "Method and limitations",
+      "displayOption": 1,
+      "width": 1280,
+      "height": 720,
+      "ordinal": 4,
+      "config": "{}",
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 16,
+          "y": 8,
+          "z": 0,
+          "width": 1248,
+          "height": 56,
+          "config": "{\"name\": \"942becdec8a1ea2b01e5\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 8, \"z\": 0, \"width\": 1248, \"height\": 56, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Method and limitations\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\"}}]}, {\"textRuns\": [{\"value\": \"Window Sep-2024 to Aug-2026. Details in README.md and DECISIONS.md.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 72,
+          "z": 1000,
+          "width": 1248,
+          "height": 480,
+          "config": "{\"name\": \"b2e2073f8163230d4d21\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 72, \"z\": 1000, \"width\": 1248, \"height\": 480, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"\\u2022 Benchmark proxy. Active share is measured against a Nifty 100 index fund's disclosed portfolio (Bandhan), not NSE constituent weights; returns are measured against the Nifty 100 TRI.\", \"textStyle\": {\"fontSize\": \"12pt\"}}]}, {\"textRuns\": [{\"value\": \"\\u2022 Disclosure lag. Holdings (Sep-2025 to Aug-2026) are month-end snapshots, known from the 11th of the next month; trading inside the month is invisible. The classification describes the past and is not a forecast.\", \"textStyle\": {\"fontSize\": \"12pt\"}}]}, {\"textRuns\": [{\"value\": \"\\u2022 Scope. 17 of 32 eligible active large-cap funds have holdings in scope: the largest, holding 95.6% of the category's regular-plan assets. The other 15 have returns and fees only. Small funds are often more active, so a count of closet indexers is biased upward.\", \"textStyle\": {\"fontSize\": \"12pt\"}}]}, {\"textRuns\": [{\"value\": \"\\u2022 Threshold. 0.40 sits in the largest gap in the funds' active share (0.369 to 0.433). A passive portfolio using SEBI's 20% outside-index allowance scores 0.20.\", \"textStyle\": {\"fontSize\": \"12pt\"}}]}, {\"textRuns\": [{\"value\": \"\\u2022 Survivorship. No large-cap scheme closed or merged in the window; a scheme launched and closed inside it would be missed.\", \"textStyle\": {\"fontSize\": \"12pt\"}}]}, {\"textRuns\": [{\"value\": \"\\u2022 Fees. The TER regime changed in Apr-2026 (brokerage and transaction costs moved inside the TER).\", \"textStyle\": {\"fontSize\": \"12pt\"}}]}]}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 16,
+          "y": 566,
+          "z": 2000,
+          "width": 1248,
+          "height": 136,
+          "config": "{\"name\": \"c77aa42c80411e4b081f\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 16, \"y\": 566, \"z\": 2000, \"width\": 1248, \"height\": 136, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"build_info.window_start\"}, {\"queryRef\": \"build_info.window_end\"}, {\"queryRef\": \"build_info.holdings_start\"}, {\"queryRef\": \"build_info.navall_snapshot\"}, {\"queryRef\": \"build_info.threshold_main\"}, {\"queryRef\": \"build_info.generated_at\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"b\", \"Entity\": \"build_info\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"window_start\"}, \"Name\": \"build_info.window_start\", \"NativeReferenceName\": \"window_start\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"window_end\"}, \"Name\": \"build_info.window_end\", \"NativeReferenceName\": \"window_end\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"holdings_start\"}, \"Name\": \"build_info.holdings_start\", \"NativeReferenceName\": \"holdings_start\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"navall_snapshot\"}, \"Name\": \"build_info.navall_snapshot\", \"NativeReferenceName\": \"navall_snapshot\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"threshold_main\"}, \"Name\": \"build_info.threshold_main\", \"NativeReferenceName\": \"threshold_main\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"generated_at\"}, \"Name\": \"build_info.generated_at\", \"NativeReferenceName\": \"generated_at\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Build'\"}}}}}]}}}",
+          "filters": "[]"
+        }
+      ]
     }
   ]
 }

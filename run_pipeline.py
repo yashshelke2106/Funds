@@ -125,12 +125,14 @@ def step_analysis(offline: bool) -> int:
 
 
 def step_export(offline: bool) -> int:
-    from src.export import powerbi
+    from src.export import pbip, pbip_report, powerbi
     try:
         powerbi.run()
-    except powerbi.ExportError as e:
+        written = pbip.run(force=True)          # model + generated pages (D-063); hand edits in Desktop are replaced
+    except (powerbi.ExportError, pbip.PbipError, pbip_report.ReportError) as e:
         print(e)
         return 1
+    print(f"Power BI project: {len(written)} files in {pbip.DASHBOARD}")
     return 0
 
 

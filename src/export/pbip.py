@@ -1,13 +1,14 @@
-"""Scaffold a Power BI Project (.pbip) holding the data model for the dashboard (D-061).
+"""Build the Power BI Project (.pbip): data model (D-061) and report pages (D-063).
 
     python -m src.export.pbip            # writes dashboard/closet_indexing.pbip + two folders
-    python -m src.export.pbip --force    # overwrite an existing scaffold (this DISCARDS report pages built in it)
+    python -m src.export.pbip --force    # overwrite an existing project
+    python run_pipeline.py export        # does the same as part of the pipeline (always overwrites)
 
-Everything in the model comes from files that already exist: column names and types from data/powerbi/*.csv,
-measures from dashboard/measures.dax, relationships from the table below (same as dashboard/README.md section 2).
-The report itself is one empty page: the visuals are built by hand from the layout spec.
-This is a one-time scaffold and is deliberately NOT a pipeline step, because Power BI Desktop rewrites these files
-when the report is saved and a rebuild would wipe the pages.
+Everything comes from files that already exist: column names and types from data/powerbi/*.csv, measures from
+dashboard/measures.dax, relationships from the table below (same as dashboard/README.md section 2), and the five
+report pages from src/export/pbip_report.py. Since the pages are generated too, rebuilding loses nothing: change the
+generator, not the pages in Power BI Desktop. The DataFolder parameter keeps its current value on a rebuild, so the
+project can be rebuilt from any machine without pointing Power BI at the wrong folder.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
+from src.export import pbip_report
 
 POWERBI = config.DATA / "powerbi"
 DASHBOARD = config.ROOT / "dashboard"
@@ -47,6 +49,8 @@ SORT_BY = {("dim_class", "class_label"): "class_sort", ("dim_date", "month_label
 NO_SUMMARY = {"year", "threshold", "threshold_value", "threshold_main", "stable_band_low", "stable_band_high"}
 THRESHOLD_MIN, THRESHOLD_MAX = "0.20", "0.70"     # steps of 0.01, as in measures.dax
 DAX_KEYWORDS = {"VAR", "RETURN", "CALCULATE", "COUNTROWS", "DIVIDE", "IF", "SWITCH", "FILTER", "AVERAGE", "SUM"}
+PBIP_SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json"
+PBIR_SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json"
 M_TYPE = {"string": "type text", "int64": "Int64.Type", "double": "type number", "boolean": "type logical", "dateTime": "type date"}
 
 
@@ -85,8 +89,10 @@ def parse_measures(text: str) -> list[tuple[str, str]]:
 
 def measure_format(name: str) -> str:
     """Format string from the units stated at the top of measures.dax."""
-    if name == "Class at Threshold":
+    if name in {"Class at Threshold", "Variant Class"} or "Colour" in name:
         return ""
+    if name == "Fund Count":
+        return "0"
     if name == "Threshold Value":
         return "0.00"
     if "Rs cr" in name or "Rs 1 lakh" in name:
@@ -105,6 +111,10 @@ def measure_format(name: str) -> str:
 
 
 def measure_folder(name: str) -> str:
+    if "Colour" in name or name == "Variant Class":
+        return "Formatting"
+    if name == "Fund Count":
+        return "Counts"
     if "at Threshold" in name or name in {"Threshold Value", "Variant Agreement %", "Main Label Agreement"}:
         return "Robustness"
     if name.endswith("Funds") or name.startswith("Funds"):
@@ -269,36 +279,43 @@ def build_files(powerbi: Path, measures_file: Path, data_folder: str) -> dict[st
     sm, rp = f"{NAME}.SemanticModel", f"{NAME}.Report"
     tables = TABLES + ["Threshold", "_Measures"]
     files = {
-        f"{NAME}.pbip": json.dumps({"version": "1.0", "artifacts": [{"report": {"path": rp}}], "settings": {"enableAutoRecovery": True}}, indent=2),
+        f"{NAME}.pbip": json.dumps({"$schema": PBIP_SCHEMA, "version": "1.0", "artifacts": [{"report": {"path": rp}}], "settings": {"enableAutoRecovery": True}}, indent=2),
         ".gitignore": "**/.pbi/localSettings.json\n**/.pbi/cache.abf\n",
         f"{sm}/definition.pbism": json.dumps({"version": "4.0", "settings": {}}, indent=2),
         f"{sm}/.platform": platform("SemanticModel"),
-        f"{sm}/definition/database.tmdl": "database\n\tcompatibilityLevel: 1567\n",
+        f"{sm}/definition/database.tmdl": "database\n\tcompatibilityLevel: 1606\n",
         f"{sm}/definition/model.tmdl": model_tmdl(tables),
         f"{sm}/definition/expressions.tmdl": expressions_tmdl(data_folder),
         f"{sm}/definition/relationships.tmdl": relationships_tmdl(schemas),
         f"{sm}/definition/tables/Threshold.tmdl": threshold_tmdl(),
         f"{sm}/definition/tables/_Measures.tmdl": measures_tmdl(measures),
-        f"{rp}/definition.pbir": json.dumps({"version": "1.0", "datasetReference": {"byPath": {"path": f"../{sm}"}}}, indent=2),
+        f"{rp}/definition.pbir": json.dumps({"$schema": PBIR_SCHEMA, "version": "4.0", "datasetReference": {"byPath": {"path": f"../{sm}"}}}, indent=2),
         f"{rp}/.platform": platform("Report"),
-        f"{rp}/report.json": json.dumps({
-            "config": json.dumps({"version": "5.37", "themeCollection": {}, "activeSectionIndex": 0}),
-            "layoutOptimization": 0, "resourcePackages": [],
-            "sections": [{"name": "ReportSection1", "displayName": "The answer", "displayOption": 1, "width": 1280,
-                          "height": 720, "config": "{}", "filters": "[]", "visualContainers": []}]}, indent=2),
+        f"{rp}/report.json": pbip_report.report_json(powerbi, {**schemas, "Threshold": [("Threshold", "double")]},
+                                                            {n for n, _ in measures}),
     }
     for t in TABLES:
         files[f"{sm}/definition/tables/{t}.tmdl"] = table_tmdl(t, schemas[t])
     return files
 
 
+def current_data_folder(out: Path) -> str | None:
+    """The DataFolder value in an existing project, if there is one."""
+    p = out / f"{NAME}.SemanticModel" / "definition" / "expressions.tmdl"
+    if not p.exists():
+        return None
+    m = re.search(r'^expression DataFolder = "([^"]*)"', p.read_text(encoding="utf-8"), re.M)
+    return m.group(1) if m else None
+
+
 def run(out: Path = DASHBOARD, powerbi: Path = POWERBI, measures_file: Path = DASHBOARD / "measures.dax",
         data_folder: str | None = None, force: bool = False) -> list[Path]:
-    data_folder = str(powerbi.resolve()) + "\\" if data_folder is None else data_folder
+    if data_folder is None:
+        data_folder = current_data_folder(out) or str(powerbi.resolve()) + "\\"
     files = build_files(powerbi, measures_file, data_folder)
     if (out / f"{NAME}.pbip").exists() and not force:
-        raise PbipError(f"{out / (NAME + '.pbip')} already exists. Re-running would discard any report pages built in it; "
-                        f"pass --force only if that is what you want.")
+        raise PbipError(f"{out / (NAME + '.pbip')} already exists. Re-running replaces the model and the pages "
+                        f"(anything edited by hand in Power BI Desktop is lost); pass --force to do it.")
     written = []
     for rel, text in files.items():
         p = out / rel
@@ -312,12 +329,13 @@ def run(out: Path = DASHBOARD, powerbi: Path = POWERBI, measures_file: Path = DA
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--force", action="store_true", help="overwrite an existing scaffold (discards report pages)")
-    ap.add_argument("--data-folder", help="value for the DataFolder parameter; default: this repo's data\\powerbi\\")
+    ap.add_argument("--force", action="store_true", help="overwrite an existing project (discards hand edits)")
+    ap.add_argument("--data-folder", help="value for the DataFolder parameter; default: keep the current value, "
+                                          "else this repo's data\\powerbi\\")
     a = ap.parse_args()
     try:
         written = run(data_folder=a.data_folder, force=a.force)
-    except PbipError as e:
+    except (PbipError, pbip_report.ReportError) as e:
         print(e)
         return 1
     print(f"wrote {len(written)} files; open {DASHBOARD / (NAME + '.pbip')} in Power BI Desktop")

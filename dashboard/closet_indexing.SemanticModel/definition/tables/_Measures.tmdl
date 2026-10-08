@@ -172,6 +172,39 @@ table '_Measures'
 		formatString: 0%
 		displayFolder: Robustness
 
+	measure 'Fund Count' = COUNTROWS ( dim_fund )
+		formatString: 0
+		displayFolder: Counts
+
+	measure 'Excess Regular 24m Colour' = IF ( [Excess Regular 24m] < 0, "#C0392B" )
+		displayFolder: Formatting
+
+	measure 'Excess Regular 12m Colour' = IF ( [Excess Regular 12m] < 0, "#C0392B" )
+		displayFolder: Formatting
+
+	measure 'Variant Class' =
+			SWITCH (
+			    MIN ( fact_variant[class_variant] ),
+			    "truly_active", "Active",
+			    "closet", "Closet",
+			    "closet_underperforming", "Closet + under",
+			    "not_classified", "n/a"
+			)
+		displayFolder: Formatting
+
+	measure 'Variant Colour' =
+			SWITCH (
+			    MIN ( fact_variant[class_variant] ),
+			    "truly_active", "#2E6DB4",
+			    "closet", "#D99A00",
+			    "closet_underperforming", "#C0392B",
+			    "#9AA0A6"
+			)
+		displayFolder: Formatting
+
+	measure 'Variant Font Colour' = IF ( MIN ( fact_variant[class_variant] ) = "closet", "#000000", "#FFFFFF" )
+		displayFolder: Formatting
+
 	column 'Placeholder'
 		dataType: string
 		isHidden

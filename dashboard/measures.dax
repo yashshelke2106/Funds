@@ -119,3 +119,31 @@ DIVIDE (
     CALCULATE ( COUNTROWS ( fact_variant ), fact_variant[agrees_with_main] = TRUE () ),
     COUNTROWS ( fact_variant )
 )
+
+// ---------- report formatting (generated pages, D-063) ----------------------------------------------
+// Used by the generated report pages for counts and conditional formatting; not shown as numbers.
+Fund Count = COUNTROWS ( dim_fund )
+
+Excess Regular 24m Colour = IF ( [Excess Regular 24m] < 0, "#C0392B" )
+
+Excess Regular 12m Colour = IF ( [Excess Regular 12m] < 0, "#C0392B" )
+
+Variant Class =
+SWITCH (
+    MIN ( fact_variant[class_variant] ),
+    "truly_active", "Active",
+    "closet", "Closet",
+    "closet_underperforming", "Closet + under",
+    "not_classified", "n/a"
+)
+
+Variant Colour =
+SWITCH (
+    MIN ( fact_variant[class_variant] ),
+    "truly_active", "#2E6DB4",
+    "closet", "#D99A00",
+    "closet_underperforming", "#C0392B",
+    "#9AA0A6"
+)
+
+Variant Font Colour = IF ( MIN ( fact_variant[class_variant] ) = "closet", "#000000", "#FFFFFF" )
