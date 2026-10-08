@@ -61,6 +61,8 @@ The memo, this README, the interview notes and the resume bullets are generated:
 | {{index_fund}} | Monthly disclosed portfolio | Proxy for Nifty 100 weights; chosen as the index fund with the lowest tracking error ({{index_te_dir}}% a year). |
 | AMFI TER disclosures | Daily expense ratios, both plans | Fetched from AMFI's JSON endpoint; identical to AMFI's Excel exports wherever both were available. |
 
+**Reproducing this.** `data/raw/` is gitignored (AMC portfolio files and AMFI snapshots, about 250 MB), so a fresh clone cannot rebuild the outputs: the one command works where the raw files already are. To reproduce from scratch, re-download every source listed in `data/reference/download_checklist.csv`, which names each expected file and whether it is present. The committed outputs under `reports/`, `docs/` and `data/reference/` are what a reader can check without them.
+
 **Scope.** {{n_universe_active}} large-cap active funds in AMFI; {{n_eligible}} have NAV history covering the window. Portfolios were collected for the largest funds first, up to 95% of category assets, plus two more: {{n_classified}} funds, {{classified_aaum_share}}% of regular-plan assets. The other {{n_not_classified}} have return and fee metrics only and are not classified.
 
 ## Method
