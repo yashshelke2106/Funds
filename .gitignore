@@ -11,3 +11,6 @@ __pycache__/
 data/metrics/
 data/analysis/
 data/powerbi/
+
+# Desktop snapshot of the generated .pbip; stale after any rebuild (D-064)
+*.pbix
