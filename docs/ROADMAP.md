@@ -26,6 +26,36 @@ Why first: 17 of 32 funds by count; the memo says small funds are often more act
 
 Stop rule: if a source format is unusable, say so and leave the fund out. Never fill gaps with estimates.
 
+### Step 1.1 result (2026-10-19)
+
+The 15 funds without holdings, ranked by Q4 FY26 regular-plan AAUM. Source: `data/powerbi/dim_fund.csv` from the 2026-10-08 clean rebuild. Together they hold Rs 12,337 cr, 4.4% of the category's Rs 2,83,070 cr; the largest is 0.77%. Every one needs a new parser: none of their AMCs is among the 17 already parsed.
+
+| Rank | Fund | Regular AAUM (Rs cr) | Share of category | Fee above index fund (pp/yr) | Regular excess vs TRI, 24m (%/yr) |
+|---:|---|---:|---:|---:|---:|
+| 1 | BARODA BNP PARIBAS LARGE CAP FUND | 2,187 | 0.77% | 1.40 | -0.40 |
+| 2 | HSBC Large Cap Fund | 1,656 | 0.58% | 1.57 | +0.02 |
+| 3 | Invesco India Large Cap Fund | 1,377 | 0.49% | 1.47 | +3.53 |
+| 4 | BAJAJ FINSERV LARGE CAP FUND | 1,182 | 0.42% | 1.61 | +1.47 |
+| 5 | Edelweiss Large Cap Fund | 1,174 | 0.41% | 1.58 | -0.61 |
+| 6 | LIC MF Large Cap Fund | 1,112 | 0.39% | 1.59 | -1.93 |
+| 7 | WhiteOak Capital Large Cap Fund | 1,013 | 0.36% | 1.67 | +2.71 |
+| 8 | Mahindra Manulife Large Cap Fund | 698 | 0.25% | 1.77 | -2.33 |
+| 9 | PGIM India Large Cap Fund | 520 | 0.18% | 1.81 | -0.64 |
+| 10 | Union Largecap Fund | 412 | 0.15% | 1.90 | -0.64 |
+| 11 | ITI Large Cap Fund | 361 | 0.13% | 1.81 | -2.12 |
+| 12 | JM Large Cap Fund | 322 | 0.11% | 1.81 | -2.51 |
+| 13 | BANK OF INDIA LARGE CAP FUND | 181 | 0.06% | 1.89 | +1.33 |
+| 14 | Groww Large Cap Fund | 92 | 0.03% | 1.89 | +0.26 |
+| 15 | Taurus Large Cap Fund | 49 | 0.02% | 2.01 | +2.92 |
+
+What the existing pipeline output already says about them (returns and fees need no holdings):
+
+- **They charge more.** Regular-plan fee above the index fund: 1.40 to 2.01 pp a year (mean 1.72), against 0.83 to 1.51 (mean 1.16) for the 17 classified funds.
+- **They trailed the index more often.** 8 of 15 trailed the Nifty 100 TRI over 24 months after regular-plan fees, against 4 of 17 classified funds.
+- **Consequence for the build:** any of the 8 that falls below 0.40 active share becomes 'closet and underperforming'. The memo template is written for exactly one such fund, and `src/report/numbers.py` stops the build otherwise, so adding these funds can force a rewrite of the memo's recommendation, not just new rows.
+
+Order still to be decided by the user (step 1.1 'Done when' needs the choice in DECISIONS.md). Whatever the order, partial batches are reported as partial: a batch picked by size or by return is not a sample of the 15.
+
 ## Priority 2 - monthly refresh (starts when Sep-2026 portfolios appear, around mid-October)
 
 1. Download the new month's files for every fund. 2. Run `python run_pipeline.py`. 3. Review the quality log. 4. Compare the classification with last month and note any fund that changes class. 5. Rebuild the dashboard export and save a new .pbix. 6. Add a dated line to DECISIONS.md.
