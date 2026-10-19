@@ -134,3 +134,9 @@ def test_rebuild_keeps_the_data_folder(tmp_path):
                                          encoding="utf-8")
     assert pbip.current_data_folder(tmp_path) == "D:\\\\mine\\\\"
     assert pbip.current_data_folder(tmp_path / "nothing") is None
+
+
+def test_refuses_when_desktop_saved_pbir_folder(tmp_path):
+    (tmp_path / f"{pbip.NAME}.Report" / "definition" / "pages").mkdir(parents=True)
+    with pytest.raises(pbip.PbipError, match="PBIR"):
+        pbip.run(out=tmp_path, force=True)

@@ -312,6 +312,13 @@ def run(out: Path = DASHBOARD, powerbi: Path = POWERBI, measures_file: Path = DA
         data_folder: str | None = None, force: bool = False) -> list[Path]:
     if data_folder is None:
         data_folder = current_data_folder(out) or str(powerbi.resolve()) + "\\"
+    pbir = out / f"{NAME}.Report" / "definition"
+    if pbir.is_dir():
+        # Desktop converts report.json to this folder format when it saves; with both present the report is
+        # ambiguous, and --force would not remove the folder (D-065).
+        raise PbipError(f"{pbir} exists: Power BI Desktop has saved the report in its folder (PBIR) format. "
+                        f"The pages are generated into report.json, so move that save out of the way first, "
+                        f"e.g. git stash push -u -- dashboard (D-065).")
     files = build_files(powerbi, measures_file, data_folder)
     if (out / f"{NAME}.pbip").exists() and not force:
         raise PbipError(f"{out / (NAME + '.pbip')} already exists. Re-running replaces the model and the pages "
