@@ -137,5 +137,5 @@ def save(r: Release, folder: Path) -> Path:
     path = folder / f"{check_name(r.as_of)}.toml"
     text = "".join(f"{k} = " + (f'"{getattr(r, k)}"' if t is str else str(getattr(r, k))) + "\n" for k, t in FIELDS.items())
     with open(path, "x", encoding="utf-8", newline="\n") as fh:
-        fh.write(f"# Study release {r.as_of}, created by `run_pipeline.py refresh`. src/config.py derives every date from it.\n" + text)
+        fh.write(f"# Study release {r.as_of}, created by `run_pipeline.py refresh`; every study date derives from it.\n" + text)
     return path
