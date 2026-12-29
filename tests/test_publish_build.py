@@ -142,7 +142,8 @@ def test_inference_and_long_window_are_merged(inp):
                significant_5pct_bh=False, family="f", family_size=32)
     inp["inference"] = pd.DataFrame([dict(fund_id=f, plan=p, window=w, **row) for f in ("uti_lc", "hsbc_lc")
                                      for p in ("regular", "direct") for w in ("12m", "24m")])
-    base = dict(comparator_fund_id="axis_n100", comparator_label="Axis Nifty 100 Index Fund", start="2021-08-31", end="2026-08-31")
+    base = dict(comparator_fund_id="axis_n100", comparator_label="Axis Nifty 100 Index Fund", start="2021-08-31",
+                end="2026-08-31")
     good = dict(years=5.0, n_obs=1228, fund_return_ann=0.07, comparator_return_ann=0.08, excess_ann=-0.01, tracking_error=0.03,
                 t_nw=-0.8, p_nw=0.4, q_bh=0.7, significant_5pct_bh=False, status="ok", reason=None)
     short = {k: None for k in good} | dict(status="insufficient_history", reason="starts too late")
@@ -171,7 +172,8 @@ def test_label_is_for_large_cap_only():
 
 def test_meta_figures(inp):
     m = build.meta_doc(inp, build.fund_docs(inp), STAMP)
-    assert m["release"] == "2026-08" and m["as_of"] == "2026-08-31" and m["next_release"] == {"month": "2026-09", "due": "2026-10-12"}
+    assert m["release"] == "2026-08" and m["as_of"] == "2026-08-31"
+    assert m["next_release"] == {"month": "2026-09", "due": "2026-10-12"}
     assert m["headline"]["index_like_fee_gap_min"] == 0.0083 and m["headline"]["index_like_fee_gap_crore_per_year"] == 1783
     n100 = next(b for b in m["benchmarks"] if b["benchmark_id"] == "nifty100")["check"]
     assert n100["largest"] == 0.00634 and n100["month"] == "2025-10" and n100["pairs"] == 3
@@ -209,7 +211,8 @@ def test_broken_bundle_is_never_written(inp, tmp_path):
 
 @pytest.mark.parametrize("change, message", [
     (lambda i: i["fund"].loc.__setitem__((slice(None), "active_share_mean"), 0.5), "disagree on active share"),
-    (lambda i: i["positions"].loc.__setitem__((i["positions"].fund_key == "uti_large_cap_fund", "w_bench"), 0.01), "do not sum to 1"),
+    (lambda i: i["positions"].loc.__setitem__((i["positions"].fund_key == "uti_large_cap_fund", "w_bench"), 0.01),
+     "do not sum to 1"),
     (lambda i: i["fee_drag"].loc.__setitem__((slice(None), "gap_pp_direct_vs_bandhan"), 0.1), "do not reproduce the gap"),
     (lambda i: i["v1_monthly"].loc.__setitem__((slice(None), "active_share_main"), 0.9), None),
 ])

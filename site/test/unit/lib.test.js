@@ -87,6 +87,12 @@ test("the likely range is excess plus or minus 1.96 standard errors", () => {
   assert.equal(calc.likelyRange({ excess: null, tracking_error: 0.02, years: 1 }), null);
 });
 
+test("the label is explained by the average, whichever label it is", () => {
+  const meta = { label: { cut_off: 0.4 } };
+  assert.equal(w.labelReason("index_like", { months: 12, active_share_mean: 0.342721 }, meta), "on average over 12 months it was 66% the same. Large-cap funds that average more than 60% get this label.");
+  assert.match(w.labelReason("more_active", { months: 11, active_share_mean: 0.5 }, meta), /average 60% or less get this label/);
+});
+
 test("payoff sentences say when luck is enough", () => {
   const win = (years, excess, distinguishable, comparator = "Nifty 100 with dividends") => ({ status: "ok", years, excess, distinguishable, comparator, end: "2026-08-31" });
   const say = (a, b) => w.payoffSentence({ "24m": a, long: b });

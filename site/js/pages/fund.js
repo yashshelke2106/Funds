@@ -167,7 +167,7 @@ export function fundPage({ meta }, fund) {
   if (fund.fees) draw();
   const top = p
     ? [portfolioBar(fund, `The portfolio of ${month(p.month)}, one slice per stock.`),
-      fund.label ? h("p", { class: "label-line" }, h("a", { href: methodHash("label") }, LABEL[fund.label]), ": ", labelReason(p, meta)) : null]
+      fund.label ? h("p", { class: "label-line" }, h("a", { href: methodHash("label") }, LABEL[fund.label]), ": ", labelReason(fund.label, p, meta)) : null]
     : h("p", { class: "missing" }, "We have not collected this fund's portfolio, so we cannot say how much of it is the same as its index.");
   const none = part("Fees and returns", null, h("p", { class: "missing" }, "Fees and returns are not collected yet for funds outside large cap, so this page cannot say what the difference costs or whether it has paid off."));
   return {

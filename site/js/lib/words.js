@@ -74,8 +74,8 @@ export function windowVerdict(w) {
   return { gap, sure: w.distinguishable ? "More than luck is likely to explain" : "Could be luck" };
 }
 
-export function labelReason(p, meta) {
+export function labelReason(label, p, meta) {
   const cut = samePct(meta.label.cut_off);
   return `on average over ${plural(p.months, "month")} it was ${samePct(p.active_share_mean)} the same. `
-    + `Large-cap funds that average more than ${cut} are called index-like here.`;
+    + `Large-cap funds that average ${label === "index_like" ? `more than ${cut}` : `${cut} or less`} get this label.`;
 }
