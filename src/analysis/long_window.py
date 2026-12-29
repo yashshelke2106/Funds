@@ -145,8 +145,8 @@ def scheme_checks(navs: dict[tuple[str, str], pd.Series], ter_names: pd.DataFram
         gap, move = (x.fund - x.comparator).abs(), x.fund.abs()
         names = ter_names[ter_names.fund_id == f].sort_values(["min", "max", "scheme_name"]).scheme_name.tolist()
         caution = [f"{i.check} on {i.nav_date} ({i.detail})" for i in issues.itertuples()]
-        if start - pd.DateOffset(months=12) < nav.index.min() <= start:
-            caution.append(f"first NAV on {nav.index.min():%Y-%m-%d}, under 12 months before the window starts (D-012)")
+        if start - pd.DateOffset(months=12) < nav.index.min() <= start:      # D-012: launch money may still be going in
+            caution.append(f"first NAV on {nav.index.min():%Y-%m-%d}, under 12 months before the window starts")
         rows.append(dict(fund_id=f, plan=plan, first_nav=nav.index.min().date(),
                          largest_move=x.fund[move.idxmax()], largest_move_date=move.idxmax().date(),
                          largest_gap_to_index_fund=(x.fund - x.comparator)[gap.idxmax()], largest_gap_date=gap.idxmax().date(),
@@ -206,6 +206,10 @@ def summary(t: pd.DataFrame, bridge: pd.DataFrame, checks: pd.DataFrame, events:
 
 def run(db: Path = DB, raw_nav: Path = config.RAW_NAV, reference: Path = config.REFERENCE, quality: Path = config.QUALITY,
         out: Path = OUT) -> dict[str, pd.DataFrame]:
+    needed = [reference / "scheme_map.csv", reference / "scheme_events.csv", quality / "ter_api_scheme_names.csv", Path(db)]
+    missing = [str(p) for p in needed if not p.exists()]
+    if missing:
+        raise LongWindowError("inputs missing (run the universe, ter and warehouse steps first): " + ", ".join(missing))
     scheme_map = pd.read_csv(reference / "scheme_map.csv")
     events = pd.read_csv(reference / "scheme_events.csv")
     ter_names = pd.read_csv(quality / "ter_api_scheme_names.csv")

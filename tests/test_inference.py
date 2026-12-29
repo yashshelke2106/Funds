@@ -3,6 +3,7 @@
 tests/fixtures/inference/<code>.json are verbatim excerpts of the mfapi.in files (D-008): UTI Large Cap (100651),
 quant Large Cap (150441, first NAV 12-Aug-2022) and Axis Nifty 100 Index Fund (147665), regular plans, 25-Aug-2021 to
 04-Sep-2026. The TRI is licensed and is not in the repository, so the index fund's NAV stands in for it here."""
+import csv
 import json
 import math
 import statistics
@@ -179,5 +180,6 @@ def test_run_writes_the_table_and_a_summary(con, tmp_path, capsys):
     inf.run(db, tmp_path / "b")
     a, b = ((tmp_path / d / "inference.csv").read_bytes() for d in "ab")
     assert a == b                                                                  # same input, same bytes
-    back = pd.read_csv(tmp_path / "a" / "inference.csv", float_precision="round_trip")
-    assert back.t_nw.dropna().tolist() == first.t_nw.dropna().tolist()             # full precision survives the file
+    with open(tmp_path / "a" / "inference.csv", encoding="utf-8", newline="") as f:
+        back = [float(row["t_nw"]) for row in csv.DictReader(f) if row["t_nw"]]
+    assert back == first.t_nw.dropna().tolist()                                    # full precision survives the file

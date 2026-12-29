@@ -144,9 +144,11 @@ def test_scheme_checks_flag_a_jump_and_a_rename_and_stop_on_a_bad_nav(navs, tri_
         lw.scheme_checks(navs | {("uti_lc", "regular"): zero}, names, tri_days, END)
 
 
-def test_missing_nav_file_says_what_to_do(tmp_path):
+def test_missing_input_says_which_step_to_run(tmp_path):
     with pytest.raises(LongWindowError, match="run_pipeline.py nav"):
         lw.load(pd.read_csv(FX / "scheme_map.csv"), tmp_path)
+    with pytest.raises(LongWindowError, match="warehouse steps first.*wh.duckdb"):
+        lw.run(tmp_path / "wh.duckdb", FX, FX, FX, tmp_path)
 
 
 # ---------- the whole step
