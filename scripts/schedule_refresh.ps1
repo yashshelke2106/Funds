@@ -9,7 +9,8 @@
     powershell -ExecutionPolicy Bypass -File scripts\schedule_refresh.ps1 -Remove    remove it
     powershell -ExecutionPolicy Bypass -File scripts\schedule_refresh.ps1 -Run       what the task itself runs
 
-  NOT TESTED: written on a machine without Windows. Check it once after adding it:
+  Checked with PowerShell 7 on Linux (syntax, the task it registers, the command it runs), never on Windows itself.
+  Check it once after adding it:
     Start-ScheduledTask -TaskName 'Closet indexing status'
     Get-Content data\ops\status.txt
 #>
