@@ -1,0 +1,52 @@
+# How this compares with what already exists
+
+Checked on 29 December 2026. Figures about this project come from the pipeline. Figures about others come from the pages linked at the end, and may have changed since.
+
+## Where others are ahead
+
+| What | Who does it | What they have | What this project has |
+|---|---|---|---|
+| Funds covered | Zerodha Varsity, 19 Dec 2026 | Active share for 186 equity funds in five categories | {{cov_publishable}} funds in {{cov_categories}} categories |
+| Fresh data | Zerodha Varsity | Portfolios as of November 2026 | Portfolios to {{cov_latest_month}} |
+| Automatic collection | Scripbook | Collects fund-house files on the 12th of each month and rescans daily for late ones | Prices and expense ratios are collected automatically. Portfolio files are downloaded by hand, then identified, checked and filed automatically |
+| Length of the return test | D. Mhadeshwar, public GitHub project | 26 large-cap funds, 166 months, two-factor regression | {{n_eligible}} large-cap funds over 24 months against the index, and {{long_n}} of them over five years against an index fund |
+| Fees and returns for every fund | Tickertape, INDmoney, Groww | Daily figures across the industry | Large cap only. Other categories have portfolio measures only |
+| Overlap between any two funds | sharpely, PrimeInvestor, AdvisorKhoj | Any pair of equity funds | Any funds in this set, up to three at a time |
+
+The main finding is not new either. Zerodha Varsity also reports that most large-cap funds have an active share of 30% to 50%, and that a low figure has not meant poor returns.
+
+## What this project adds
+
+I did not find these in the sources below.
+
+- **What the difference costs, fund by fund.** Daily expense ratios give each large-cap fund's gap above an index fund, in percentage points and in rupees, not a category average.
+- **Futures counted as holdings.** A fund that holds index or stock futures owns that exposure. Leaving futures out makes a fund look more active than it is.
+- **Every figure can be traced.** Each fund-month is reconciled to the total printed in the fund house's own file, and the site names the file. {{cov_excluded_months}} fund-months that do not reconcile are left out and listed with the reason.
+- **A threshold with a reason.** The usual 60% line would label {{n_as_under_060}} of {{n_classified}} large-cap funds, because SEBI makes them hold 80% in the top 100 stocks. The line used here comes from that rule and from the data.
+- **The size of the main assumption.** Index weights come from an index fund's portfolio. Independent index funds tracking the same index differ from each other by at most {{proxy_gap_max}} percentage points of active share.
+- **Open code, tests and a decision log.** Anyone can check a figure or disagree with a choice.
+
+## What is still missing
+
+1. **Fees and returns outside large cap.** They need price and expense-ratio history for the other funds, which the pipeline can fetch but has not yet.
+2. **Hand downloads.** AMFI lists every fund house's disclosure page but does not host the files, so there is no single place to collect them from.
+3. **{{cov_not_covered}} diversified equity funds** in the same categories, from fund houses whose files have not been collected.
+4. **A forecast.** Nothing here shows that active share predicts returns. That needs at least 18 to 24 months of portfolios.
+5. **Index weights from NSE.** The exact weights are licensed data.
+
+## If this became a public service
+
+This is a portfolio project that reports measurements. Two rules would need professional advice before turning it into a service that recommends funds:
+
+- **Registration.** SEBI requires registration for people who publish research or recommendations on securities, with some exemptions.
+- **Index data.** NSE Indices requires a licence to use or distribute its index data. This project publishes derived figures only, never index levels.
+
+## Sources
+
+- Zerodha Varsity, [How much of your mutual fund is actually 'active'?](https://zerodhavarsity.substack.com/p/how-much-of-your-mutual-fund-is-actually), 19 December 2026
+- Scripbook, [AMFI monthly portfolio disclosures, explained](https://scripbook.com/learn/amfi-monthly-disclosures/)
+- D. Mhadeshwar, [Indian-Mutual-Fund-Closet-Index](https://github.com/dhruvkmhadeshwar-web/Indian-Mutual-Fund-Closet-Index)
+- sharpely, [Mutual fund overlap calculator](https://sharpely.in/mutual-funds/overlap-calculator); PrimeInvestor, [How to identify mutual fund overlap](https://primeinvestor.in/reports/how-to-identify-mutual-fund-overlap/)
+- AMFI, [Portfolio disclosure directory](https://www.amfiindia.com/online-center/portfolio-disclosure)
+- SEBI, [FAQ on research analysts, July 2025](https://www.sebi.gov.in/sebi_data/faqfiles/jul-2025/1753269723942.pdf)
+- NSE Indices, [Disclaimer](https://niftyindices.com/disclaimer)
