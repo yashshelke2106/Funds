@@ -1,6 +1,6 @@
 import { monthsOverdue } from "../lib/calc.js";
 import { h, tableRoles } from "../lib/dom.js";
-import { day, list, month, monthShort, number, pct, plural, points, prettyDates, samePct } from "../lib/format.js";
+import { day, list, month, monthShort, number, pct, plural, points, prettyDates, prettyMonths, samePct } from "../lib/format.js";
 import { fundHash, fundsHash, methodHash } from "../lib/routes.js";
 import { staleNotice } from "../lib/words.js";
 
@@ -30,7 +30,7 @@ function status(meta) {
   const c = meta.counts;
   return section("status", "Data status",
     p(h("b", null, `This release holds portfolios up to ${month(meta.release)}.`), " ", notice ? notice.text : "No newer month is due yet."),
-    p(`The next month, ${month(next.month)}, ${late.length ? "was" : "is"} due on ${day(next.due)}. Fund houses publish a month's portfolio in the first days of the next month, and a new month is added here from the 12th.`),
+    p(`The next month, ${month(next.month)}, ${late.length ? "was" : "is"} due on ${day(next.due)}. Fund houses have to publish a month's portfolio within ten days of its end, and a new month is added here from the 12th.`),
     p(`It covers ${number(c.funds)} funds from ${number(c.fund_houses)} fund houses: ${number(c.with_portfolio)} with portfolios and ${number(c.with_fees_and_returns)} with fees and returns. `
       + `Returns run from ${day(meta.windows.returns.start)} to ${day(meta.windows.returns.end)}. The files were built on ${day(meta.built_at)}.`));
 }
@@ -44,9 +44,9 @@ function coverage(meta) {
       ...["median", "min", "max"].map((k) => (x.active_share_latest[k] === null ? "" : samePct(x.active_share_latest[k])))])),
     p(`Of ${number(c.fund_months_used + c.fund_months_excluded)} fund-months found in the files, ${number(c.fund_months_used)} were used and ${number(c.fund_months_excluded)} were left out. A fund is published when at least 9 of its months can be used and the latest is at most a month older than the release.`),
     months.length ? h("details", null, h("summary", null, `Every month left out, with the reason (${number(c.fund_months_excluded)})`),
-      table("Months found but not used", ["Fund", "Months", "Reason"], months.map((r) => [fund(r), list(r.months.map(monthShort)), prettyDates(r.reason)]))) : null,
+      table("Months found but not used", ["Fund", "Months", "Reason"], months.map((r) => [fund(r), list(r.months.map(monthShort)), prettyMonths(r.reason)]))) : null,
     funds.length ? h("details", null, h("summary", null, `Funds not published, with the reason (${funds.length})`),
-      table("Funds found but not published", ["Fund", "Category", "Reason"], funds.map((r) => [r.name, r.category, prettyDates(r.reason)]))) : null);
+      table("Funds found but not published", ["Fund", "Category", "Reason"], funds.map((r) => [r.name, r.category, prettyMonths(r.reason)]))) : null);
 }
 
 function indexes(meta) {
@@ -75,13 +75,13 @@ export function methodPage({ meta, funds }) {
     section("measure", "What is measured",
       p("Take every stock a fund holds. If the fund has 6% in it and the index 4%, then 4% is the same as the index and 2% is different. Add up the first number over all stocks and you have the share of the fund that is the same as its index. Whatever is left is different. Professionals call that second number active share."),
       p("The percentages are shares of the fund's stock portfolio. Cash, bonds and options are left out. Futures count as the stock, or the index, behind them."),
-      p("Fees are the average yearly expense ratio over two years, minus that of an index fund in the same plan. Returns are after fees.")),
+      p(`Fees are the average yearly expense ratio over ${meta.windows.returns.months} months, minus that of an index fund in the same plan. Returns are after fees.`)),
     section("label", `Why ${cut} for large-cap funds`,
       p(`A large-cap fund is called index-like here when, on average over the months measured, more than ${cut} of it is the same as the Nifty 100. A fund that calls itself active and holds mostly the index is often called a closet index fund. We use the neutral word, because the figure describes a portfolio and says nothing about intent.`),
-      p(`The cut-off is a judgement. SEBI makes large-cap funds keep at least 80% in the 100 largest companies, so a fund that made no choices at all could still be 20% different. For scale, an ETF on the smaller Nifty 50 is ${samePct(l.nifty50_etf_active_share)} the same as the Nifty 100. Between ${pct(1 - l.same_groups_to, 1)} and ${pct(1 - l.same_groups_from, 1)} there is no fund, which is the widest gap in the group, so any cut-off in that range gives the same two groups.`),
+      p(`The cut-off is a judgement. SEBI makes large-cap funds keep at least 80% in the 100 largest companies. A fund that put 80% in the index and the rest in smaller companies would already be ${pct(l.rule_only_active_share)} different, without choosing a single large company. For scale, an ETF on the Nifty 50 is ${samePct(l.nifty50_etf_active_share)} the same as the Nifty 100. No fund averages between ${pct(1 - l.same_groups_to, 1)} and ${pct(1 - l.same_groups_from, 1)}, so any cut-off in that range gives the same two groups.`),
       p("Other categories have no label. Their indexes are broader and their rules differ, so the same number would mean something else.")),
     section("sure", "How sure the returns are",
-      p("Two or five years is a short time, and a fund can be ahead or behind by chance. For each fund we test whether its average daily difference from the index could be zero, with standard errors that allow for days that are related to each other (Newey-West). Because many funds are tested at once, some would pass by luck, so the results are corrected for that (Benjamini-Hochberg, 5%)."),
+      p("A few years is a short time, and a fund can be ahead or behind by chance. For each fund we test whether its average daily difference from the index could be zero, with standard errors that allow for days that are related to each other (Newey-West). Because many funds are tested at once, some would pass by luck, so the results are corrected for that (Benjamini-Hochberg, 5%)."),
       p(`Only a result that passes after the correction is described as more than luck.${tested}`),
       p("The line drawn around each result is roughly a 95% range: 1.96 times the tracking error, divided by the square root of the years. It is not corrected for the number of funds, so in a few cases the line misses zero and the words still say “could be luck”."),
       p("One- and two-year results are compared with the Nifty 100 including dividends. The five-year result is compared with an index fund that has existed for that long, so its small costs are on the index side.")),

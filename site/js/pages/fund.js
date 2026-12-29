@@ -1,7 +1,7 @@
 import { parseAmount, yearlyCost } from "../lib/calc.js";
 import { recall, remember } from "../lib/data.js";
 import { h } from "../lib/dom.js";
-import { crore, day, list, lowerCategory, month, pct, plural, points, prettyDates, rupees, shortName, weight } from "../lib/format.js";
+import { crore, day, list, lowerCategory, month, monthName, pct, plural, points, prettyMonths, rupees, shortName, weight } from "../lib/format.js";
 import { compareHash, fundsHash, methodHash } from "../lib/routes.js";
 import { costSentence, LABEL, labelReason, payoffSentence, PLAN, windowVerdict, yearsText } from "../lib/words.js";
 import { portfolioBar } from "../ui/bar.js";
@@ -92,28 +92,29 @@ function fees(fund, plan, onamount) {
     h("div", { class: "amount" }, h("label", { for: "amount" }, "Amount invested"), h("span", { class: "rupee" }, "₹", input), error), money,
     h("table", { class: "terms" }, h("caption", null, `Yearly expense ratio, ${PLAN[plan]}: average from ${day(fund.fees.start)} to ${day(fund.fees.end)}`),
       h("tbody", null, row(fund.name, f.ter), row(fund.fees.comparator, f.comparator_ter), h("tr", { class: "total" }, h("th", { scope: "row" }, "Difference"), h("td", null, `${points(f.gap)} points`)))),
-    h("p", { class: "note" }, `Over those two years the difference came to ${rupees(f.rs_per_lakh)} on ₹1,00,000.`,
-      plan === "regular" ? ` For everyone in the regular plan together it is about ${crore(all.gap_crore_per_year)} a year on ${crore(all.assets_crore)} of assets (average of January to March 2026). These are fees above an index fund's, not money lost.` : ""));
+    h("p", { class: "note" }, `Over that whole period the difference came to ${rupees(f.rs_per_lakh)} on ₹1,00,000.`,
+      plan === "regular" ? ` For everyone in the regular plan together it is about ${crore(all.gap_crore_per_year)} a year on ${crore(all.assets_crore)} of assets (average of ${monthName(all.assets_first)} to ${month(all.assets_last)}). These are fees above an index fund's, not money lost.` : ""));
 }
 
 // ---- has it paid off --------------------------------------------------------------------------------
 function returns(fund, plan) {
   const r = fund.returns[plan];
-  const windows = [r["12m"], r["24m"], r.long].filter(Boolean);
+  const spans = new Map([[r["12m"], 1], [r["24m"], 2], [r.long, 5]]); // the years each window is meant to cover
+  const windows = [...spans.keys()].filter(Boolean);
   const limit = rangeScale(windows);
   const lastOk = windows.findLast((w) => w.status === "ok");
   const tests = windows.map((w) => w.tests).filter(Boolean);
   const line = (w) => {
     const v = windowVerdict(w);
-    const span = w.years ? yearsText(w.years) : "five years";
-    if (!v) return h("div", { class: "window none" }, h("p", { class: "span" }, h("b", null, `${span[0].toUpperCase()}${span.slice(1)}`)), h("p", { class: "why" }, `No result. ${prettyDates(w.reason)}.`));
+    const span = yearsText(w.status === "ok" ? w.years : spans.get(w));
+    if (!v) return h("div", { class: "window none" }, h("p", { class: "span" }, h("b", null, `${span[0].toUpperCase()}${span.slice(1)}`)), h("p", { class: "why" }, `No result. ${prettyMonths(w.reason)}.`));
     return h("div", { class: "window" }, h("p", { class: "span" }, h("b", null, `${span[0].toUpperCase()}${span.slice(1)}`), h("span", null, `against the ${w.comparator}`)),
       rangePlot(w, limit, w === lastOk), h("p", { class: "verdict" }, h("b", null, v.gap), h("span", null, v.sure)));
   };
   const rolling = r.rolling_12m;
-  return part("Has the difference paid off?", h("p", null, "Returns after fees. The dot is what happened; the line shows how far the true yearly gap could plausibly lie from it. When the line crosses “level”, chance alone could explain the result."),
+  return part("Has the difference paid off?", h("p", null, `Returns after fees, up to ${day(fund.fees.end)}. The dot is what happened; the line shows how far the true yearly gap could plausibly lie from it. When the line crosses “level”, chance alone could explain the result.`),
     h("div", { class: "windows", role: "group", "aria-label": "Points a year ahead of or behind the comparison" }, windows.map(line)),
-    h("p", null, `Looking at every 12-month period that ended in these two years, the fund was behind the index in ${rolling.behind} of ${rolling.windows}.`),
+    h("p", null, `Of the ${rolling.windows} 12-month periods that ended at a month-end in this time, the fund was behind the index in ${rolling.behind}.`),
     tests.length ? h("p", { class: "note" }, `“Could be luck” allows for the fact that ${Math.max(...tests)} funds were tested at once: with that many, some will look good or bad by chance. `, h("a", { href: methodHash("sure") }, "How this is tested")) : null,
     h("details", null, h("summary", null, "Show the numbers"), h("table", { class: "holdings" }, h("caption", { class: "note" }, `${PLAN[plan]}, to ${day(fund.fees.end)}. Points a year.`),
       h("thead", null, h("tr", null, ["Period", "Compared with", "Gap", "Likely range", "t", "q"].map((x) => h("th", { scope: "col" }, x)))),
@@ -131,7 +132,7 @@ function origin(fund, meta) {
     p ? row("Holdings", `${fund.amc}, monthly portfolio for ${month(p.month)}. File “${p.file}”${p.sheet ? `, sheet “${p.sheet}”` : ""}.`)
       : row("Holdings", "Not collected for this fund."),
     p ? row("Check", off < 0.005 ? "The holdings add up exactly to the stock total printed in the file." : `The holdings differ from the stock total printed in the file by ₹${points(off / 100)} lakh.`) : null,
-    row("Index weights", `${b.label}, from the published ${b.built_from.length > 1 ? "portfolios" : "portfolio"} of ${list(b.built_from)}. `, h("a", { href: methodHash("indexes") }, "How good a stand-in it is")),
+    p && row("Index weights", `${b.label}, from the published ${b.built_from.length > 1 ? "portfolios" : "portfolio"} of ${list(b.built_from)}. `, h("a", { href: methodHash("indexes") }, "How good a stand-in it is")),
     fund.fees ? row("Fees and returns", `Expense ratios from AMFI and daily NAVs from mfapi.in, ${day(fund.fees.start)} to ${day(fund.fees.end)}.`) : null,
     row("Raw data", h("a", { href: `data/v1/funds/${fund.slug}.json` }, "This page as JSON"), " and ", h("a", { href: methodHash("api") }, "how to use it"), ".")));
 }
@@ -139,7 +140,7 @@ function origin(fund, meta) {
 function shareByMonth(fund) {
   const p = fund.portfolio;
   const gaps = fund.monthly.filter((m) => m.status !== "ok");
-  return part("Month by month", h("p", null, `Every month-end portfolio, split the same way as the bar above. ${gaps.length ? `${plural(gaps.length, "month")} could not be used.` : ""}`),
+  return part("Month by month", h("p", null, `Every month-end portfolio, split the same way as the bar above. ${gaps.length ? `${plural(gaps.length, "month has", "months have")} no usable portfolio.` : ""}`),
     monthColumns(fund), h("details", null, h("summary", null, "Show the numbers"), h("table", { class: "holdings" }, h("caption", { class: "sr" }, "Share the same as the index by month"),
       h("thead", null, h("tr", null, ["Month", "Same", "Different"].map((x) => h("th", { scope: "col" }, x)))),
       h("tbody", null, fund.monthly.map((m) => h("tr", null, h("th", { scope: "row" }, month(m.month)), m.status === "ok"

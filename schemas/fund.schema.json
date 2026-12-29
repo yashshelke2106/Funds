@@ -292,10 +292,18 @@
               "type": "object",
               "additionalProperties": false,
               "required": [
+                "assets_first",
+                "assets_last",
                 "assets_crore",
                 "gap_crore_per_year"
               ],
               "properties": {
+                "assets_first": {
+                  "$ref": "#/$defs/month"
+                },
+                "assets_last": {
+                  "$ref": "#/$defs/month"
+                },
                 "assets_crore": {
                   "type": "number",
                   "minimum": 0

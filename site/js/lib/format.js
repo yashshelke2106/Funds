@@ -66,8 +66,9 @@ export function day(iso) {
   return `${Number(d)}${NBSP}${MONTHS[m - 1]}${NBSP}${y}`;
 }
 
-// "NAV history starts on 2024-08-23" -> "... on 23 August 2024". For reasons written by the pipeline.
-export const prettyDates = (text) => text.replace(/\b20\d\d-\d\d-\d\d\b/g, day).replace(/\b20\d\d-(0[1-9]|1[0-2])\b/g, month);
+// "NAV history starts on 2024-08-23" -> "... on 23 August 2024". For reasons and details written by the pipeline.
+export const prettyDates = (text) => text.replace(/\b20\d\d-\d\d-\d\d\b/g, day);
+export const prettyMonths = (text) => prettyDates(text).replace(/\b20\d\d-(0[1-9]|1[0-2])\b/g, month);
 
 export function list(items) {
   return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;

@@ -42,6 +42,7 @@ LABEL_CATEGORY = "Large Cap"
 INDEX_LIKE, MORE_ACTIVE = "index_like", "more_active"
 TOP = 10                             # rows in each "what drives the difference" list
 DUE_DAY = 12                         # month M is due on this site from the 12th of M+1
+AAUM_QUARTER = ("2026-01", "2026-03")   # the quarter named in fee_drag.csv's column annual_cost_rs_crore_at_q4fy26_aaum
 V1_TOLERANCE = 0.001                 # the coverage and V1 measurements of one fund-month may differ by this much
 TRI_LABEL = "Nifty 100 with dividends"
 NAME = "Closet Index Monitor"
@@ -217,7 +218,8 @@ def fees_block(fund_id: str, inp: dict) -> dict:
             raise PublishError(f"{fund_id} {plan}: TERs in the warehouse do not reproduce the gap in fee_drag.csv; rerun metrics")
         out[plan] = dict(ter=r6(t.ter / 100), comparator_ter=r6(t.comparator_ter / 100), gap=r6(gap / 100),
                          rs_per_lakh=round(float(fd[f"rs_per_lakh_{plan}_vs_bandhan"]), 2), days=int(t.n_days))
-    out["all_regular_investors"] = dict(assets_crore=round(float(fd.regular_aaum_lakh) / 100, 2),
+    out["all_regular_investors"] = dict(assets_first=AAUM_QUARTER[0], assets_last=AAUM_QUARTER[1],
+                                        assets_crore=round(float(fd.regular_aaum_lakh) / 100, 2),
                                         gap_crore_per_year=round(float(fd.annual_cost_rs_crore_at_q4fy26_aaum), 2))
     return out
 
@@ -463,6 +465,9 @@ def headline(inp: dict, docs: list[dict]) -> dict:
 def limitations(inp: dict, benchmarks: list[dict], docs: list[dict]) -> list[str]:
     worst = max(b["check"]["largest"] for b in benchmarks if b["check"])
     houses = len({d["amc"] for d in docs if d["portfolio"]})
+    windows = [d["returns"]["regular"] for d in docs if d["returns"]]
+    long = max((w["long"]["years"] for w in windows if w["long"] and w["long"]["status"] == "ok"), default=None)
+    longer = f", and {long:g} where fund and index fund have existed for long enough" if long else ""
     return [
         "Index weights come from the published portfolios of index funds, not from the index provider. Two index funds that "
         f"track the same index differ by at most {numbers.pct(worst, 2)} percentage points of active share in any month held.",
@@ -473,8 +478,8 @@ def limitations(inp: dict, benchmarks: list[dict], docs: list[dict]) -> list[str
         "Fees and returns have been collected for large-cap funds only.",
         "The index-like label exists for large-cap funds only, because its cut-off was found in their data.",
         "Futures count as the stock behind them. Options are left out, because a month-end file does not show their exposure.",
-        "Returns cover two years, and five where an index fund existed for long enough. That is short: most differences of the "
-        "size seen here cannot be told apart from chance.",
+        f"Returns cover {max(w['24m']['years'] for w in windows):g} years{longer}. That is short: most differences of the size "
+        "seen here cannot be told apart from chance.",
         "The figures describe the past. Nothing here shows that a fund close to its index will do better or worse than one far "
         "from it.",
     ]

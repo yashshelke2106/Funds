@@ -77,7 +77,7 @@ export function comparePage(ctx, funds, unknown) {
         later ? h("p", { class: "note" }, `The portfolios are from different months: ${list(held.map((f) => `${shortName(f.name)}, ${monthShort(f.portfolio.month)}`))}.`) : null,
         shared.length ? h("table", { class: "holdings shared" }, h("caption", null, `Largest holdings in common: ${Math.min(TOP, shared.length)} of ${shared.length}`),
           h("thead", null, h("tr", null, h("th", { scope: "col" }, "Stock"), held.map((f) => h("th", { scope: "col" }, shortName(f.name))))),
-          h("tbody", null, shared.slice(0, TOP).map((s) => h("tr", null, h("th", { scope: "row" }, s.name), s.weights.map((w) => h("td", null, weight(w))))))) : h("p", null, "These funds have no stock in common.")) : null,
+          h("tbody", null, shared.slice(0, TOP).map((s) => h("tr", null, h("th", { scope: "row" }, s.name), s.weights.map((w) => h("td", null, weight(w))))))) : h("p", null, held.length > 2 ? "No stock is held by all of them." : "These funds have no stock in common.")) : null,
       funds.length > 1 && held.length < 2 ? part("What they share", null, h("p", null, "This needs the portfolios of at least two funds, and they have not been collected for these.")) : null,
       funds.length > 1 ? part("Side by side", h("p", null, "Fees and returns are collected for large-cap funds only and are for regular plans."), table(funds)) : null],
   };

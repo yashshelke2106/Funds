@@ -25,7 +25,7 @@ function notice(meta) {
 
 function notFound(ctx, what) {
   return { title: "Page not found", band: [h("h1", null, "Nothing here"), h("p", { class: "sub" }, what)],
-    body: [h("div", { class: "part" }, h("div", { class: "content prose" }, h("p", null, "Search for a fund above, or ", h("a", { href: fundsHash() }, `see all ${ctx.funds.length} funds`), ".")))] };
+    body: [h("p", { class: "after" }, "Search for a fund above, or ", h("a", { href: fundsHash() }, `see all ${ctx.funds.length} funds`), ".")] };
 }
 
 async function pageFor(ctx, route) {

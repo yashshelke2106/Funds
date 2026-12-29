@@ -34,7 +34,8 @@ test("numbers use a real minus sign, Indian grouping and no negative zero", () =
 test("dates are written out", () => {
   assert.equal(f.month("2026-08"), "August\u00a02026");
   assert.equal(f.day("2026-08-31"), "31\u00a0August\u00a02026");
-  assert.equal(f.prettyDates("starts on 2024-08-23; window to 2026-08"), "starts on 23\u00a0August\u00a02024; window to August\u00a02026");
+  assert.equal(f.prettyMonths("starts on 2024-08-23; window to 2026-08"), "starts on 23\u00a0August\u00a02024; window to August\u00a02026");
+  assert.equal(f.prettyDates("run --release 2026-08; reach 2026-08-31"), "run --release 2026-08; reach 31\u00a0August\u00a02026");
   assert.equal(f.list(["a", "b", "c"]), "a, b and c");
 });
 
@@ -87,11 +88,11 @@ test("the likely range is excess plus or minus 1.96 standard errors", () => {
 });
 
 test("payoff sentences say when luck is enough", () => {
-  const win = (years, excess, distinguishable, comparator = "Nifty 100 with dividends") => ({ status: "ok", years, excess, distinguishable, comparator });
+  const win = (years, excess, distinguishable, comparator = "Nifty 100 with dividends") => ({ status: "ok", years, excess, distinguishable, comparator, end: "2026-08-31" });
   const say = (a, b) => w.payoffSentence({ "24m": a, long: b });
-  assert.equal(say(win(2, -0.0157, false), null), "Over two years it finished 1.57 points a year behind the index. That gap is too small to tell apart from luck.");
+  assert.equal(say(win(2, -0.0157, false), null), "Over the two years to August\u00a02026 it finished 1.57 points a year behind the index. That gap is too small to tell apart from luck.");
   assert.equal(say(win(2, 0.0112, false), win(5, 0.0539, true, "Axis Nifty 100 Index Fund")),
-    "Over two years it finished 1.12 points a year ahead of the index; over five years it finished 5.39 points a year ahead of an index fund. "
+    "Over the two years to August\u00a02026 it finished 1.12 points a year ahead of the index; over five years it finished 5.39 points a year ahead of an index fund. "
     + "Only the five-year gap is larger than luck alone is likely to give.");
   assert.match(say(win(2, 0.01, false), win(5, 0.01, false)), /Neither gap is large enough/);
   assert.match(say(win(2, 0.01, null), null), /not been tested/);

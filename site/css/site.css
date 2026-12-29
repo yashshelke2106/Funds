@@ -28,7 +28,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 Anek, system-ui, sans-serif; font-kerning: normal; }
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 Anek, system-ui, sans-serif; font-kerning: normal; }
 h1, h2, h3, p, ul, dl, dd, figure, fieldset, legend, table { margin: 0; padding: 0; }
 ul { list-style: none; }
 fieldset { border: 0; min-width: 0; }
@@ -37,6 +37,7 @@ a:hover { text-decoration-thickness: 2px; }
 button, input, select { font: inherit; color: inherit; }
 b { font-weight: 650; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+main { flex: 1; }
 main:focus, h1:focus, h2:focus, th:focus { outline: none; }
 .band :focus-visible { outline-color: #ffc24a; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -241,6 +242,7 @@ details table { margin-top: 10px; }
 .origin div { display: grid; grid-template-columns: 150px 1fr; gap: 0 20px; padding: 7px 0; }
 .origin dt { color: var(--ink-2); }
 .origin dd { overflow-wrap: anywhere; }
+.after { padding-top: 32px; }
 .onward { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; padding-top: 10px; }
 
 /* bars in lists */
@@ -308,6 +310,8 @@ footer .wrap { padding-top: 28px; padding-bottom: 32px; display: grid; gap: 10px
 footer a { color: inherit; display: inline-block; margin-right: 26px; padding: 3px 0; }
 
 @media (max-width: 980px) {
+  #find { display: none; }
+  .find-narrow { display: block; margin-bottom: 18px; }
   .hero { grid-template-columns: 1fr; }
   .part { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 34px 0; }
   .sides { grid-template-columns: minmax(0, 1fr); }
@@ -353,8 +357,6 @@ footer a { color: inherit; display: inline-block; margin-right: 26px; padding: 3
   .top { flex-wrap: wrap; gap: 6px 22px; padding-top: 12px; padding-bottom: 12px; }
   .brand { width: 100%; }
   nav { gap: 20px; }
-  #find { display: none; }
-  .find-narrow { display: block; margin-bottom: 18px; }
   .find { width: 100%; }
   .row { grid-template-columns: 1fr; padding-top: 6px; }
   .axis .row-name { display: none; }

@@ -126,6 +126,7 @@ def test_fees_are_fractions_with_the_comparator_named(docs):
     assert f["comparator"] == "Bandhan Nifty 100 Index Fund"
     assert f["regular"] == {"ter": 0.017754, "comparator_ter": 0.006171, "gap": 0.011584, "rs_per_lakh": 2313.53, "days": 729}
     assert f["direct"]["gap"] == 0.008611 and f["all_regular_investors"]["gap_crore_per_year"] == 128.04
+    assert f["all_regular_investors"]["assets_first"] == "2026-01"          # Q4 FY26, as in the column name
 
 
 def test_returns_show_the_difference_only_and_null_tests_until_inference_exists(docs):

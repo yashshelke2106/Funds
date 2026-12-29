@@ -79,7 +79,8 @@ def set_in(path, *keys_value):
     damage("slugs and detail files differ", lambda d: d["funds.json"]["funds"].pop()),
     damage("counts/funds is 99", set_in("meta.json", "counts", "funds", 99)),
     damage("Large Cap fund counts do not match", set_in("meta.json", "categories", 0, "funds_without_portfolio", 5)),
-    damage("active_share_mean does not match funds.json", set_in("meta.json", "categories", 0, "active_share_mean", "median", 0.2)),
+    damage("active_share_mean does not match funds.json",
+           set_in("meta.json", "categories", 0, "active_share_mean", "median", 0.2)),
     damage("headline label counts", set_in("meta.json", "headline", "index_like", 2)),
     damage("path from the build machine", set_in(UTI, "provenance", "file", "/home/me/raw/uti.xlsx")),
 ])

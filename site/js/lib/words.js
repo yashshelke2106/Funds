@@ -53,7 +53,7 @@ export function payoffSentence(returns) {
   const [two, long] = [returns["24m"], returns.long];
   const have = [two, long].filter((w) => w && w.status === "ok");
   if (!have.length) return "This fund has not existed long enough to say.";
-  const parts = have.map((w, i) => `${i ? "over" : "Over"} ${yearsText(w.years)} it finished ${gapText(w.excess)}${side(w.excess)} ${against(w)}`);
+  const parts = have.map((w, i) => `${i ? "over" : "Over the"} ${yearsText(w.years)}${i ? "" : ` to ${month(w.end.slice(0, 7))}`} it finished ${gapText(w.excess)}${side(w.excess)} ${against(w)}`);
   return `${parts.join("; ")}. ${sureness(have)}`;
 }
 
