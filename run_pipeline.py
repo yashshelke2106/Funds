@@ -18,6 +18,7 @@ import importlib
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 from src.ops.steps import AFTER_BUILD, COMMANDS
 from src.ops.steps import BUILD_STEPS as STEPS
@@ -48,15 +49,16 @@ def exit_code(result) -> int:
 def step_universe(offline: bool) -> int:
     from src import config
     from src.ingest import amfi, universe
+    navall = amfi.navall_snapshot()
+    hist = config.RAW_AMFI / f"NAVHistory_{config.SURVIVORSHIP_SNAPSHOT_DATE.isoformat()}.txt"
     if offline:
-        navall = amfi.navall_snapshot()
-        hist = config.RAW_AMFI / f"NAVHistory_{config.SURVIVORSHIP_SNAPSHOT_DATE.isoformat()}.txt"
         if not hist.exists():
             raise FileNotFoundError(f"{hist} missing; run once without --offline")
     else:
-        fresh = amfi.download_navall()  # archived only; the build uses the pinned snapshot (D-047)
-        hist = amfi.download_history_snapshot(config.SURVIVORSHIP_SNAPSHOT_DATE)
-        navall = amfi.navall_snapshot()
+        from src.ops import refresh
+        fresh, _ = refresh.archive_navall()     # kept for the record; the build uses the pinned snapshot (D-047)
+        if not hist.exists():
+            hist = amfi.download_history_snapshot(config.SURVIVORSHIP_SNAPSHOT_DATE)
         if fresh != navall:
             print(f"downloaded {fresh.name}; build still uses pinned {navall.name} (D-047)")
     universe.run(navall, hist)
@@ -249,6 +251,16 @@ def run_steps(todo: list[str], offline: bool) -> int:
     return 0
 
 
+def start_release(name: str) -> int:
+    """Create releases/<name>.toml if it is missing. Creating it needs AMFI's files, and the code that downloads them
+    needs a release to be chosen, so a child process does it while running on the newest existing release."""
+    root = Path(__file__).resolve().parent
+    if (root / "releases" / f"{name}.toml").exists():
+        return 0
+    env = {k: v for k, v in os.environ.items() if k != "CLOSET_RELEASE"}
+    return subprocess.call([sys.executable, "-m", "src.ops.refresh", name], cwd=root, env=env)
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):     # a redirected Windows console cannot print every file name
         stream.reconfigure(errors="backslashreplace")
@@ -269,9 +281,13 @@ def main(argv: list[str] | None = None) -> int:
         ap.error(f"'{command}' runs on its own, without other steps")
     if (a.dry_run or a.replace) and command != "inbox":
         ap.error("--dry-run and --replace belong to the inbox command")
+    if a.offline and command == "refresh":
+        ap.error("refresh downloads what is missing; use status and inbox to work offline")
 
     from src.ops import release
     if a.release:
+        if command == "refresh" and start_release(a.release):
+            return 1
         os.environ[release.ENV] = a.release     # before src.config is imported: it reads the release once
     try:
         from src import config
@@ -281,8 +297,10 @@ def main(argv: list[str] | None = None) -> int:
     config.ensure_dirs()
     if command == "inbox":
         return load("src.ops.inbox", command).run(dry_run=a.dry_run, replace=a.replace)
-    if command:
-        return load(f"src.ops.{command}", command).run()
+    if command == "refresh":
+        return load("src.ops.refresh", command).run(build=lambda: run_steps(STEPS + ["gates"], offline=True))
+    if command == "status":
+        return load("src.ops.status", command).run()
     return run_steps(a.steps or STEPS, a.offline)
 
 
