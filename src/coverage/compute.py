@@ -1,4 +1,4 @@
-"""Active share for every fund-month, with V1's rules and V1's metric functions (DECISIONS D-A05, D-A06, D-A09).
+"""Active share for every fund-month, with V1's rules and V1's metric functions (DECISIONS D-A04, D-A06, D-A09).
 
 Weights (both scaled to 1):
   main         equity + net stock futures on the underlying share + NIFTY / BANK NIFTY futures spread over that index's

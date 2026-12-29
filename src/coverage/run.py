@@ -1,4 +1,4 @@
-"""Coverage step: active share for every diversified equity fund in the workbooks on disk. Writes data/coverage/.
+"""Coverage step: active share for every diversified equity fund in the workbooks on disk (D-A10).
 
   python -c "from src.coverage.run import run; run()"
 
