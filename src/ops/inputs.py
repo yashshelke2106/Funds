@@ -66,3 +66,12 @@ def build() -> dict:
 
 def write() -> Path:
     return write_json(config.OPS / MANIFEST, build())
+
+
+def changes_since_build() -> list[str]:
+    """What differs between the files the last build read and the files on disk now. Empty means nothing."""
+    old = json.loads((config.OPS / MANIFEST).read_text(encoding="utf-8"))
+    was, is_ = ({f["path"]: f["sha256"] for f in m["files"]} for m in (old, build()))
+    out = [f"input changed since the build: {p}" for p in sorted(was) if p in is_ and is_[p] != was[p]]
+    out += [f"input gone since the build: {p}" for p in sorted(set(was) - set(is_))]
+    return out + [f"input added since the build: {p}" for p in sorted(set(is_) - set(was))]

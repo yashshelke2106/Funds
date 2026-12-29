@@ -19,10 +19,9 @@ import os
 import subprocess
 import sys
 
-STEPS = ["universe", "nav", "benchmark", "portfolios", "ter", "quality", "warehouse", "metrics", "analysis",
-         "inference", "coverage", "export", "report", "checklist", "test"]
-AFTER_BUILD = ["gates", "publish"]              # run only when named: they judge and release a finished build
-COMMANDS = ["status", "inbox", "refresh"]       # one at a time, never mixed with steps
+from src.ops.steps import AFTER_BUILD, COMMANDS
+from src.ops.steps import BUILD_STEPS as STEPS
+
 READ_RAW = {"universe", "nav", "benchmark", "portfolios", "ter"}
 TESTS_RELEASE = "2026-08"                       # the release the test expectations were written for
 
