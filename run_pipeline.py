@@ -77,7 +77,9 @@ def step_benchmark(offline: bool) -> int:
 
 def step_portfolios(offline: bool) -> int:
     from src.ingest import portfolios
+    from src.ops import filed
     portfolios.run()
+    filed.remember_build()      # so status, inbox and gates need not read the same files again
     return 0
 
 

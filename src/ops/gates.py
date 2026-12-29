@@ -15,12 +15,12 @@ from dataclasses import asdict, dataclass
 import pandas as pd
 
 from src import config
-from src.ops import inputs, scope
+from src.ops import filed, inputs, scope
 from src.ops.runlog import git, now, write_json
 from src.ops.scope import is_true
 from src.ops.steps import BUILD_STEPS
+from src.quality.holdings_checks import RECON_TOL_LAKH
 
-RECON_TOL_LAKH = 1.0        # a fund's equity rows must add up to the total its own file states (D-017)
 MIN_ASSET_COVERAGE = 0.95   # share of eligible regular-plan assets with holdings (D-032)
 MIN_TER_COVERAGE = 0.99
 MAX_PROXY_TE = 0.0010       # 0.10% a year
@@ -55,6 +55,14 @@ def few(items, n: int = 5) -> str:
     return ", ".join(items[:n]) + (f" and {len(items) - n} more" if len(items) > n else "")
 
 
+def filed_after_build() -> list[str]:
+    """Portfolio files for this window that are on disk now but that the build never read."""
+    read = {f["path"] for f in json.loads((config.OPS / inputs.MANIFEST).read_text(encoding="utf-8"))["files"]}
+    t = filed.table()
+    here = {p.relative_to(config.ROOT).as_posix() for p in t.path[t.month.isin(scope.months())]}
+    return [f"portfolio filed after the build: {p}" for p in sorted(here - read)]
+
+
 # ---- the gates --------------------------------------------------------------------------------------------------
 def g1_build() -> Result:
     run = json.loads((config.OPS / "run.json").read_text(encoding="utf-8"))
@@ -67,7 +75,7 @@ def g1_build() -> Result:
     if missing := [s for s in BUILD_STEPS if s not in done]:
         problems.append(f"not in the last run: {few(missing, 15)}")
     if not problems:                # only a complete build has a list of inputs worth comparing
-        problems += inputs.changes_since_build()
+        problems += inputs.changes_since_build() + filed_after_build()
     passed = sum(st == "pass" for s, st in done.items() if s in BUILD_STEPS)
     if problems:
         return Result("fail", "; ".join(problems) + f"; {FULL_BUILD}", passed, len(BUILD_STEPS))

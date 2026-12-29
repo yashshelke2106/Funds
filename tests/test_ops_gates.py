@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from src import config
-from src.ops import gates, inputs, scope
+from src.ops import filed, gates, inputs, scope
 from src.ops.steps import BUILD_STEPS
 
 MONTHS = [str(p) for p in pd.period_range("2025-09", "2026-08", freq="M")]
@@ -41,10 +41,13 @@ class Tree:
 @pytest.fixture
 def tree(tmp_path, monkeypatch):
     d = tmp_path / "data"
-    for name, path in dict(ROOT=tmp_path, DATA=d, OPS=d / "ops", REFERENCE=d / "reference", RELEASE="2026-08").items():
+    for name, path in dict(ROOT=tmp_path, DATA=d, OPS=d / "ops", REFERENCE=d / "reference", RELEASE="2026-08",
+                           RAW_PORTFOLIOS=d / "raw" / "portfolios").items():
         monkeypatch.setattr(config, name, path)
     monkeypatch.setattr(gates, "git", lambda *a: "abc")
     (tmp_path / "raw.txt").write_text("raw")
+    config.RAW_PORTFOLIOS.mkdir(parents=True)
+    monkeypatch.setattr(filed, "table", lambda: pd.DataFrame({"path": [], "month": []}))
     monkeypatch.setattr(inputs, "input_files", lambda: [("nav", tmp_path / "raw.txt")])
     monkeypatch.setitem(__import__("sys").modules, "src.publish.names",
                         types.SimpleNamespace(slug_for=lambda k: k.replace("_", "-")))
@@ -80,8 +83,9 @@ def tree(tmp_path, monkeypatch):
     keys = {"hdfc_lc": "hdfc_large_cap", "sbi_lc": "sbi_large_cap", None: "sbi_mid_cap"}
     t.write("coverage/fund.csv", pd.DataFrame({"fund_key": list(keys.values()), "v1_fund_id": list(keys), "publishable": True,
                                                "active_share_mean": [0.31, 0.31, 0.60]}))
-    t.write("coverage/fund_month.csv", pd.DataFrame([(k, m) for k in keys.values() for m in MONTHS], columns=["fund_key", "month"])
-            .assign(status="ok", active_share_main=0.31, active_share_equity_only=0.32, out_of_index_weight=0.10))
+    cov = pd.DataFrame([(k, m) for k in keys.values() for m in MONTHS], columns=["fund_key", "month"])
+    t.write("coverage/fund_month.csv", cov.assign(status="ok", active_share_main=0.31, active_share_equity_only=0.32,
+                                                  out_of_index_weight=0.10))
     (d / "ops").mkdir(parents=True)
     (d / "ops" / "run.json").write_text(json.dumps({"release": "2026-08", "git_sha": "abc", "git_dirty": False, "steps": [
         {"step": s, "status": "pass", "seconds": 1} for s in BUILD_STEPS]}))
@@ -162,6 +166,13 @@ def test_g1_fails_when_an_input_changes_after_the_build(tree):
     (tree.root / "raw.txt").write_text("a revised file")
     r = status("G1")
     assert r.status == "fail" and "input changed since the build: raw.txt" in r.detail
+
+
+def test_g1_fails_when_a_portfolio_of_the_window_is_filed_after_the_build(tree, monkeypatch):
+    new = [config.RAW_PORTFOLIOS / "sbi" / f"{m}__revised.csv" for m in ("2026-08", "2026-09")]
+    monkeypatch.setattr(filed, "table", lambda: pd.DataFrame({"path": new, "month": ["2026-08", "2026-09"]}))
+    r = status("G1")                                                      # September is outside this window: not listed
+    assert r.status == "fail" and "2026-08__revised.csv" in r.detail and "2026-09" not in r.detail
 
 
 def test_g1_warns_when_the_code_moved_on(tree):
