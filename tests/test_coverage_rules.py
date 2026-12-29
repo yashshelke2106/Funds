@@ -232,7 +232,8 @@ def test_index_scheme_rule_takes_exact_trackers_only():
     names = ["Motilal Oswal Nifty 500 Index Fund", "Nippon India ETF Nifty Midcap 150", "SBI Nifty Small Cap 250 ETF",
              "UTI Nifty Midcap 150 Exchange Traded Fund", "Motilal Oswal Nifty 500 Momentum 50 Index Fund",
              "DSP Nifty Midcap 150 Quality 50 ETF", "Nippon India Nifty 500 Equal Weight Index Fund",
-             "Sundaram Nifty 100 Equal Weight Fund", "SBI Nifty100 Low Volatility 30 Index Fund", "UTI Nifty 500 Value 50 Index Fund"]
+             "Sundaram Nifty 100 Equal Weight Fund", "SBI Nifty100 Low Volatility 30 Index Fund",
+             "UTI Nifty 500 Value 50 Index Fund"]
     nav = pd.DataFrame([dict(amc=next(v for k, v in amc.items() if n.startswith(k)), scheme_name=n) for n in names])
     got = B.index_schemes(nav).set_index("scheme_name").index_id
     assert got[~got.str.startswith("ref_")].to_dict() == {
