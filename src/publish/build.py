@@ -382,6 +382,11 @@ def category_table(docs: list[dict]) -> list[dict]:
     return out
 
 
+def index_fund_name(printed: str) -> str:
+    """'BANDHAN NIFTY 100 INDEX FUND' -> 'Bandhan Nifty 100 Index Fund', spelled as the memo spells it."""
+    return fund_label(printed.strip()).replace("NIFTY", "Nifty")
+
+
 def benchmark_table(inp: dict) -> list[dict]:
     """How each index's weights were built, and how far apart real index funds of that index are: the measurement error
     that comes from using a fund's portfolio instead of the index provider's file."""
@@ -394,9 +399,9 @@ def benchmark_table(inp: dict) -> list[dict]:
                                 ascending=[False, True, True, True]).iloc[0]
             check = dict(pairs=int(x.groupby(["index_fund_a", "index_fund_b"]).ngroups), months=int(x.month.nunique()),
                          largest=r6(top.active_share_between), month=top.month,
-                         funds=[fund_label(top.index_fund_a), fund_label(top.index_fund_b)])
+                         funds=[index_fund_name(top.index_fund_a), index_fund_name(top.index_fund_b)])
         out.append(dict(benchmark_id=b.benchmark_id, label=b.label, categories=[c.strip() for c in b.categories.split(";")],
-                        built_from=[fund_label(s.strip()) for s in b.built_from.split(";")], rule=b.rule,
+                        built_from=[index_fund_name(s) for s in b.built_from.split(";")], rule=b.rule,
                         months=int(b.months), constituents=int(b.n_constituents_latest), check=check))
     return out
 
