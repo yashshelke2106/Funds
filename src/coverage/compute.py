@@ -20,7 +20,7 @@ import pandas as pd
 from src.analysis.core import decompose
 from src.coverage.benchmarks import Weights, is_ordinary
 from src.coverage.ingest import exclude
-from src.coverage.universe import CoverageError
+from src.coverage.universe import CoverageError, strip_notes
 from src.ingest.portfolio_common import OPTION_RE
 from src.ingest.portfolios import name_key
 from src.metrics import core
@@ -59,8 +59,10 @@ class Shares:
         if own_isin and any(i == own_isin for _, i in self.price):
             return own_isin
         code = EXCHANGE_CODE_RE.match(name.strip())
-        key = code.group(1).lower() if code else name_key(MONTH_YEAR_RE.sub(r"\1 \2", name))
-        found = self.by_month.get((month, key)) or self.ever.get(key, set())
+        texts = [code.group(1)] if code else [name, strip_notes(name)]     # 'Coforge Ltd (Pre NIIT ...) JUL-2026'
+        keys = [name_key(MONTH_YEAR_RE.sub(r"\1 \2", t)) for t in texts]
+        found = next((s for k in keys if (s := self.by_month.get((month, k)))), None) or \
+            next((s for k in keys if (s := self.ever.get(k))), set())
         if len(found) > 1:
             found = {i for i in found if self.fits(month, i, price)}
         return next(iter(found)) if len(found) == 1 else None
@@ -111,7 +113,9 @@ def fund_weights(rows: Iterable, month: str, v1_id: str, shares: Shares,
             if shares.fits(month, isin, price) or as_v1:
                 add(main, isin, r.weight_nav)
             else:
-                unallocated.append(abs(r.weight_nav))    # an option premium: Tata's own notes call it '-OPT-'
+                # not the price of that share: an option premium (Tata's notes call the row '-OPT-') or a wrong name
+                # (Sundaram Jun-2026 lists 'Coforge' at the price its own note gives for KEI Industries)
+                unallocated.append(abs(r.weight_nav))
     return main, equity, math.fsum(unallocated), ""
 
 

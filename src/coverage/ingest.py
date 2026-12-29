@@ -22,8 +22,10 @@ import pandas as pd
 from src import config
 from src.coverage.blocks import block_labels, leaks, reconcile, refile, sheet_lines
 from src.coverage.universe import title_index, title_key
-from src.ingest.portfolio_common import (DerivativeExposureMismatch, ParserConfig, PortfolioFormatError, _is_zip,
-                                         check_units, find_as_of, isin_valid, map_header, parse_sheet, read_grid)
+from src.ingest.portfolio_common import (GRAND_TOTAL_LABELS, DerivativeExposureMismatch, ParsedSheet, ParserConfig,
+                                         PortfolioFormatError, _is_zip, check_units, find_as_of, isin_valid, map_header,
+                                         notes_table_futures, parse_sheet, read_grid, row_label, starts,
+                                         stated_derivative_exposure)
 from src.ingest.portfolios import exposure_exceptions, name_key, placeholder_isins, split_blocks
 from src.quality.holdings_checks import RECON_TOL_LAKH
 
@@ -99,6 +101,24 @@ def repeated_isins(equity: list[dict]) -> str:
     return ""
 
 
+def parse_above_notes(grid: list[list], cfg: ParserConfig, title: str, refusal: PortfolioFormatError) -> ParsedSheet:
+    """The walker refuses a sheet whose SEBI note repeats the futures in a table with no quantities (Sundaram Multi Cap,
+    Jun and Aug-2026). The part down to the NAV row is the whole portfolio when the note's futures are the ones already
+    listed there, matched one to one on price. If they are not, the walker's refusal stands."""
+    nav = next((i for i, row in enumerate(grid) if starts(row_label(row), GRAND_TOTAL_LABELS)), None)
+    if nav is None:
+        raise refusal
+    ps = parse_sheet(grid[:nav + 1], cfg, title)
+    futures = [r for r in ps.rows if r["section"] == "derivative" and r["quantity"]]
+    listed = sorted(r["market_value_lakh"] * 1e5 / r["quantity"] for r in futures)
+    noted = sorted(f["current_price"] for f in notes_table_futures(grid[nav + 1:]))
+    stated = stated_derivative_exposure(grid)
+    if len(noted) != len(listed) or any(abs(a / b - 1) > 0.001 for a, b in zip(noted, listed)) or \
+            (stated is not None and abs(math.fsum(abs(r["market_value_lakh"]) for r in futures) - stated) > 0.05):
+        raise refusal
+    return ps
+
+
 def parse_portfolio(grid: list[list], cfg: ParserConfig, title: str, fixes: dict[tuple[str, str], str],
                     documented: Callable[[str], bool]) -> tuple[dict, list[dict]]:
     """(meta, rows) of one sheet. Raises PortfolioFormatError with the reason when any check fails. `documented(month)`
@@ -111,6 +131,10 @@ def parse_portfolio(grid: list[list], cfg: ParserConfig, title: str, fixes: dict
         if not documented(ps.as_of.strftime("%Y-%m")):
             raise
         exposure_gap = e.stated - e.parsed
+    except PortfolioFormatError as e:
+        if "unmapped derivatives" not in str(e):
+            raise
+        ps = parse_above_notes(grid, cfg, title, e)
     check_units(ps, cfg)
     for r in ps.rows:
         r["name_key"] = name_key(r["instrument_name"])

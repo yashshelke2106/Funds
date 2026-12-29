@@ -82,7 +82,8 @@ def positions(funds: pd.DataFrame, kept: dict[tuple[str, str], tuple[Weights, We
         now = eq[eq["month"] == f.latest_month]
         info: dict[str, tuple] = {}
         for src in (now, now[now["fund_key"] == f.fund_key], now[now["fund_key"] == name_source]):   # later ones win
-            info.update({k: tuple(v) for k, *v in src[["sec_key", "isin", "instrument_name", "industry"]].itertuples(index=False)})
+            cols = src[["sec_key", "isin", "instrument_name", "industry"]]
+            info.update({k: tuple(v) for k, *v in cols.itertuples(index=False)})
         for k in sorted(set(main) | set(bench)):
             isin, name, industry = info[k]
             w, b = main.get(k, 0.0), bench.get(k, 0.0)
