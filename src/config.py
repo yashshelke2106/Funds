@@ -56,6 +56,8 @@ MFAPI_URL = "https://api.mfapi.in/mf/{code}"
 # AMFI TER JSON API (D-049): the endpoint behind amfiindia.com/ter-of-mf-schemes.
 AMFI_TER_API_URL = "https://www.amfiindia.com/api/populate-te-rdata-revised"
 AMFI_MF_LIST_URL = "https://www.amfiindia.com/api/populate-mf"
+# AMFI's directory of fund houses' own portfolio pages (checked in a browser 2026-12-29). It hosts no files itself.
+AMFI_PORTFOLIO_PAGE = "https://www.amfiindia.com/online-center/portfolio-disclosure"
 RAW_TER_API = RAW_TER / "api"
 TER_API_SLEEP_S = 1.5   # pause after every call; backoff between retries is 1.5 x 2^attempt
 TER_API_RETRIES = 5
