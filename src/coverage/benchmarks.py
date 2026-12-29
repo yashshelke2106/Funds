@@ -98,7 +98,8 @@ def select_proxies(weights: dict[tuple[str, str], Weights], schemes: pd.DataFram
     s = s[s["months"] > 0]
     ends = pd.concat([pairs.rename(columns={c: "scheme_name"})[["scheme_name", "active_share_between"]]
                       for c in ("index_fund_a", "index_fund_b")])
-    s["mean_active_share_to_others"] = s["scheme_name"].map(ends.groupby("scheme_name")["active_share_between"].mean())
+    # rounded, so that rounding noise in the last digits can never decide a tie
+    s["mean_active_share_to_others"] = s["scheme_name"].map(ends.groupby("scheme_name")["active_share_between"].mean()).round(9)
     s["selected"] = False
     for index_id, g in s.groupby("index_id"):
         best = g[g["v1_fund_id"] == v1_proxy] if index_id == "nifty100" else g[g["months"] == g["months"].max()].sort_values(

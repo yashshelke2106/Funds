@@ -26,6 +26,8 @@ from src.ingest.portfolios import name_key
 from src.metrics import core
 from src.quality.holdings_checks import INDEX_FUTURE_REFERENCE, index_future_key
 
+MONTH_METRICS = ["active_share_main", "active_share_equity_only", "out_of_index_weight", "n_holdings",
+                 "unallocated_derivative_weight", "long_only"]
 MAX_UNALLOCATED = 0.01
 FUTURE_PRICE_BAND = (0.75, 1.25)                     # future price / share price; real futures here stay within 8%
 # Fund-months where V1 left an option in the weights, at most 0.004% of NAV each. V1's numbers are frozen, so the same rows
@@ -154,7 +156,7 @@ def fund_months(rows: pd.DataFrame, meta: pd.DataFrame, bench: Mapping[str, Mapp
                    active_share_equity_only=core.active_share(w_eq, w_bench), n_holdings=len(w_eq),
                    unallocated_derivative_weight=loose, long_only=min(w_main.values()) >= 0)
         kept[f.fund_key, f.month] = (w_main, w_bench)
-    m = pd.DataFrame(found, index=meta.index)
+    m = pd.DataFrame(found, index=meta.index, columns=["problem", *MONTH_METRICS])
     exclude(meta, m["problem"] != "", m["problem"])
     return check(meta.join(m.drop(columns="problem"))), kept
 
