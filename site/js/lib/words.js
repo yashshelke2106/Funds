@@ -23,12 +23,17 @@ export function homeFindings(meta, funds) {
   return [typical, cost];
 }
 
+const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+
+// Shown on every page while a newer month is due: one short line there, the months by name on the status page.
 export function staleNotice(release, overdue) {
   if (!overdue.length) return null;
-  const names = overdue.map((m, i) => (i === overdue.length - 1 || m.slice(0, 4) !== overdue[i + 1].slice(0, 4) ? month(m) : monthName(m)));
-  const which = overdue.length > 4 ? `The ${overdue.length} months from ${month(overdue[0])} to ${month(overdue.at(-1))}` : list(names);
+  const n = overdue.length;
+  const names = overdue.map((m, i) => (i === n - 1 || m.slice(0, 4) !== overdue[i + 1].slice(0, 4) ? month(m) : monthName(m)));
+  const which = n > 4 ? `The ${n} months from ${month(overdue[0])} to ${month(overdue.at(-1))}` : list(names);
   return { title: `These figures are for ${month(release)}.`,
-    text: `${which} ${overdue.length === 1 ? "is" : "are"} due but not here yet, so holdings may have changed since.` };
+    short: `${COUNT[n] ?? n} newer ${n === 1 ? "month is" : "months are"} due but not here yet.`,
+    text: `${which} ${n === 1 ? "is" : "are"} due but not here yet, so what a fund holds may have changed since.` };
 }
 
 export function costSentence(gap, amount, plan) {

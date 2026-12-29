@@ -401,7 +401,8 @@ def benchmark_table(inp: dict) -> list[dict]:
                          largest=r6(top.active_share_between), month=top.month,
                          funds=[index_fund_name(top.index_fund_a), index_fund_name(top.index_fund_b)])
         out.append(dict(benchmark_id=b.benchmark_id, label=b.label, categories=[c.strip() for c in b.categories.split(";")],
-                        built_from=[index_fund_name(s) for s in b.built_from.split(";")], rule=b.rule,
+                        built_from=[index_fund_name(s) for s in b.built_from.split(";")],
+                        rule=b.rule.replace("on disk", "in the files held"),
                         months=int(b.months), constituents=int(b.n_constituents_latest), check=check))
     return out
 

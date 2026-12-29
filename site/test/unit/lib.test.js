@@ -62,8 +62,10 @@ test("a month is overdue from the 12th of the next month, Indian time", () => {
 });
 
 test("stale notice names the months", () => {
+  assert.equal(w.staleNotice("2026-08", ["2026-09"]).short, "One newer month is due but not here yet.");
+  assert.equal(w.staleNotice("2026-08", ["2026-09", "2026-10", "2026-11"]).short, "Three newer months are due but not here yet.");
   assert.equal(w.staleNotice("2026-08", []), null);
-  assert.equal(w.staleNotice("2026-08", ["2026-09"]).text, "September\u00a02026 is due but not here yet, so holdings may have changed since.");
+  assert.equal(w.staleNotice("2026-08", ["2026-09"]).text, "September\u00a02026 is due but not here yet, so what a fund holds may have changed since.");
   assert.match(w.staleNotice("2026-08", ["2026-09", "2026-10", "2026-11"]).text, /^September, October and November\u00a02026 are due/);
   assert.match(w.staleNotice("2026-11", ["2026-12", "2027-01"]).text, /^December\u00a02026 and January\u00a02027 are due/);
   assert.match(w.staleNotice("2026-08", ["2026-09", "2026-10", "2026-11", "2026-12", "2027-01"]).text, /^The 5 months from September\u00a02026 to January\u00a02027 are due/);

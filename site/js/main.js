@@ -20,7 +20,7 @@ let quiet = null; // a hash set by a control on the page itself: the address cha
 function notice(meta) {
   const n = staleNotice(meta.release, monthsOverdue(meta.release, new Date()));
   return n && h("aside", { class: "stale", "aria-label": "Age of the data" },
-    h("p", null, h("b", null, n.title), ` ${n.text} `, h("a", { href: methodHash("status") }, "Data status")));
+    h("p", null, h("b", null, n.title), ` ${n.short} `, h("a", { href: methodHash("status") }, "Data status")));
 }
 
 function notFound(ctx, what) {

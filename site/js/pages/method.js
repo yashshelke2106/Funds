@@ -50,9 +50,9 @@ function coverage(meta) {
 }
 
 function indexes(meta) {
-  return section("indexes", "Index weights", p("The index provider's own weights are not free to publish. An index fund has to copy them and has to publish its portfolio every month, so its portfolio stands in for the index. Where several index funds follow the same index, we compare them with each other: the last column is the largest gap found, and it shows how wrong this method can be."),
-    table("How each index was built", ["Index", "Stocks", "Built from", "Largest gap"], meta.benchmarks.map((b) => [b.label, b.constituents, [b.built_from.length > 1 ? `${b.rule}: ` : "", list(b.built_from)],
-      b.check ? `${points(b.check.largest)} points, ${monthShort(b.check.month)}` : "Built from the indexes above it"])));
+  return section("indexes", "Index weights", p("The index provider's own weights are not free to publish. An index fund has to copy them and has to publish its portfolio every month, so its portfolio stands in for the index. Where several index funds follow the same index, we compare every pair in every month. The last column is the largest gap found: the most this method was wrong, in points of active share."),
+    table("How each index was built", ["Index", "Stocks", "Built from", "Largest gap"], meta.benchmarks.map((b) => [b.label, b.constituents, [list(b.built_from), h("span", { class: "under" }, b.rule)],
+      b.check ? `${points(b.check.largest)} points, ${monthShort(b.check.month)}` : "not measured"])));
 }
 
 function api(meta, funds) {

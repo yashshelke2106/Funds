@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start": "node test/server.js 8000",
+    "screens": "node test/screens.js",
     "test:unit": "node --test \"test/unit/*.test.js\"",
     "test:browser": "node --test --test-concurrency=1 \"test/browser/*.test.js\"",
     "test": "npm run test:unit && npm run test:browser"

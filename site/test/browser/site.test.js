@@ -90,6 +90,7 @@ test("every published fund has a page that says how much is the same", async () 
     await visit(page, `fund-${f.slug}`);
     await page.waitForFunction((n) => document.querySelector("h1").textContent === n, { timeout: 5000 }, f.name);
     const band = await text(page, "main .band");
+    assert.doesNotMatch(await text(page, "main"), /\b(null|undefined|NaN|Infinity|object Object)\b/, f.slug);
     if (f.portfolio) assert.ok(band.includes(`${Math.round((1 - f.portfolio.active_share) * 100)}% is the same as the`), f.slug);
     else assert.match(band, /not collected this fund's portfolio/, f.slug);
   }
@@ -128,7 +129,7 @@ test("the picture answers arrow keys and Enter", async () => {
   await page.keyboard.press("ArrowLeft");
   const second = await page.evaluate(() => document.activeElement.getAttribute("href"));
   assert.notEqual(first, second);
-  assert.match(await text(page, ".tip"), /% the same as the .*% different/);
+  assert.match(await text(page, ".tip"), /% the same as the .*% different\.$/);
   await page.keyboard.press("ArrowDown");
   const third = await page.evaluate(() => document.activeElement.getAttribute("href"));
   assert.equal(await page.$$eval(".swarm a[tabindex='0']", (a) => a.length), 1);
@@ -212,7 +213,7 @@ test("the notice about old data follows the clock", async () => {
     return said;
   };
   assert.deepEqual(await at(11), []);
-  assert.match((await at(12))[0], /is due but not here yet/);
+  assert.match((await at(12))[0], /One newer month is due but not here yet/);
   for (const hash of Object.values(ROUTES)) assert.equal((await at(80, hash)).length, 1, hash);
 });
 

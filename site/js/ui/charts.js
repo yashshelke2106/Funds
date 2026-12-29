@@ -73,7 +73,7 @@ export function allFunds({ funds, categories, describe }) {
   // The label sits just above the chosen dot, inside the picture, and never moves anything else.
   function label(f, at, plot) {
     const [all, here] = [root.getBoundingClientRect(), plot.getBoundingClientRect()];
-    tip.replaceChildren(h("b", null, f.name), " ", describe(f), touched ? h("i", null, " Tap again to open.") : null);
+    tip.replaceChildren(h("b", null, f.name), describe(f), touched ? " Tap again to open." : "");
     tip.classList.add("on");
     const left = here.left - all.left + at.cx - tip.offsetWidth / 2;
     tip.style.left = `${Math.max(0, Math.min(root.clientWidth - tip.offsetWidth, left))}px`;
@@ -171,7 +171,7 @@ export function monthColumns(fund) {
         const cut = y(1 - m.active_share);
         g.append(svg("rect", { class: "extra", x, y: y(1), width: wide, height: Math.max(0, cut - y(1) - 1) }),
           svg("rect", { class: "same", x, y: cut + 1, width: wide, height: Math.max(0, y(0) - cut - 1) }));
-        if (m === last || (i === 0 && slot > 30)) g.append(svg("text", { class: "value", x: x + wide / 2, y: cut + 17, "text-anchor": "middle" }, samePct(m.active_share)));
+        if (slot > 36 && (m === last || i === 0)) g.append(svg("text", { class: "value", x: x + wide / 2, y: cut + 17, "text-anchor": "middle" }, samePct(m.active_share)));
       } else {
         g.append(svg("rect", { class: "hollow", x: x + 0.75, y: y(1) + 0.75, width: wide - 1.5, height: plot - 1.5 }));
         if (wide > 30) g.append(svg("text", { class: "tick", x: x + wide / 2, y: y(0.5) + 4, "text-anchor": "middle" }, "no data"));

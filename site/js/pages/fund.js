@@ -18,7 +18,8 @@ function planSwitch(plan, change) {
 }
 
 // ---- what makes it different -------------------------------------------------------------------
-function stockList(title, total, note, stocks, limit) {
+function stockList(title, total, note, stocks, limit, empty) {
+  if (!stocks.length) return h("div", { class: "side" }, h("h3", null, title), h("p", { class: "note" }, empty));
   const row = (s) => h("tr", null, h("th", { scope: "row" }, s.name),
     h("td", null, s.w_fund === 0 ? "none" : weight(s.w_fund)), h("td", null, s.w_index === 0 ? "none" : weight(s.w_index)),
     h("td", { class: "pic" }, weightPair(s, limit)));
@@ -30,9 +31,9 @@ function stockList(title, total, note, stocks, limit) {
     body.children[ROWS].querySelector("th").focus();
   } }, `Show ${stocks.length - ROWS} more`);
   return h("div", { class: "side" }, h("h3", null, title), h("p", { class: "note" }, h("b", null, `${points(total, 1)} points`), " ", note),
-    stocks.length ? h("table", { class: "stocks" }, h("caption", { class: "sr" }, `${title}: weight in the fund and in the index`),
+    h("table", { class: "stocks" }, h("caption", { class: "sr" }, `${title}: weight in the fund and in the index`),
       h("thead", null, h("tr", null, h("th", { scope: "col" }, "Stock"), h("th", { scope: "col" }, "Fund"), h("th", { scope: "col" }, "Index"),
-        h("td", { class: "pic" }))), body) : h("p", null, "None."), more);
+        h("td", { class: "pic" }))), body), more);
 }
 
 function difference(fund) {
@@ -45,9 +46,9 @@ function difference(fund) {
   return part("What makes it different",
     h("p", null, `The fund holds more of some stocks than the ${fund.benchmark} does and less, or none, of others. The two sides always add up to the same total, ${points(p.active_share, 1)} points.`),
     h("div", { class: "sides" },
-      stockList("Holds more", t.more_of_index_stocks + t.outside_index, `above the index weight, ${points(t.outside_index, 1)} of it in stocks outside the index`, d.overweight, limit),
-      stockList("Holds less", t.less_of_held_stocks, "below the index weight, in stocks it does hold", d.underweight, limit),
-      stockList("Does not hold", t.not_held, "of the index is missing from the fund; these are the largest", d.not_held, limit)),
+      stockList("Holds more", t.more_of_index_stocks + t.outside_index, `above the index weight, ${points(t.outside_index, 1)} of it in stocks outside the index`, d.overweight, limit, "No stock is held above its index weight."),
+      stockList("Holds less", t.less_of_held_stocks, "below the index weight, in stocks it does hold", d.underweight, limit, "No stock it holds is below its index weight."),
+      stockList("Does not hold", t.not_held, "of the index is missing from the fund; these are the largest", d.not_held, limit, "It holds every stock in the index.")),
     h("details", null, h("summary", null, `All ${plural(fund.holdings.length, "holding")}, ${month(p.month)}`),
       h("table", { class: "holdings" }, h("caption", { class: "note" }, `Weights are shares of the fund's stock portfolio, which was ${pct(p.equity_share_of_assets, 1)} of its assets.${spread}`),
         h("thead", null, h("tr", null, ["Stock", "Fund", "Index", "Same", "Different"].map((x) => h("th", { scope: "col" }, x)))),
@@ -130,7 +131,7 @@ function origin(fund, meta) {
     p ? row("Holdings", `${fund.amc}, monthly portfolio for ${month(p.month)}. File “${p.file}”${p.sheet ? `, sheet “${p.sheet}”` : ""}.`)
       : row("Holdings", "Not collected for this fund."),
     p ? row("Check", off < 0.005 ? "The holdings add up exactly to the stock total printed in the file." : `The holdings differ from the stock total printed in the file by ₹${points(off / 100)} lakh.`) : null,
-    row("Index weights", `${b.label}: ${b.rule === "the index fund's own equity weights" ? `the published portfolio of ${list(b.built_from)}` : `${b.rule}, from the published portfolios of ${list(b.built_from)}`}.`),
+    row("Index weights", `${b.label}, from the published ${b.built_from.length > 1 ? "portfolios" : "portfolio"} of ${list(b.built_from)}. `, h("a", { href: methodHash("indexes") }, "How good a stand-in it is")),
     fund.fees ? row("Fees and returns", `Expense ratios from AMFI and daily NAVs from mfapi.in, ${day(fund.fees.start)} to ${day(fund.fees.end)}.`) : null,
     row("Raw data", h("a", { href: `data/v1/funds/${fund.slug}.json` }, "This page as JSON"), " and ", h("a", { href: methodHash("api") }, "how to use it"), ".")));
 }
