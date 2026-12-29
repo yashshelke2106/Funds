@@ -190,7 +190,8 @@ def checks() -> list[Check]:
 
 def run() -> int:
     found = checks()
-    print(f"release {config.RELEASE}, checked {date.today():%d-%b-%Y}: returns {config.WINDOW_START:%b-%Y} to {config.WINDOW_END:%b-%Y}, "
+    print(f"release {config.RELEASE}, checked {date.today():%d-%b-%Y}: "
+          f"returns {config.WINDOW_START:%b-%Y} to {config.WINDOW_END:%b-%Y}, "
           f"portfolios {config.HOLDINGS_START:%b-%Y} to {config.WINDOW_END:%b-%Y}")
     for c in found:
         print(f"  {'GAP' if c.todo else 'ok':<4} {c.source:<16} {c.have}")

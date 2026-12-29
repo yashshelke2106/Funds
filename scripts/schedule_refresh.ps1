@@ -39,7 +39,8 @@ if ($Remove) {
 # New-ScheduledTaskTrigger has no monthly option, so the task is described in Task Scheduler's own XML.
 $months = 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
           'November', 'December' | ForEach-Object { "<$_ />" }
-$arguments = [Security.SecurityElement]::Escape("-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""$PSCommandPath"" -Run")
+$arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""$PSCommandPath"" -Run"
+$arguments = [Security.SecurityElement]::Escape($arguments)
 $xml = @"
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <Triggers>
