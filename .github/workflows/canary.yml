@@ -1,0 +1,50 @@
+name: canary
+
+# The project is installed from locked versions, so a release that breaks it goes unnoticed until the locks are rebuilt.
+# Once a week this runs the tests with the newest versions requirements.txt allows, and looks the locked versions up in the
+# vulnerability database, which Dependabot cannot do because it does not read .lock files. A failed run sends the maintainer
+# GitHub's usual e-mail. It also runs on pull requests that change the ranges, such as Dependabot's: the ordinary tests use
+# the locks and would say nothing about a new version.
+
+on:
+  schedule:
+    - cron: "41 3 * * 0"          # Sundays, 09:11 in India
+  pull_request:
+    paths: [requirements.txt, requirements-dev.txt, .github/workflows/canary.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canary-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  newest:
+    name: tests on the newest allowed versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Versions under test
+        run: |
+          { echo '```'; pip freeze; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python -m pytest -q
+
+  audit:
+    name: known vulnerabilities in the locked versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # requirements-dev.lock holds everything in requirements.lock.
+      - run: pipx run pip-audit --require-hashes --disable-pip -r requirements-dev.lock
