@@ -92,3 +92,15 @@ jobs:
         if: ${{ hashFiles('site/index.html') != '' }}
         working-directory: site
         run: npm ci && npm test
+
+  container:
+    name: container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --tag funds .
+      - name: Tests inside the image, without a network
+        run: docker run --rm --network none funds python -m pytest -q

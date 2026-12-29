@@ -1,0 +1,13 @@
+# Never in the image: licensed and private files, history, local environments. data/ is mounted when the container runs.
+data/*
+!data/reference
+private
+*.pbix
+.git
+.github
+.venv
+venv
+**/__pycache__
+**/node_modules
+.coverage
+.*_cache
