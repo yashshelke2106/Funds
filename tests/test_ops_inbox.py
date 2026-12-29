@@ -139,6 +139,12 @@ def test_conflict_changes_nothing_until_the_printed_command_is_used(box):
     assert len(kept) == 1 and kept[0].read_bytes() == SBI.read_bytes()                     # archived, not lost
 
 
+def test_the_file_to_replace_can_be_given_by_name_or_by_path(box):
+    p = drop(SBI, "sub/x.csv")
+    assert inbox.named("sub/x.csv") == inbox.named(str(p)) == [p]
+    assert inbox.named("y.csv") == inbox.named("../inbox") == [] and inbox.run(replace="y.csv") == 1
+
+
 def test_replacing_a_workbook_must_not_lose_another_fund_it_supplies(box, monkeypatch):
     old = config.RAW_PORTFOLIOS / "motilal_oswal" / "2026-08__all.xlsx"
     monkeypatch.setattr(filed, "table", lambda slug=None: pd.DataFrame(
@@ -231,6 +237,12 @@ def test_dry_run_changes_nothing_but_sees_a_clash_inside_the_batch(box, capsys):
     assert sorted(box.rglob("*")) == before and not config.RAW_MANIFEST.exists()
     outcomes = re.findall(r"^  (\w+)", capsys.readouterr().out, flags=re.M)
     assert outcomes == ["filed", "conflict", "duplicate"]
+
+
+def test_dry_run_does_not_confuse_a_ter_export_with_a_portfolio_of_the_same_fund_and_month(box, capsys):
+    drop(next((FX / "portfolios" / "hdfc").iterdir()), "a.xlsx")
+    drop(FX / "ter" / "hdfc_lc_2026-08_new.xlsx", "b.xlsx")
+    assert inbox.run(dry_run=True) == 0, capsys.readouterr().out
 
 
 def test_a_workbook_open_in_excel_is_filed_and_left_in_place(box, monkeypatch):

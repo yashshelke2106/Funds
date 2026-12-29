@@ -263,7 +263,8 @@ def handle(path: Path, *, dry_run: bool = False, replace: bool = False, batch: d
         if twin:
             raise Rejected("duplicate", f"the same file is already filed as {rel(twin)}")
         plan = examine(path, rec)
-        clashes = plan["clashes"] + [p for k, p in batch.items() if k in {(f, rec["month"]) for f in rec["funds"]}]
+        claims = {(f, rec["month"]) for f in rec["funds"]} if "contents" in plan else set()     # portfolios only
+        clashes = plan["clashes"] + [p for k, p in batch.items() if k in claims]
         if clashes and not replace:
             raise Rejected("conflict", f"a different file is filed: {', '.join(rel(p) for p in clashes)}. "
                                        f"To archive it and use this one: {replace_command(name)}")
@@ -272,7 +273,7 @@ def handle(path: Path, *, dry_run: bool = False, replace: bool = False, batch: d
         target = free_name(plan["folder"] / plan["name"])
         rec.update(outcome="filed", filed_path=rel(target), reason=f"{', '.join(rec['funds'])} {rec['month']}")
         if dry_run:
-            batch |= {rec["sha256"]: target} | {(f, rec["month"]): target for f in rec["funds"]}
+            batch |= {rec["sha256"]: target} | dict.fromkeys(claims, target)
         else:
             copy_checked(path, target, rec["sha256"])
             if "contents" in plan:
@@ -305,15 +306,17 @@ def waiting() -> list[Path]:
                   and not p.name.startswith((".", "~$")) and p.name.lower() not in SYSTEM_FILES)
 
 
+def named(name: str) -> list[Path]:
+    """The waiting file the user means: its name in the inbox, or any path that leads to it."""
+    return [p for p in waiting() if p in (config.INBOX / name, Path(name).resolve())]
+
+
 def run(dry_run: bool = False, replace: str | None = None) -> int:
     """Returns 1 if any file still needs a decision from you."""
-    if replace:
-        todo = [config.INBOX / replace]
-        if not todo[0].is_file():
-            print(f"there is no file {replace!r} in data/inbox")
-            return 1
-    else:
-        todo = waiting()
+    todo = named(replace) if replace else waiting()
+    if replace and not todo:
+        print(f"there is no file {replace!r} waiting in data/inbox")
+        return 1
     if not todo:
         print("data/inbox is empty")
         return 0
