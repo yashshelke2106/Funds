@@ -42,7 +42,7 @@ function describe(s) {
 
 // A name fits when its longest word does; otherwise the slice stays blank and the readout and table carry the name.
 function nameLabel(slice, height) {
-  const text = svg("text", { class: "slice-name", y: 18 });
+  const text = svg("text", { class: "slice-name", y: 18, "data-stock": slice.stocks[0].name });
   const words = slice.stocks[0].name.split(" ");
   const node = (line, i) => svg("tspan", { x: slice.x + PAD, dy: i ? 15 : 0 }, line);
   return { text, fit() {
@@ -72,6 +72,7 @@ export function portfolioBar(fund, hint) {
   const root = svg("svg", { class: "bar-svg", focusable: "false", "aria-hidden": "true" });
   const box = h("div", { class: "bar" }, root);
   let drawn = [];
+  let labels = [];
   const rect = (s) => {
     const thin = s.w < 5 ? 0.75 : 1; // a hairline of the ground between slices
     return svg("rect", { class: `slice ${s.kind}`, x: s.x, y: 0, width: Math.max(0.75, s.w - thin), height: "100%" });
@@ -81,6 +82,7 @@ export function portfolioBar(fund, hint) {
     const height = box.clientHeight;
     root.setAttribute("viewBox", `0 0 ${width} ${height}`);
     const names = drawn.filter((s) => s.stocks.length === 1 && s.w > 34).map((s) => nameLabel(s, height));
+    labels = names.map((n) => n.text);
     root.replaceChildren(...drawn.map(rect), ...names.map((n) => n.text));
     names.forEach((n) => n.fit());
   });
@@ -96,7 +98,8 @@ export function portfolioBar(fund, hint) {
       readout.textContent = chosen ? describe(chosen) : hint;
       root.classList.toggle("choosing", Boolean(chosen));
       const names = new Set(chosen && chosen.stocks.length === 1 ? chosen.stocks : []);
-      root.querySelectorAll("rect").forEach((r, n) => r.classList.toggle("on", n === i || drawn[n].stocks.length === 1 && names.has(drawn[n].stocks[0])));
+      root.querySelectorAll("rect").forEach((r, n) => r.classList.toggle("on", n === i || (drawn[n].stocks.length === 1 && names.has(drawn[n].stocks[0]))));
+      labels.forEach((t) => t.classList.toggle("on", [...names].some((s) => s.name === t.dataset.stock)));
     },
   });
   return h("figure", { class: "portfolio" },

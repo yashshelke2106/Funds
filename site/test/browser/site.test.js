@@ -138,6 +138,27 @@ test("the picture answers arrow keys and Enter", async () => {
   await page.close();
 });
 
+test("the label on the picture can be reached with the pointer and closed with Escape", async () => {
+  const page = await open();
+  const dot = await page.$eval(".swarm .row:nth-child(4) a .dot", (c) => {
+    const b = c.getBoundingClientRect();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  });
+  await page.mouse.move(dot[0], dot[1] - 60);
+  await page.mouse.move(...dot, { steps: 8 });
+  const chosen = await text(page, ".tip.on b");
+  const tip = await page.$eval(".tip", (t) => {
+    const b = t.getBoundingClientRect();
+    return [b.x + b.width / 2, b.y + b.height / 2, b.y];
+  });
+  assert.ok(tip[1] < dot[1], "coming from above, the label stays above");
+  await page.mouse.move(dot[0], tip[2] + 20);
+  assert.equal(await text(page, ".tip.on b"), chosen);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.$(".tip.on"), null);
+  await page.close();
+});
+
 test("a tap selects a dot first and opens it the second time; a mouse click opens at once", async () => {
   const page = await open("", { width: 390, height: 800, touch: true });
   const spot = await page.$eval(".swarm .row-plot a:last-of-type .dot", (c) => {

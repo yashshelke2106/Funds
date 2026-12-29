@@ -39,10 +39,10 @@ export function fundsPage({ meta, funds, goQuietly }, wanted) {
   let category = categories.find((c) => slugify(c) === wanted) ?? "";
   const houses = [...new Set(funds.map((f) => f.amc))].sort((a, b) => a.localeCompare(b));
   const count = h("p", { class: "count", role: "status" });
-  const body = h("tbody");
+  const body = h("tbody", { role: "rowgroup" });
   let shown = [];
 
-  const heads = COLUMNS.map((c) => h("th", { scope: "col", "data-key": c.key }, h("button", { type: "button", onclick: () => {
+  const heads = COLUMNS.map((c) => h("th", { role: "columnheader", scope: "col", "data-key": c.key }, h("button", { type: "button", onclick: () => {
     [state.down, state.sort] = [state.sort === c.key ? !state.down : c.first, c.key];
     draw();
   } }, c.title)));

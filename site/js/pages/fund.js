@@ -72,9 +72,9 @@ function fees(fund, plan, onamount) {
       h("p", { class: "note" }, `This fund takes ${rupees(mine)} a year from ${rupees(amount)}, before any growth. It is deducted from the fund's value every day; no bill arrives.`));
     onamount(amount);
   };
-  const error = h("p", { class: "error", role: "alert" });
+  const error = h("p", { class: "error", id: "amount-error", role: "alert" });
   const start = Number(recall("amount")) || 100000;
-  const input = h("input", { id: "amount", type: "text", inputmode: "decimal", autocomplete: "off", value: rupees(start).slice(1),
+  const input = h("input", { id: "amount", type: "text", inputmode: "decimal", autocomplete: "off", "aria-describedby": "amount-error", value: rupees(start).slice(1),
     oninput: () => {
       const v = parseAmount(input.value);
       error.textContent = v ? "" : "Type an amount in rupees, such as 2,50,000 or 2.5 lakh.";

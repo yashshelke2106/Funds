@@ -13,7 +13,9 @@ export function allFunds({ funds, categories, describe }) {
   let chosen = null;
   let before = null; // what was chosen when a finger came down
   let matches = new Set();
-  const tip = h("p", { class: "tip", "aria-hidden": "true" });
+  let below = false; // side of the dot the label is on: always the side the pointer came from, so it never blocks the way
+  let lastY = 0;
+  const tip = h("p", { class: "tip", "aria-hidden": "true", onclick: () => chosen && (location.hash = fundHash(chosen)) });
 
   const plots = rows.map((row, r) => {
     const root = svg("svg", { class: "row-svg", focusable: "false" });
@@ -55,8 +57,13 @@ export function allFunds({ funds, categories, describe }) {
       };
       return row.reduce((best, d) => (far(d) < far(best) ? d : best)).f;
     };
-    box.addEventListener("pointermove", (e) => e.pointerType === "mouse" && choose(nearest(e).slug));
-    box.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && choose(null));
+    box.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const { slug } = nearest(e);
+      if (slug !== chosen) below = e.clientY < lastY;
+      lastY = e.clientY;
+      choose(slug);
+    });
     box.addEventListener("pointerdown", () => (before = chosen));
     box.addEventListener("click", (e) => {
       const { slug } = nearest(e);
@@ -70,14 +77,14 @@ export function allFunds({ funds, categories, describe }) {
       h("p", { class: "row-name" }, h("a", { href: fundsHash(order[r].category) }, order[r].category), " ", h("span", null, `${row.length} ${row.length === 1 ? "fund" : "funds"}`)), box);
   });
 
-  // The label sits just above the chosen dot, inside the picture, and never moves anything else.
+  // The label sits next to the chosen dot, inside the picture, and never moves anything else.
   function label(f, at, plot) {
     const [all, here] = [root.getBoundingClientRect(), plot.getBoundingClientRect()];
     tip.replaceChildren(h("b", null, f.name), describe(f), touched ? " Tap again to open." : "");
     tip.classList.add("on");
     const left = here.left - all.left + at.cx - tip.offsetWidth / 2;
     tip.style.left = `${Math.max(0, Math.min(root.clientWidth - tip.offsetWidth, left))}px`;
-    tip.style.top = `${here.top - all.top + at.cy - tip.offsetHeight - 16}px`;
+    tip.style.top = `${here.top - all.top + at.cy + (below ? 16 : -tip.offsetHeight - 16)}px`;
   }
   let touched = false;
   function paint() {
@@ -117,9 +124,16 @@ export function allFunds({ funds, categories, describe }) {
       h("div", { class: "axis-ends" }, h("span", null, "Nothing in common"), h("span", null, "Same as its index"))));
   const root = h("div", { class: "swarm", role: "group", "aria-label": "Every fund by category, placed by how much of it is the same as its index. "
     + "Arrow keys move between funds, Enter opens one. The All funds page has the same figures as a table." }, ...plots, axis, tip);
+  root.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && !root.contains(document.activeElement) && choose(null));
   root.addEventListener("focusin", (e) => {
     const slug = [...marks].find(([, m]) => m.a === e.target)?.[0];
+    below = false;
     if (slug) choose(slug);
+  });
+  // Escape takes the label away without moving the pointer or the focus (WCAG 1.4.13)
+  document.addEventListener("keydown", function off(e) {
+    if (!root.isConnected) document.removeEventListener("keydown", off);
+    else if (e.key === "Escape") choose(null);
   });
   root.addEventListener("focusout", (e) => root.contains(e.relatedTarget) || choose(null));
   root.addEventListener("keydown", (e) => {
