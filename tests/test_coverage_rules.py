@@ -263,6 +263,25 @@ def test_publishable_rule(months, latest, why):
     assert (got == "") == (why == "") and why in got
 
 
+def test_positions_cover_the_union_and_use_one_name_per_security():
+    def row(fund, month, isin, name, industry):
+        return dict(fund_key=fund, month=month, section="equity", sec_key=isin, isin=isin, instrument_name=name,
+                    industry=industry)
+    rows = pd.DataFrame([row("n500", "2026-08", HDFCB, "HDFC Bank Limited", "Banks"),
+                         row("f", "2026-08", HDFCB, "HDFC BANK LTD.", "Banks"),
+                         row("f", "2026-08", EMBASSY, "REIT- EMBASSY OFFICE PARKS", "-"),
+                         row("g", "2026-08", EMBASSY, "Embassy Office Parks REIT", "Realty"),
+                         row("g", "2026-07", INFY, "INFOSYS LTD", "IT")])
+    funds = pd.DataFrame([dict(fund_key="f", latest_month="2026-08", publishable=True),
+                          dict(fund_key="g", latest_month="2026-08", publishable=False)])
+    p = run.positions(funds, {("f", "2026-08"): ({HDFCB: 0.7, EMBASSY: 0.3}, {HDFCB: 0.8, INFY: 0.2})}, rows, "n500")
+    assert list(p.columns) == run.POSITION_COLS and set(p.fund_key) == {"f"}
+    p = p.set_index("sec_key")
+    assert p.active_weight.to_dict() == pytest.approx({HDFCB: -0.1, EMBASSY: 0.3, INFY: -0.2})
+    assert p.at[HDFCB, "name"] == "HDFC Bank Limited"                        # the Nifty 500 portfolio's spelling
+    assert tuple(p.loc[EMBASSY, ["name", "industry"]]) == ("Embassy Office Parks REIT", "Realty")
+
+
 def test_run_stops_when_v1_is_not_reproduced(tmp_path):
     v1 = pd.DataFrame([dict(fund_id="tata_lc", month="2026-08", active_share_main=0.40, active_share_equity_only=0.41)])
     v1.to_csv(tmp_path / "v1.csv", index=False)

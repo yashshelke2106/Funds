@@ -71,19 +71,24 @@ def fund_table(fm: pd.DataFrame, uni: pd.DataFrame, release: pd.Period) -> pd.Da
     return f.assign(_o=order).sort_values(["_o", "fund_key"]).drop(columns="_o").reset_index(drop=True)
 
 
+def display_names(rows: pd.DataFrame, name_source: str) -> dict[str, tuple]:
+    """{sec_key: (isin, name, industry)}: one spelling per security, whichever fund holds it. From its latest month: the
+    Nifty 500 portfolio's spelling, else the one most sheets print. A line with an industry beats a line without."""
+    eq = rows[rows["section"] == "equity"]
+    eq = eq[eq["month"] == eq.groupby("sec_key")["month"].transform("max")]
+    eq = eq.assign(no_industry=eq["industry"].fillna("-").str.strip().eq("-"), other=eq["fund_key"].ne(name_source),
+                   rarity=-eq.groupby(["sec_key", "instrument_name"])["month"].transform("size"))
+    eq = eq.sort_values(["sec_key", "no_industry", "other", "rarity", "instrument_name"]).drop_duplicates("sec_key")
+    eq["industry"] = eq["industry"].where(~eq["no_industry"], None)
+    return {k: tuple(v) for k, *v in eq[["sec_key", "isin", "instrument_name", "industry"]].itertuples(index=False)}
+
+
 def positions(funds: pd.DataFrame, kept: dict[tuple[str, str], tuple[Weights, Weights]], rows: pd.DataFrame,
               name_source: str) -> pd.DataFrame:
-    """Latest reconciled month of each publishable fund: every security in the fund or its benchmark. Names and
-    industries come from the Nifty 500 portfolio where it holds the security, so one share reads the same in every fund."""
-    eq = rows[rows["section"] == "equity"]
-    out = []
+    """Latest reconciled month of each publishable fund: every security in the fund or its benchmark."""
+    info, out = display_names(rows, name_source), []
     for f in funds[funds["publishable"]].itertuples():
         main, bench = kept[f.fund_key, f.latest_month]
-        now = eq[eq["month"] == f.latest_month]
-        info: dict[str, tuple] = {}
-        for src in (now, now[now["fund_key"] == f.fund_key], now[now["fund_key"] == name_source]):   # later ones win
-            cols = src[["sec_key", "isin", "instrument_name", "industry"]]
-            info.update({k: tuple(v) for k, *v in cols.itertuples(index=False)})
         for k in sorted(set(main) | set(bench)):
             isin, name, industry = info[k]
             w, b = main.get(k, 0.0), bench.get(k, 0.0)
