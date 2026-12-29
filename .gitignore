@@ -14,3 +14,6 @@ data/powerbi/
 
 # Desktop snapshot of the generated .pbip; stale after any rebuild (D-064)
 *.pbix
+
+# Interview notes and resume bullets: kept on the PC, not published (D-067)
+private/

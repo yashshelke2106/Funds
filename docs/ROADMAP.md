@@ -7,7 +7,6 @@ Ordered by how much each item strengthens the project. A step is done only when 
 | # | Task | Owner | Done when |
 |---|------|-------|-----------|
 | 0.1 | Take the 5 dashboard screenshots into `dashboard/screenshots/` (01_answer, 02_scatter, 03_fund_detail, 04_robustness, 05_method) | You | 5 PNGs committed |
-| 0.2 | Rewrite interview question 15 in your own words in `reports/templates/interview_defense.md`, then `python run_pipeline.py report` | You | `docs/interview_defense.md` regenerated, you can answer all 15 unprompted |
 | 0.3 | Clean rebuild: delete derived outputs and `data/warehouse.duckdb`, run `python run_pipeline.py` | Claude + you | One command passes end to end, all tests green |
 | 0.4 | Read `README.md` and `reports/memo.md` in full for scope wording (17 funds, 95.6% of assets) | Claude + you | No stale 15-fund wording |
 | 0.5 | Decide whether `closet_indexing.pbix` and the overview PDF are committed | You | Decision recorded |
