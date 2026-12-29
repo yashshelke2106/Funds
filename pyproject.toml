@@ -1,0 +1,67 @@
+# Settings for the checking tools. The project is run from its folder and never installed as a package, so there is no
+# [project] table; dependencies are in requirements.txt and requirements.lock.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 130
+
+[tool.ruff.lint]
+select = [
+    "F", "E", "W",            # pyflakes and pycodestyle: undefined names, unused code, lines over 130 characters
+    "B", "PLE", "PLW",        # constructs that usually hide a bug
+    "C4", "UP",               # simpler comprehensions, current Python syntax
+    "ARG", "BLE", "DTZ",      # unused arguments, blind excepts, timestamps without a timezone
+    # The security rules that can apply here: running text as code or in a shell, unpacking untrusted archives, unverified
+    # TLS, and requests without a timeout.
+    "S102", "S113", "S202", "S301", "S307", "S323", "S501", "S506", "S602", "S604", "S605",
+]
+ignore = [
+    "C408",     # rows are written dict(fund_id=..., month=...) throughout
+    "E731",     # so are short local lambdas
+    "DTZ007",   # dates printed in the source files carry no timezone
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The first version's modules and the tests are written compactly on purpose and stay as they are. What is switched off for
+# them is layout (E, W) and habits that were read through once and found harmless: zip() over columns of one table (B905), a
+# lambda used inside the loop that defines it (B023), unused loop variables and arguments (B007, ARG), names reused inside a
+# loop (PLW2901). Everything else, and every file not listed here, gets the full set.
+"{run_pipeline.py,src/{export,ingest,metrics,quality,report,warehouse}/**,src/analysis/{core,run}.py,tests/**}" = [
+    "ARG", "B007", "B023", "B905", "E402", "E501", "E701", "E702", "E741", "PLW2901", "W291",
+]
+# Leftovers in the first version: an import or a table that is read and not used, one %-format.
+"src/analysis/run.py" = ["F401", "F841"]
+"{src/ingest/ter_api_parse,src/metrics/compute,tests/test_ingest_amfi,tests/test_ter_api,tests/test_ter_api_parse}.py" = ["F401"]
+"src/export/pbip.py" = ["UP031"]
+
+[tool.mypy]
+# Everything in src/ and scripts/ is checked, so a new module needs no entry here.
+files = ["src", "scripts"]
+check_untyped_defs = true
+strict_equality = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disable_error_code = ["var-annotated"]   # "annotate this empty list": a style request, not a defect
+
+[[tool.mypy.overrides]]
+# The first version's modules that move tables around. Their annotations are for the reader; the pure functions
+# (src/metrics/core.py, src/analysis/core.py) are checked.
+module = ["src.export.*", "src.ingest.*", "src.quality.*", "src.report.*", "src.warehouse.*", "src.metrics.compute", "src.analysis.run"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+# No type information of their own; a table is Any, which keeps pandas out of the results.
+module = ["jsonschema.*", "openpyxl.*", "pandas.*", "pyarrow.*", "requests.*", "xlrd.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["src", "scripts"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 1
+skip_covered = true
