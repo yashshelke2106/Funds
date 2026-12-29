@@ -1,0 +1,25 @@
+benchmark_id,index_fund_a,index_fund_b,month,active_share_between
+nifty100,BANDHAN NIFTY 100 INDEX FUND,Nippon India ETF Nifty 100,2025-10,0.00012325968443993547
+nifty100,BANDHAN NIFTY 100 INDEX FUND,Nippon India ETF Nifty 100,2026-08,2.726483275877951e-05
+nifty100,BANDHAN NIFTY 100 INDEX FUND,Motilal Oswal Nifty 100 ETF,2025-10,0.00633954485047393
+nifty100,BANDHAN NIFTY 100 INDEX FUND,Motilal Oswal Nifty 100 ETF,2026-08,0.00027642326700162635
+nifty100,Nippon India ETF Nifty 100,Motilal Oswal Nifty 100 ETF,2025-10,0.0062634682011592415
+nifty100,Nippon India ETF Nifty 100,Motilal Oswal Nifty 100 ETF,2026-08,0.00027639229003925496
+nifty500,Motilal Oswal Nifty 500 Index Fund,Motilal Oswal Nifty 500 ETF,2025-10,0.00018230225598205344
+nifty500,Motilal Oswal Nifty 500 Index Fund,Motilal Oswal Nifty 500 ETF,2026-08,6.323372341614102e-05
+nifty500,Motilal Oswal Nifty 500 Index Fund,SBI Nifty 500 Index Fund,2025-10,0.0002411587507407424
+nifty500,Motilal Oswal Nifty 500 ETF,SBI Nifty 500 Index Fund,2025-10,0.00018920326826575
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,Nippon India Nifty Midcap 150 Index Fund,2025-10,0.004092305001006931
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,Nippon India Nifty Midcap 150 Index Fund,2026-08,0.004917159608372306
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,2025-10,1.8968798759060913e-05
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,2026-08,0.00010577008443206186
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Index Fund,2025-10,0.00022339868876542412
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Index Fund,2026-08,0.00015887259922234926
+nifty_midcap150,Nippon India Nifty Midcap 150 Index Fund,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,2025-10,0.0040920984836468905
+nifty_midcap150,Nippon India Nifty Midcap 150 Index Fund,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,2026-08,0.004916592106571263
+nifty_midcap150,Nippon India Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Index Fund,2025-10,0.004160381633984364
+nifty_midcap150,Nippon India Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Index Fund,2026-08,0.004926813858103389
+nifty_midcap150,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Index Fund,2025-10,0.00021785091378398068
+nifty_midcap150,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Index Fund,2026-08,9.40821732845409e-05
+nifty_smallcap250,Motilal Oswal Nifty Smallcap 250 Index Fund,Nippon India Nifty Smallcap 250 Index Fund,2025-10,0.00010837914753447062
+nifty_smallcap250,Motilal Oswal Nifty Smallcap 250 Index Fund,Nippon India Nifty Smallcap 250 Index Fund,2026-08,4.58138306427182e-06

@@ -1,0 +1,678 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yashshelke2106/Funds/schemas/fund.schema.json",
+  "title": "One fund",
+  "description": "funds/<slug>.json: everything published about one fund.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release",
+    "slug",
+    "name",
+    "amc",
+    "category",
+    "benchmark_id",
+    "benchmark",
+    "label",
+    "portfolio",
+    "monthly",
+    "difference",
+    "holdings",
+    "fees",
+    "returns",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "release": {
+      "$ref": "#/$defs/month"
+    },
+    "slug": {
+      "$ref": "#/$defs/slug"
+    },
+    "name": {
+      "$ref": "#/$defs/text"
+    },
+    "amc": {
+      "$ref": "#/$defs/text"
+    },
+    "category": {
+      "$ref": "#/$defs/category"
+    },
+    "benchmark_id": {
+      "$ref": "#/$defs/index"
+    },
+    "benchmark": {
+      "$ref": "#/$defs/text"
+    },
+    "label": {
+      "$ref": "#/$defs/label"
+    },
+    "portfolio": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "month",
+            "active_share",
+            "overlap",
+            "active_share_mean",
+            "active_share_min",
+            "active_share_max",
+            "active_share_equity_only",
+            "months",
+            "out_of_index_weight",
+            "equity_share_of_assets",
+            "net_assets_crore",
+            "stocks_in_file",
+            "positions",
+            "derivatives_left_out"
+          ],
+          "properties": {
+            "month": {
+              "$ref": "#/$defs/month"
+            },
+            "active_share": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Latest month"
+            },
+            "overlap": {
+              "type": "number",
+              "description": "Sum of the smaller of fund weight and index weight; 1 - active_share"
+            },
+            "active_share_mean": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Mean of the measured months"
+            },
+            "active_share_min": {
+              "$ref": "#/$defs/share"
+            },
+            "active_share_max": {
+              "$ref": "#/$defs/share"
+            },
+            "active_share_equity_only": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Latest month without futures"
+            },
+            "months": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "out_of_index_weight": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 2
+            },
+            "equity_share_of_assets": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5
+            },
+            "net_assets_crore": {
+              "type": "number",
+              "minimum": 0
+            },
+            "stocks_in_file": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "positions": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Stocks after futures are spread over the shares behind them"
+            },
+            "derivatives_left_out": {
+              "type": "number",
+              "description": "Options and futures that could not be assigned to a stock, share of net assets"
+            }
+          }
+        }
+      ]
+    },
+    "monthly": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "month",
+          "status",
+          "active_share",
+          "reason"
+        ],
+        "properties": {
+          "month": {
+            "$ref": "#/$defs/month"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "excluded",
+              "missing"
+            ]
+          },
+          "active_share": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      },
+      "maxItems": 12
+    },
+    "difference": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "overweight",
+            "underweight",
+            "not_held",
+            "totals"
+          ],
+          "properties": {
+            "overweight": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stock"
+              },
+              "maxItems": 10
+            },
+            "underweight": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stock"
+              },
+              "maxItems": 10
+            },
+            "not_held": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stock"
+              },
+              "maxItems": 10
+            },
+            "totals": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "more_of_index_stocks",
+                "outside_index",
+                "less_of_held_stocks",
+                "not_held"
+              ],
+              "properties": {
+                "more_of_index_stocks": {
+                  "type": "number"
+                },
+                "outside_index": {
+                  "type": "number"
+                },
+                "less_of_held_stocks": {
+                  "type": "number"
+                },
+                "not_held": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "holdings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stock"
+      }
+    },
+    "fees": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "comparator",
+            "start",
+            "end",
+            "regular",
+            "direct",
+            "all_regular_investors"
+          ],
+          "properties": {
+            "comparator": {
+              "$ref": "#/$defs/text"
+            },
+            "start": {
+              "type": "string",
+              "format": "date"
+            },
+            "end": {
+              "type": "string",
+              "format": "date"
+            },
+            "regular": {
+              "$ref": "#/$defs/fee"
+            },
+            "direct": {
+              "$ref": "#/$defs/fee"
+            },
+            "all_regular_investors": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "assets_crore",
+                "gap_crore_per_year"
+              ],
+              "properties": {
+                "assets_crore": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "gap_crore_per_year": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "returns": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "regular",
+            "direct"
+          ],
+          "properties": {
+            "regular": {
+              "$ref": "#/$defs/plan"
+            },
+            "direct": {
+              "$ref": "#/$defs/plan"
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "month",
+            "file",
+            "sheet",
+            "gap_to_stated_total_lakh"
+          ],
+          "properties": {
+            "month": {
+              "$ref": "#/$defs/month"
+            },
+            "file": {
+              "$ref": "#/$defs/text"
+            },
+            "sheet": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "gap_to_stated_total_lakh": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason",
+        "comparator",
+        "start",
+        "end",
+        "years",
+        "n_obs",
+        "excess",
+        "tracking_error",
+        "fund_return",
+        "comparator_return",
+        "t",
+        "p",
+        "q",
+        "tests",
+        "distinguishable"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "not_available"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "comparator": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+        },
+        "end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+        },
+        "years": {
+          "type": "number",
+          "minimum": 0
+        },
+        "n_obs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excess": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Fund minus comparator, annualised return, after fees"
+        },
+        "tracking_error": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fund_return": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "comparator_return": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "t": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Newey-West t statistic of the mean daily excess return"
+        },
+        "p": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "q": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "p after the Benjamini-Hochberg correction for testing many funds"
+        },
+        "tests": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "How many funds were tested together"
+        },
+        "distinguishable": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "True when q is below 0.05; null when not tested"
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "12m",
+        "24m",
+        "long",
+        "rolling_12m"
+      ],
+      "properties": {
+        "12m": {
+          "$ref": "#/$defs/window"
+        },
+        "24m": {
+          "$ref": "#/$defs/window"
+        },
+        "long": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/window"
+            }
+          ]
+        },
+        "rolling_12m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "windows",
+            "behind"
+          ],
+          "properties": {
+            "windows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "behind": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "fee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ter",
+        "comparator_ter",
+        "gap",
+        "rs_per_lakh",
+        "days"
+      ],
+      "properties": {
+        "ter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Mean total expense ratio a year over the returns window"
+        },
+        "comparator_ter": {
+          "$ref": "#/$defs/share"
+        },
+        "gap": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "ter minus comparator_ter, a year"
+        },
+        "rs_per_lakh": {
+          "type": "number",
+          "description": "Rupees the gap costs on Rs 1,00,000 held for the whole returns window, simple accrual"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "stock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "isin",
+        "name",
+        "w_fund",
+        "w_index"
+      ],
+      "properties": {
+        "isin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "w_fund": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 2,
+          "description": "Share of the fund's equity, futures included"
+        },
+        "w_index": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of the index; 0 when the stock is not in it"
+        }
+      }
+    },
+    "month": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+    },
+    "share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "category": {
+      "enum": [
+        "Large Cap",
+        "Large & Mid Cap",
+        "Mid Cap",
+        "Small Cap",
+        "Flexi Cap",
+        "Multi Cap",
+        "Focused",
+        "Value",
+        "Contra",
+        "Dividend Yield",
+        "ELSS"
+      ]
+    },
+    "index": {
+      "enum": [
+        "nifty100",
+        "nifty_largemidcap250",
+        "nifty_midcap150",
+        "nifty_smallcap250",
+        "nifty500",
+        "nifty500_multicap_50_25_25"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 80,
+      "not": {
+        "pattern": "(^|-)vs(-|$)"
+      }
+    },
+    "label": {
+      "enum": [
+        "index_like",
+        "more_active",
+        null
+      ],
+      "description": "Large-cap funds with a portfolio only. index_like: 12-month mean active share below the cut-off in meta.json."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
