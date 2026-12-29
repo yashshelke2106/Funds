@@ -137,11 +137,12 @@ def summary(r: pd.DataFrame) -> str:
     tested = r[r.p_nw.notna()]
     for (plan, window), g in tested.groupby(["plan", "window"]):
         needed = (g.excess_ann_arith / g.t_nw).median() * Z_ALPHA * 100
-        lines.append(f"{plan:<8}{window:<8}{len(g):>7}{int((g.excess_ann_arith > 0).sum()):>10}{int((g.p_nw < ALPHA).sum()):>10}"
-                     f"{int(g.significant_5pct_bh.sum()):>11}{g.q_bh.min():>10.3f}{f'{needed:.1f} pp a year (median)':>28}")
+        positive, before, after = (g.excess_ann_arith > 0).sum(), (g.p_nw < ALPHA).sum(), g.significant_5pct_bh.sum()
+        lines.append(f"{plan:<8}{window:<8}{len(g):>7}{positive:>10}{before:>10}{after:>11}{g.q_bh.min():>10.3f}"
+                     f"{f'{needed:.1f} pp a year (median)':>28}")
     for x in tested[tested.p_nw < ALPHA].sort_values(["plan", "window", "p_nw"]).itertuples():
-        lines.append(f"  p < 0.05 before the correction: {x.fund_id}, {x.plan} {x.window}: {x.excess_ann_arith * 100:+.2f}% a year, "
-                     f"t {x.t_nw:+.2f}, p {x.p_nw:.3f}, q {x.q_bh:.2f}")
+        lines.append(f"  p < 0.05 before the correction: {x.fund_id}, {x.plan} {x.window}: "
+                     f"{x.excess_ann_arith * 100:+.2f}% a year, t {x.t_nw:+.2f}, p {x.p_nw:.3f}, q {x.q_bh:.2f}")
     for x in r[r.p_nw.isna()].itertuples():
         lines.append(f"  not tested, window not covered: {x.fund_id}, {x.plan} {x.window}: {x.n_obs} returns")
     return "\n".join(lines)
