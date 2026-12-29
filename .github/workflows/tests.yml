@@ -38,6 +38,8 @@ jobs:
           pip install --no-index -r requirements.txt -r requirements-dev.txt
       - run: ruff check .
       - run: mypy
+      - name: No licensed index data or raw downloads in the repository
+        run: python scripts/guard_licensed_data.py
 
   test:
     name: tests on ${{ matrix.os }}
