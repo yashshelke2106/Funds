@@ -1,0 +1,3 @@
+isin_raw,name_key,isin,company,amc_slug,months,evidence
+DUM640A01023,,INE2J8701016,SKF India (Industrial),uti,2025-10;2025-11,"SKF India demerger share, not yet listed. Ten other funds and the Nifty 500 and Smallcap 250 index funds hold it as INE2J8701016 in the same two months, at the same price (Rs 2,708.40)"
+INE418H01029,allcargo global,INE1YPB01014,Allcargo Global,tata,2026-02;2026-03;2026-05,"Tata prints the parent's ISIN (Allcargo Logistics, held on its own row) for the demerged Allcargo Global. Tata's own Jun, Jul and Aug-2026 sheets print INE1YPB01014 for the same company and the same 17,112,968 shares"
