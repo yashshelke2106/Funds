@@ -6,7 +6,10 @@ mfapi response (inspected 2026-09-25, scheme 118825, DECISIONS D-001):
    "data": [{"date": "dd-mm-yyyy", "nav": "123.10900"}, ...],   # newest first
    "status": "SUCCESS"}
 
-Raw JSON is cached verbatim in data/raw/nav/<code>.json (re-fetch with --refresh).
+Raw JSON is cached verbatim in data/raw/nav/<code>.json. Each release has a cut-off per scheme: the NAV date AMFI's
+pinned NAVAll file shows for it. A scheme whose cached history ends before its cut-off is fetched again (offline: the
+step stops and names it). NAVs after the cut-off are dropped, so an old release rebuilds the same after a later fetch.
+The cut-off is per scheme because the file's own date can be a Sunday, when only liquid funds have a NAV.
 Parsed output: data/interim/nav.parquet  (scheme_code, nav_date, nav)
 Eligibility:   data/reference/universe.csv
 """
@@ -14,12 +17,14 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
 import requests
 
 from src import config
+from src.ingest.amfi import navall_snapshot, parse_amfi_text
 
 NAV_COLS = ["scheme_code", "nav_date", "nav"]
 
@@ -51,8 +56,20 @@ def parse_mfapi(payload: dict, expected_code: int) -> tuple[dict, pd.DataFrame]:
     return meta, out.sort_values("nav_date").reset_index(drop=True)
 
 
-def fetch_one(code: int, refresh: bool = False, raw_dir: Path = config.RAW_NAV) -> dict:
-    path = raw_dir / f"{code}.json"
+def keep_if_restated(path: Path, code: int, new: pd.DataFrame) -> None:
+    """mfapi may correct old NAVs. A release built on the old values could then not be rebuilt, so the earlier file is
+    archived and the change is announced; it is never swallowed."""
+    old = parse_mfapi(json.loads(path.read_text(encoding="utf-8")), code)[1]
+    changed = int((old.merge(new, on="nav_date", how="left", suffixes=("", "_new")).eval("nav != nav_new")).sum())
+    if changed:
+        kept = config.RAW_ARCHIVE / "nav" / f"{code}_to_{old.nav_date.max()}.json"
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_bytes(path.read_bytes())
+        print(f"WARNING: mfapi changed or dropped {changed} past NAV(s) of {code}; the earlier file is kept as {kept}")
+
+
+def fetch_one(code: int, refresh: bool = False) -> dict:
+    path = config.RAW_NAV / f"{code}.json"
     if path.exists() and not refresh:
         return json.loads(path.read_text(encoding="utf-8"))
     last: Exception | None = None
@@ -61,13 +78,56 @@ def fetch_one(code: int, refresh: bool = False, raw_dir: Path = config.RAW_NAV) 
             r = requests.get(config.MFAPI_URL.format(code=code), timeout=config.HTTP_TIMEOUT_S)
             r.raise_for_status()
             payload = r.json()
-            path.write_text(json.dumps(payload), encoding="utf-8")
+            new = parse_mfapi(payload, code)[1]     # a bad answer never replaces a good cached file
+            if path.exists():
+                keep_if_restated(path, code, new)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(payload), encoding="utf-8")
+            tmp.replace(path)
             time.sleep(config.HTTP_SLEEP_S)
             return payload
         except (requests.RequestException, ValueError) as e:  # pragma: no cover - network
             last = e
             time.sleep(2 ** attempt)
     raise SourceError(f"{code}: fetch failed: {last}")
+
+
+def cutoffs(codes) -> dict[int, date]:
+    """{scheme code: last NAV date this release uses}, from the pinned NAVAll file and never after its date (D-047)."""
+    a = parse_amfi_text(navall_snapshot().read_text(encoding="utf-8"), "navall")
+    shown = dict(zip(a.scheme_code, a.nav_date))
+    return {int(c): min(shown.get(c, config.NAVALL_SNAPSHOT_DATE), config.NAVALL_SNAPSHOT_DATE) for c in codes}
+
+
+def behind(cutoff: dict[int, date]) -> dict[int, date | None]:
+    """{scheme code: last cached NAV date, or None} for every scheme whose cache does not reach its cut-off."""
+    out = {}
+    for code, need in cutoff.items():
+        path = config.RAW_NAV / f"{code}.json"
+        end = parse_mfapi(json.loads(path.read_text(encoding="utf-8")), code)[1].nav_date.max() if path.exists() else None
+        if end is None or end < need:
+            out[code] = end
+    return out
+
+
+def describe(late: dict[int, date | None], cutoff: dict[int, date], scheme_map: pd.DataFrame) -> str:
+    name = {int(r[f"{p}_code"]): f"{r.scheme_name} ({p})" for _, r in scheme_map.iterrows() for p in ("direct", "regular")}
+    return "; ".join(f"{c} {name.get(c, '')}: " + (f"ends {end}" if end else "no file") + f", needs {cutoff[c]}"
+                     for c, end in late.items())
+
+
+def bring_up_to_date(cutoff: dict[int, date], scheme_map: pd.DataFrame, offline: bool) -> None:
+    """Fetch again only the schemes that are behind. Stops, naming them, if that is not possible."""
+    late = behind(cutoff)
+    if late and offline:
+        raise SourceError(f"{len(late)} scheme(s) have no NAV history up to release {config.RELEASE}: "
+                          f"{describe(late, cutoff, scheme_map)}. Run the nav step once without --offline.")
+    for i, code in enumerate(late, 1):
+        fetch_one(code, refresh=True)
+        print(f"  fetched {code} ({i}/{len(late)})", flush=True)
+    if still := behind({c: cutoff[c] for c in late}):
+        raise SourceError(f"mfapi.in is behind AMFI for {len(still)} scheme(s): {describe(still, cutoff, scheme_map)}. "
+                          "It usually catches up within a day: run the same command again tomorrow.")
 
 
 def eligibility(scheme_map: pd.DataFrame, nav: pd.DataFrame, metas: dict[int, dict]) -> pd.DataFrame:
@@ -109,13 +169,16 @@ def eligibility(scheme_map: pd.DataFrame, nav: pd.DataFrame, metas: dict[int, di
     return pd.DataFrame(rows)
 
 
-def run(refresh: bool = False) -> Path:
+def run(offline: bool = False) -> Path:
     sm = pd.read_csv(config.REFERENCE / "scheme_map.csv")
     codes = sorted(set(sm["direct_code"]).union(sm["regular_code"]))
+    cutoff = cutoffs(codes)
+    bring_up_to_date(cutoff, sm, offline)
     frames, metas, errors = [], {}, []
     for i, code in enumerate(codes, 1):
         try:
-            meta, df = parse_mfapi(fetch_one(int(code), refresh), int(code))
+            meta, df = parse_mfapi(fetch_one(int(code)), int(code))
+            df = df[df["nav_date"] <= cutoff[int(code)]]
             metas[int(code)] = meta
             frames.append(df)
             print(f"[{i:>3}/{len(codes)}] {code} {meta.get('scheme_name')} "
