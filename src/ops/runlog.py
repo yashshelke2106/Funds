@@ -1,4 +1,4 @@
-"""Run log: data/ops/run.json records the last build (spec 5.4), so "did it all pass, and on what code?" has one answer.
+"""Run log: data/ops/run.json records the last build, so "did it all pass, and on what code?" has one answer.
 
 Written after every step, so a crash, a failed step or a power cut leaves the truth on disk: a step that never ran is
 simply not listed, and the gates (src/ops/gates.py) refuse a build with a missing or failed step.

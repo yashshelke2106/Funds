@@ -17,3 +17,6 @@ data/powerbi/
 
 # Interview notes and resume bullets: kept on the PC, not published (D-067)
 private/
+
+# Coverage outputs, rebuilt every run
+data/coverage/

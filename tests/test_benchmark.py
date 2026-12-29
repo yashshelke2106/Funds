@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from src.ingest.benchmark import (BenchmarkFormatError, aligned_daily_returns, check_coverage,
-                                  combine, parse_tri_file)
+                                  calendar_mismatch, combine, parse_tri_file, read_tri)
 
 FX = Path(__file__).parent / "fixtures"
 
@@ -18,6 +18,21 @@ def test_parse_real_tri_excerpt():
     assert s[date(2024, 8, 30)] == pytest.approx(35650.62)
     assert s[date(2023, 9, 1)] == pytest.approx(26017.85)
     assert df["source_file"].eq("nifty100_tri_excerpt.csv").all()
+
+
+def test_days_after_the_window_are_left_out():
+    f = FX / "nifty100_tri_excerpt.csv"
+    last = parse_tri_file(f).date.max()
+    assert read_tri([f], end=last).date.max() == last
+    cut = read_tri([f], end=date(2024, 8, 29))                     # the excerpt also holds 30-Aug-2024
+    assert cut.date.max() < date(2024, 8, 30) and len(cut) < len(read_tri([f], end=last))
+
+
+def test_index_days_before_the_window_are_not_missing_navs():
+    tri = pd.DataFrame({"date": [date(2023, 9, 1), date(2023, 12, 1), date(2023, 12, 4)], "tri": [1.0, 2.0, 3.0]})
+    nav = pd.DataFrame({"scheme_code": 1, "nav_date": [date(2023, 12, 1)], "nav": [10.0]})
+    mm = calendar_mismatch(tri, nav, [1], start=date(2023, 12, 1), end=date(2023, 12, 31))
+    assert list(mm.date) == [date(2023, 12, 4)]
 
 
 def test_price_index_file_rejected():

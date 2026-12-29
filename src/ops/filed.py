@@ -15,7 +15,8 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
-from src.ingest.portfolios import parse_file, scheme_index
+from src.ingest.portfolios import parse_file
+from src.ingest.portfolios import study_index as study_funds
 from src.ops.inputs import sha256
 from src.ops.runlog import write_json
 from src.ops.scope import PARSERS
@@ -24,13 +25,6 @@ from src.quality.holdings_checks import RECON_TOL_LAKH, check_holdings
 CACHE = "filed_index.json"
 MONTH_END_DAY = 25      # a month-end portfolio is never dated earlier (D-045); the 15th is a fortnightly file
 COLS = ["path", "amc_slug", "month", "fund_id", "problems"]
-
-
-def study_funds() -> dict[str, str]:
-    """{normalised scheme name: fund_id} for the study's funds and the reference ETFs."""
-    sm = pd.read_csv(config.REFERENCE / "scheme_map.csv")
-    ref = pd.read_csv(config.REFERENCE / "reference_portfolios.csv")
-    return scheme_index(pd.concat([sm[["fund_id", "scheme_name"]], ref[["fund_id", "scheme_name"]]]))
 
 
 def summarise(holdings: pd.DataFrame, meta: pd.DataFrame) -> dict[str, dict]:

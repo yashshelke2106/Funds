@@ -1,4 +1,4 @@
-"""Release gates: nine checks between a finished build and publishing it. Writes data/ops/gates.json (spec 5.4).
+"""Release gates: nine checks between a finished build and publishing it. Writes data/ops/gates.json.
 
     python run_pipeline.py gates        exit code 1 if any gate fails
 
@@ -25,7 +25,7 @@ MIN_ASSET_COVERAGE = 0.95   # share of eligible regular-plan assets with holding
 MIN_TER_COVERAGE = 0.99
 MAX_PROXY_TE = 0.0010       # 0.10% a year
 TER_FILL_DAYS = 3           # gaps up to 3 days are filled (D-030), so the last value may be that old
-MIN_COVERAGE_MONTHS = 9     # spec 5.2: months a published fund needs
+MIN_COVERAGE_MONTHS = 9     # months a published fund needs
 V1_TOL = 1e-9
 MOVED_AS = 0.05             # change in mean active share worth reporting
 MAX_MOVED_SHARE = 0.25
@@ -218,7 +218,7 @@ def g9_moves() -> Result:
         newer = old["release"] > config.RELEASE
         return Result("warn" if newer else "pass", f"the site holds {old['release']}" + (
             ", which is newer: publishing would take it back" if newer else ", this same release"), 0, MAX_MOVED_SHARE)
-    from src.publish.names import slug_for      # the site knows a fund only by this name (workstream C)
+    from src.publish.names import slug_for      # the site knows a fund only by this name (src/publish)
     cov = table("coverage/fund.csv")
     cls = table("analysis/fund_classification.csv").set_index("fund_id").class_main.map(LABELS)
     new = {slug_for(r.fund_key): (cls.get(r.v1_fund_id), r.active_share_mean) for r in cov[is_true(cov.publishable)].itertuples()}

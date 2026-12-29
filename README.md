@@ -17,7 +17,7 @@ Everything here is built from public files (AMFI, AMC websites, niftyindices.com
 - 10 of 17 funds with portfolios in scope have an active share below 0.40 against the Nifty 100. They hold 68% of the group's regular-plan assets.
 - Their regular-plan investors pay 0.83 to 1.47 percentage points a year above a Nifty 100 index fund's regular plan: ₹1,783 cr a year at Q4 FY26 assets.
 - Low active share did not mean worse returns in this window: 9 of the 10 beat the Nifty 100 TRI after regular-plan fees over 24 months, and 3 of the 7 more active funds trailed it.
-- One fund, UTI Large Cap, is below the threshold and behind the index on all 30 test variants (−1.57% a year, regular plan). The shortfall is not statistically significant (t = −0.86).
+- One fund, UTI Large Cap, is below the threshold and behind the index on all 30 test variants (−1.57% a year, regular plan). The shortfall is not statistically significant (t = −0.97).
 - The textbook 60% threshold would label 16 of 17 funds as closet indexers, because SEBI requires large-cap funds to hold 80% in the top 100 stocks. The threshold used here comes from the data and the regulation ([D-057](DECISIONS.md)).
 
 ## Run
@@ -120,7 +120,7 @@ Enforced in the build. Failures stop the pipeline; flags are written to `data/qu
 2. **Disclosure lag and snapshots.** Portfolios are month-end snapshots published by the 10th of the next month. Month M's portfolio is treated as known only from the 11th of M+1. Trading inside a month, and any month-end window dressing, cannot be seen.
 3. **Survivorship.** 150 large-cap scheme codes existed at the start of the window and still exist; none closed or merged. 14 codes are new launches or legacy plan codes. A scheme launched and closed inside the window would be invisible.
 4. **Scope.** 12 months of portfolios and 24 months of returns. 15 smaller funds are unclassified, and smaller funds may be more active, so a count of closet indexers is biased upward; asset-weighted figures are the ones to quote.
-5. **Statistical power.** With 491 daily returns, only 1 of 17 funds has a 24-month excess return distinguishable from zero. Nothing here tests whether low active share predicts future returns.
+5. **Statistical power.** With 491 daily returns, only 0 of 17 funds has a 24-month excess return distinguishable from zero. Nothing here tests whether low active share predicts future returns.
 6. **Fees.** Rupee totals use one quarter of average assets and simple accrual, and compare with one index fund's regular plan. They are fees paid above an index fund, not losses.
 7. **Derivatives.** Futures are looked through; options are excluded because their exposure cannot be derived from month-end files.
 8. **Calendar.** NAV gap checks count weekdays, not exchange trading days.

@@ -1,4 +1,4 @@
-"""data/ops/inputs_manifest.json: the sha256 of every file the build read (spec 5.4).
+"""data/ops/inputs_manifest.json: the sha256 of every file the build read.
 
 Two builds with the same combined hash read the same bytes. The gates hash the files again before publishing: a file that
 changed or arrived after the build means the outputs on disk no longer match their inputs.

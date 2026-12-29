@@ -1,6 +1,5 @@
 """P7 report step: formatting helpers and the template renderer on small hand examples; the key numbers against
 figures worked by hand from verbatim copies of the pipeline's output (tests/fixtures/report, D-008)."""
-import math
 from pathlib import Path
 
 import pytest
@@ -19,7 +18,14 @@ def frames():
 
 @pytest.fixture(scope="module")
 def values(frames):
-    return numbers.key_numbers(frames)
+    return numbers.key_numbers(frames) | numbers.coverage_numbers(FX / "coverage", FX / "analysis", FX / "reference")
+
+
+FIVE_YEAR = {"nippon_india_lc"}         # the one fund significantly ahead of the index fund over five years
+
+
+def check(frames):
+    numbers.check_memo_facts(frames, numbers.key_numbers(frames), FIVE_YEAR)
 
 
 # ---------- formatting
@@ -40,11 +46,6 @@ def test_indian_grouping():
     assert numbers.indian(123456.7) == "1,23,457"
     assert numbers.indian(-1234567.891, 2) == MINUS + "12,34,567.89"
     assert numbers.indian(184493.4) == "1,84,493"
-
-
-def test_t_stat_is_information_ratio_times_root_years():
-    assert numbers.t_stat(0.5, 252 * 4) == pytest.approx(1.0)        # 4 years -> x2
-    assert numbers.t_stat(-0.614793, 491) == pytest.approx(-0.614793 * math.sqrt(491 / 252))
 
 
 def test_rank_phrase_and_names():
@@ -91,7 +92,7 @@ def test_counts(values):
 def test_flagged_fund_figures(values):
     assert values["flag_fund"] == "UTI Large Cap"
     assert values["flag_xs_reg_24"] == MINUS + "1.57" and values["flag_xs_dir_24"] == MINUS + "0.78"
-    assert values["flag_t"] == MINUS + "0.86"                      # -0.614793 x sqrt(491/252) = -0.8582
+    assert values["flag_t"] == MINUS + "0.97"                      # inference.csv: uti_lc, regular, 24m, t_nw -0.9699
     assert values["flag_vs_index_fund"] == MINUS + "0.91"          # -1.5712 - (-0.6630)
     assert values["flag_neg12_windows"] == "18"                    # 0.75 x 24
     assert values["flag_fee_per_active"] == "3.4"                  # 1.1584 / 0.3427
@@ -112,8 +113,29 @@ def test_index_fund_and_significance(values):
     assert values["index_fund"] == "Bandhan Nifty 100 Index Fund"
     assert values["index_lag_reg"] == "0.66" and values["index_te_dir"] == "0.03"
     assert values["n_below_index_fund"] == "2" and values["below_index_fund_funds"] == "UTI Large Cap and Sundaram Large Cap"
-    assert values["n_significant"] == "1" and values["significant_funds"] == "Motilal Oswal Large Cap"
-    assert values["significant_t"] == "+2.10"                      # 1.505080 x 1.39586
+
+
+def test_significance_uses_the_corrected_test(values):
+    # inference.csv, regular plan, 24m: 32 funds; one p below 0.05 (Motilal Oswal, t 1.9830, p 0.0474); its q is 0.95
+    assert values["n_tested"] == "32" and values["n_significant_raw"] == "1" and values["n_significant"] == "0"
+    assert values["raw_significant_funds"] == "Motilal Oswal Large Cap" and values["raw_significant_t"] == "+1.98"
+    assert values["significant_funds"] == "none"
+
+
+def test_coverage_figures(values):
+    # coverage_universe.csv: 331 schemes, 328 live; fund.csv: 95 rows, 94 publishable, 11 categories, 17 fund houses
+    assert (values["cov_live"], values["cov_found"], values["cov_publishable"], values["cov_not_covered"]) == ("328", "95", "94", "233")
+    assert (values["cov_categories"], values["cov_houses"], values["cov_latest_month"]) == ("11", "17", "August 2026")
+    assert values["cov_ok_months"] == "1,123" and values["proxy_gap_max"] == "1.16"        # 0.011558
+    assert "| Small Cap | Nifty Smallcap 250 | 9 | 0.70 | 0.84 | 0.94 |" in values["category_table"]
+    assert values["category_table"].count("\n") == 12              # header + rule + 11 categories
+
+
+def test_five_year_figures(values):
+    # long_window.csv, regular plan: 27 funds with five full years, 19 above zero, one with q below 0.05
+    assert (values["long_n"], values["long_pos"], values["long_sig"]) == ("27", "19", "1")
+    assert values["long_sig_funds"] == "Nippon India Large Cap" and values["long_sig_xs"] == "+5.39"
+    assert values["long_comparator"] == "Axis Nifty 100 Index Fund"
 
 
 def test_threshold_and_sensitivity(values):
@@ -132,8 +154,30 @@ def test_stops_if_flagged_fund_count_changes(frames):
     c = f["cls"].copy()
     c.loc[c.fund_id == "sundaram_lc", "class_main"] = "closet_underperforming"
     f["cls"] = c
-    with pytest.raises(ReportError, match="exactly one"):
-        numbers.key_numbers(f)
+    f["summary"] = f["summary"].assign(funds=f["summary"].class_main.map({"closet": 9, "closet_underperforming": 2, "truly_active": 6}))
+    v = numbers.key_numbers(f)                                     # the website still gets its figures ...
+    assert v["n_under"] == "2" and v["n_low"] == "11" and "flag_fund" not in v
+    with pytest.raises(ReportError, match="exactly one"):          # ... but the memo is not refilled
+        numbers.check_memo_facts(f, v, FIVE_YEAR)
+
+
+def test_the_facts_behind_the_memo_hold_for_its_own_release(frames):
+    check(frames)
+
+
+def test_stops_if_significance_changes(frames):
+    f = dict(frames)
+    i = f["inference"].copy()
+    i.loc[(i.fund_id == "uti_lc") & (i.plan == "regular") & (i.window == "24m"), ["p_nw", "q_bh", "significant_5pct_bh"]] = [0.001, 0.03, True]
+    f["inference"] = i
+    with pytest.raises(ReportError, match="significant"):
+        check(f)
+
+
+@pytest.mark.parametrize("five_year", [set(), {"uti_lc", "nippon_india_lc"}, {"hdfc_lc"}])
+def test_stops_if_the_five_year_sentence_no_longer_holds(frames, five_year):
+    with pytest.raises(ReportError, match="five years"):           # none, two, or one that is not index-like
+        numbers.check_memo_facts(frames, numbers.key_numbers(frames), five_year)
 
 
 def test_stops_if_class_summary_disagrees(frames):
@@ -151,12 +195,18 @@ def test_stops_if_index_fund_no_longer_trails(frames):
     r.loc[(r.fund_id == "bandhan_n100") & (r.plan == "regular"), "excess_ann"] = 0.001
     f["rolling"] = r
     with pytest.raises(ReportError, match="no longer"):
-        numbers.key_numbers(f)
+        check(f)
 
 
 def test_load_names_missing_inputs(tmp_path):
     with pytest.raises(ReportError, match="fund_classification.csv"):
         numbers.load(tmp_path, tmp_path, tmp_path)
+
+
+def test_other_releases_leave_the_documents_alone(monkeypatch, capsys):
+    monkeypatch.setattr(config, "RELEASE", "2026-11")
+    monkeypatch.setattr(numbers, "document_numbers", lambda: pytest.fail("must not be read"))
+    assert render.run() == {} and "2026-08: left unchanged" in capsys.readouterr().out
 
 
 # ---------- private notes (D-067)

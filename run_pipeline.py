@@ -229,7 +229,7 @@ def run_one(step: str, offline: bool) -> int:
 
 
 def run_steps(todo: list[str], offline: bool) -> int:
-    """Run the named steps in pipeline order and stop at the first failure. Build steps are logged (spec 5.4)."""
+    """Run the named steps in pipeline order and stop at the first failure. Build steps are logged."""
     from src import config
     from src.ops import inputs, runlog
     build = [s for s in STEPS if s in todo]

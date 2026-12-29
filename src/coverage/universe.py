@@ -18,6 +18,7 @@ import pandas as pd
 from src import config
 from src.export.powerbi import fund_label
 from src.ingest.amfi import navall_snapshot, parse_amfi_text
+from src.ingest.portfolios import TITLE_ALIASES as ALIASES
 from src.ingest.universe import STALE_NAV_DAYS, slugify
 
 EQUITY_PREFIX = "Open Ended Schemes | Equity Scheme - "
@@ -33,7 +34,6 @@ BENCHMARK_OF = {
     "Focused": "nifty500", "Value": "nifty500", "Contra": "nifty500", "Dividend Yield": "nifty500", "ELSS": "nifty500"}
 INDEX_SCHEME_RE = re.compile(r"\b(index|nifty\s*\d*|sensex|etf|fof|funds? of funds?)\b", re.I)
 CAP_WORD_RE = re.compile(r"\b(large|mid|small|multi|flexi)[\s-]*cap\b")
-ALIASES = config.REFERENCE / "coverage_title_aliases.csv"
 UNIVERSE_CSV = config.REFERENCE / "coverage_universe.csv"
 UNIVERSE_COLS = ["fund_key", "v1_fund_id", "amc", "amc_slug", "scheme_name", "label", "category", "benchmark_id",
                  "in_universe", "reason"]

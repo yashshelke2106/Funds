@@ -27,6 +27,9 @@ HOLDING_COLS = ["fund_id", "amc_slug", "month", "as_of", "available_from", "sect
                 "source_sheet", "source_row"]
 
 
+TITLE_ALIASES = config.REFERENCE / "title_aliases.csv"
+
+
 def norm_scheme(s: str) -> str:
     s = re.sub(r"\(.*?\)", " ", str(s))
     s = re.sub(r"[^a-z0-9]+", " ", s.lower())
@@ -55,6 +58,16 @@ def scheme_index(sm: pd.DataFrame) -> dict[str, str]:
             raise ValueError(f"scheme name collision: {k}")
         idx[k] = r.fund_id
     return idx
+
+
+def study_index() -> dict[str, str]:
+    """{sheet title: fund_id} for the study's funds and the reference ETFs. title_aliases.csv adds titles AMFI does not use,
+    such as the name a fund had before it was renamed (one row with evidence; the coverage step reads the same file)."""
+    sm = pd.read_csv(config.REFERENCE / "scheme_map.csv")
+    ref = pd.read_csv(config.REFERENCE / "reference_portfolios.csv")
+    t = pd.concat([sm[["fund_id", "scheme_name"]], ref[["fund_id", "scheme_name"]]])
+    alias = pd.read_csv(TITLE_ALIASES, dtype=str).merge(t, on="scheme_name")
+    return scheme_index(pd.concat([t, alias[["fund_id", "title"]].rename(columns={"title": "scheme_name"})]))
 
 
 def identify_scheme(grid: list[list], idx: dict[str, str], max_rows: int = 12) -> tuple[str | None, str | None]:
@@ -230,9 +243,7 @@ def detect_isin_changes(h: pd.DataFrame) -> pd.DataFrame:
 
 
 def run() -> Path:
-    sm = pd.read_csv(config.REFERENCE / "scheme_map.csv")
-    ref = pd.read_csv(config.REFERENCE / "reference_portfolios.csv")
-    idx = scheme_index(pd.concat([sm[["fund_id", "scheme_name"]], ref[["fund_id", "scheme_name"]]]))
+    idx = study_index()
     frames, metas, log = [], [], []
     slugs = sorted(p for p in config.RAW_PORTFOLIOS.iterdir() if p.is_dir())
     for d in slugs:

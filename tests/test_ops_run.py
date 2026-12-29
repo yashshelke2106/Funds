@@ -1,4 +1,4 @@
-"""The runner: step order, the run log (spec 5.4), missing modules and the inputs manifest."""
+"""The runner: step order, the run log, missing modules and the inputs manifest."""
 import hashlib
 import json
 import subprocess

@@ -9,7 +9,8 @@ import pytest
 
 from src import config
 from src.ingest.portfolio_common import PortfolioFormatError, isin_valid, to_number
-from src.ingest.portfolios import map_derivative_underlyings, name_key, parse_file, scheme_index
+from src.ingest import portfolios
+from src.ingest.portfolios import identify_scheme, map_derivative_underlyings, name_key, parse_file, scheme_index
 from src.quality.holdings_checks import check_holdings
 
 FX = Path(__file__).parent / "fixtures" / "portfolios"
@@ -533,3 +534,23 @@ def test_resolve_equity_total(totals, header, expected):
 def test_name_key_strips_month_name_expiry():
     assert name_key("Amber Enterprises India Limited October 2025 Future") == "amber enterprises india"
     assert name_key("NIFTY April 2026 Future") == "nifty"
+
+
+# ---------------------------------------------------------------- renamed funds
+def test_a_renamed_fund_is_found_under_its_old_title(tmp_path, monkeypatch):
+    """HDFC Top 100 Fund became HDFC Large Cap Fund in 2025: one alias row is enough to read its older files."""
+    old = [["HDFC Top 100 Fund"], ["Monthly Portfolio Statement"]]
+    aliases = tmp_path / "title_aliases.csv"
+    monkeypatch.setattr(portfolios, "TITLE_ALIASES", aliases)
+    aliases.write_text("amc_slug,title,scheme_name,evidence\n", encoding="utf-8")
+    assert identify_scheme(old, portfolios.study_index()) == (None, None)
+    aliases.write_text("amc_slug,title,scheme_name,evidence\nhdfc,HDFC Top 100 Fund,HDFC Large Cap Fund,test\n", encoding="utf-8")
+    assert identify_scheme(old, portfolios.study_index())[0] == "hdfc_lc"
+
+
+def test_an_alias_cannot_point_one_title_at_two_funds(tmp_path, monkeypatch):
+    aliases = tmp_path / "title_aliases.csv"
+    monkeypatch.setattr(portfolios, "TITLE_ALIASES", aliases)
+    aliases.write_text("amc_slug,title,scheme_name,evidence\nhdfc,SBI LARGE CAP FUND,HDFC Large Cap Fund,test\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="collision"):
+        portfolios.study_index()
