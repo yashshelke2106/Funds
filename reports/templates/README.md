@@ -1,6 +1,6 @@
 # Closet Indexing in Indian Large-Cap Mutual Funds
 
-[![tests](https://github.com/yashshelke2106/closet-indexing-large-cap-funds/actions/workflows/tests.yml/badge.svg)](https://github.com/yashshelke2106/closet-indexing-large-cap-funds/actions/workflows/tests.yml)
+[![tests](https://github.com/yashshelke2106/Funds/actions/workflows/tests.yml/badge.svg)](https://github.com/yashshelke2106/Funds/actions/workflows/tests.yml)
 
 **Question.** Which SEBI large-cap active funds effectively track the index while charging active fees, and what does that cost investors?
 
