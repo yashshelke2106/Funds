@@ -65,7 +65,7 @@ def step_universe(offline: bool) -> int:
 
 def step_nav(offline: bool) -> int:
     from src.ingest import nav
-    nav.run(refresh=False)  # cached JSON is reused; delete data/raw/nav/*.json to refetch
+    nav.run(offline=offline)  # refetches only schemes whose cached history ends before the release needs it
     return 0
 
 
