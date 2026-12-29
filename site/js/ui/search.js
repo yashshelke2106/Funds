@@ -71,6 +71,6 @@ export function searchBox({ funds, label, showLabel = false, placeholder, onpick
       onmatch([], false);
     }
   });
-  return h("div", { class: big ? "find find-big" : "find", role: "search" },
+  return h("div", { class: big ? "find find-big" : "find", role: "search", "aria-label": label },
     h("label", { for: id, class: showLabel ? null : "sr" }, label), h("div", { class: "find-box" }, input, list), status);
 }

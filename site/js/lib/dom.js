@@ -21,6 +21,22 @@ function build(node, props, children) {
 export const h = (tag, props, ...children) => build(document.createElement(tag), props, children);
 export const svg = (tag, props, ...children) => build(document.createElementNS(SVG, tag), props, children);
 
+// On a phone some tables are laid out as lists. Changing `display` makes browsers forget that they are tables, so say it again.
+export function tableRoles(table) {
+  const roles = { THEAD: "rowgroup", TBODY: "rowgroup", TR: "row", TD: "cell" };
+  table.setAttribute("role", "table");
+  table.querySelectorAll("thead, tbody, tr, td, th").forEach((el) => el.setAttribute("role", roles[el.tagName] ?? (el.getAttribute("scope") === "row" ? "rowheader" : "columnheader")));
+  return table;
+}
+
+const waiting = new Set();
+
+// Draw every new chart as soon as its page is in the document, so that the first frame a reader sees is already right.
+export function drawNow() {
+  waiting.forEach((run) => run(true));
+  waiting.clear();
+}
+
 // Redraw a chart whenever its box changes width, and once more when the typeface has arrived.
 export function onWidth(box, draw) {
   let last = 0;
@@ -31,6 +47,7 @@ export function onWidth(box, draw) {
       draw(w);
     }
   };
+  waiting.add(run);
   new ResizeObserver(() => run(false)).observe(box);
   document.fonts?.ready.then(() => run(true));
 }

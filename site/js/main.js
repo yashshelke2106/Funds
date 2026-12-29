@@ -1,7 +1,7 @@
 // Start-up and routing. The hash decides the page; every page function returns { title, band, body } made of elements.
 import { monthsOverdue } from "./lib/calc.js";
 import { LoadError, loadFund, loadFunds, loadMeta } from "./lib/data.js";
-import { h } from "./lib/dom.js";
+import { drawNow, h } from "./lib/dom.js";
 import { fundHash, fundsHash, methodHash, parse } from "./lib/routes.js";
 import { staleNotice } from "./lib/words.js";
 import { comparePage } from "./pages/compare.js";
@@ -41,9 +41,15 @@ async function pageFor(ctx, route) {
   return notFound(ctx, "This address does not lead to a page.");
 }
 
-function place(view, ctx) {
-  main.replaceChildren(h("div", { class: "band" }, h("div", { class: "wrap" }, ctx && notice(ctx.meta), ...view.band)),
+const finder = (funds) => searchBox({ funds, label: "Find a fund or fund house", placeholder: "Find a fund or fund house", onpick: (f) => (location.hash = fundHash(f.slug)) });
+
+// Every page but the home page has the search box: in the header where there is room, above the page on a phone. The header
+// keeps its height either way, so nothing moves when the box arrives.
+function place(view, ctx, withSearch) {
+  headerSearch.replaceChildren(...(withSearch ? [finder(ctx.funds)] : []));
+  main.replaceChildren(h("div", { class: "band" }, h("div", { class: "wrap" }, withSearch && h("div", { class: "find-narrow" }, finder(ctx.funds)), ctx && notice(ctx.meta), ...view.band)),
     h("div", { class: "wrap body" }, ...view.body));
+  drawNow();
   document.title = view.title === SITE ? SITE : `${view.title} | ${SITE}`;
 }
 
@@ -68,8 +74,7 @@ async function render(moveFocus) {
     const ctx = { meta, funds, goQuietly };
     const view = await pageFor(ctx, route);
     if (mine !== turn) return; // a newer page was asked for meanwhile
-    place(view, ctx);
-    headerSearch.replaceChildren(...(route.page === "home" ? [] : [searchBox({ funds, label: "Find a fund or fund house", placeholder: "Find a fund or fund house", onpick: (f) => (location.hash = fundHash(f.slug)) })]));
+    place(view, ctx, route.page !== "home");
     document.querySelectorAll("nav a").forEach((a) => {
       const here = parse(a.getAttribute("href")).page === route.page;
       if (here) a.setAttribute("aria-current", "page");

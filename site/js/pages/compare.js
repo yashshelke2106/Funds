@@ -1,5 +1,5 @@
 import { portfolioOverlap, sharedHoldings } from "../lib/calc.js";
-import { h } from "../lib/dom.js";
+import { h, tableRoles } from "../lib/dom.js";
 import { crore, list, monthShort, pct, plural, points, samePct, shortName, signed, weight } from "../lib/format.js";
 import { compareHash, fundHash, MAX_COMPARE } from "../lib/routes.js";
 import { LABEL } from "../lib/words.js";
@@ -40,7 +40,7 @@ function table(funds) {
     if (!w || w.status !== "ok") return "no result";
     return [signed(w.excess * 100), h("span", { class: "under" }, w.distinguishable === null ? "not tested" : w.distinguishable ? "more than luck" : "could be luck")];
   };
-  return h("table", { class: "versus" }, h("caption", { class: "sr" }, "The funds side by side"),
+  return tableRoles(h("table", { class: "versus" }, h("caption", { class: "sr" }, "The funds side by side"),
     h("thead", null, h("tr", null, h("td"), funds.map((f) => h("th", { scope: "col" }, shortName(f.name))))),
     h("tbody", null,
       row("Compared with", (f) => f.benchmark),
@@ -54,7 +54,7 @@ function table(funds) {
       row("Yearly fee, regular plan", money((x) => pct(x.ter, 2))),
       row("Fee above an index fund, points", money((x) => points(x.gap))),
       row("Two years against the index, points a year", gain("24m")),
-      row("Five years against an index fund, points a year", gain("long"))));
+      row("Five years against an index fund, points a year", gain("long")))));
 }
 
 export function comparePage(ctx, funds, unknown) {

@@ -1,5 +1,5 @@
 import { monthsOverdue } from "../lib/calc.js";
-import { h } from "../lib/dom.js";
+import { h, tableRoles } from "../lib/dom.js";
 import { day, list, month, monthShort, number, pct, plural, points, prettyDates, samePct } from "../lib/format.js";
 import { fundHash, fundsHash, methodHash } from "../lib/routes.js";
 import { staleNotice } from "../lib/words.js";
@@ -9,9 +9,10 @@ const p = (...text) => h("p", null, ...text);
 const section = (id, title, ...content) => h("section", { class: "part", id }, h("div", { class: "margin" }, h("h2", null, title)), h("div", { class: "content" }, ...content));
 const when = (d) => (d.length === 7 ? month(d) : day(d));
 
-function table(caption, heads, rows, cls = "holdings") {
-  return h("table", { class: cls }, h("caption", null, caption), h("thead", null, h("tr", null, heads.map((x) => h("th", { scope: "col" }, x)))),
-    h("tbody", null, rows.map((r) => h("tr", null, r.map((c, i) => h(i ? "td" : "th", i ? { class: typeof c === "string" || Array.isArray(c) ? "words" : null } : { scope: "row" }, typeof c === "number" ? number(c) : c))))));
+function table(caption, heads, rows, cls = "holdings stacks") {
+  const cell = (c, i) => h(i ? "td" : "th", i ? { class: typeof c === "string" || Array.isArray(c) ? "words" : null, "data-title": heads[i] } : { scope: "row" }, h("span", null, typeof c === "number" ? number(c) : c));
+  return tableRoles(h("table", { class: cls }, h("caption", null, caption), h("thead", null, h("tr", null, heads.map((x, i) => h("th", { scope: "col", class: typeof rows[0]?.[i] === "number" ? null : "words" }, x)))),
+    h("tbody", null, rows.map((r) => h("tr", null, r.map(cell))))));
 }
 
 function checks(meta) {

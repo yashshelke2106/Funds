@@ -5,22 +5,24 @@ import { month, monthShort, samePct, signed, split } from "../lib/format.js";
 import { fundHash, fundsHash } from "../lib/routes.js";
 
 // ---- home: one row per category, one dot per fund, placed by how much of it is the same as its index ----------------------
-export function allFunds({ funds, categories, onchoose }) {
+export function allFunds({ funds, categories, describe }) {
   const order = [...categories].filter((c) => c.funds).sort((a, b) => a.active_share_latest.median - b.active_share_latest.median);
   const rows = order.map((c) => funds.filter((f) => f.category === c.category && f.portfolio)
     .map((f) => ({ f, same: 1 - f.portfolio.active_share })).sort((a, b) => a.same - b.same));
   const marks = new Map();
   let chosen = null;
+  let before = null; // what was chosen when a finger came down
   let matches = new Set();
+  const tip = h("p", { class: "tip", "aria-hidden": "true" });
 
   const plots = rows.map((row, r) => {
     const root = svg("svg", { class: "row-svg", focusable: "false" });
     const track = svg("line", { class: "track" });
-    const fill = [svg("rect", { class: "fill same" }), svg("rect", { class: "fill extra" })];
+    const fill = [svg("rect", { class: "fill same" }), svg("rect", { class: "fill extra" }), svg("circle", { class: "fill top" })];
     const middle = svg("line", { class: "median" });
     const dots = row.map(({ f }, i) => svg("a", { href: fundHash(f.slug), tabindex: r === 0 && i === row.length - 1 ? 0 : -1,
       "aria-label": `${f.name}: ${samePct(f.portfolio.active_share)} the same as its index` }, svg("circle", { class: "hit" }), svg("circle", { class: "dot" })));
-    root.append(track, middle, ...fill, ...dots);
+    root.append(track, middle, fill[0], fill[1], ...dots, fill[2]);
     row.forEach(({ f }, i) => marks.set(f.slug, { r, i, a: dots[i], fill }));
     const box = h("div", { class: "row-plot" }, root);
     onWidth(box, (w) => {
@@ -55,23 +57,36 @@ export function allFunds({ funds, categories, onchoose }) {
     };
     box.addEventListener("pointermove", (e) => e.pointerType === "mouse" && choose(nearest(e).slug));
     box.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && choose(null));
+    box.addEventListener("pointerdown", () => (before = chosen));
     box.addEventListener("click", (e) => {
-      const f = nearest(e);
-      const known = chosen === f.slug;
+      const { slug } = nearest(e);
+      const link = e.target.closest("a");
+      if (link && e.detail === 0) return; // Enter on a focused dot: let the link work
       e.preventDefault();
-      choose(f.slug);
-      if (known || e.pointerType === "mouse" || e.detail === 0) location.hash = fundHash(f.slug); // a first tap only selects
+      choose(slug, e.pointerType !== "mouse");
+      if (before === slug || e.pointerType === "mouse") location.hash = fundHash(slug); // a first tap only selects
     });
     return h("div", { class: "row" },
       h("p", { class: "row-name" }, h("a", { href: fundsHash(order[r].category) }, order[r].category), " ", h("span", null, `${row.length} ${row.length === 1 ? "fund" : "funds"}`)), box);
   });
 
+  // The label sits just above the chosen dot, inside the picture, and never moves anything else.
+  function label(f, at, plot) {
+    const [all, here] = [root.getBoundingClientRect(), plot.getBoundingClientRect()];
+    tip.replaceChildren(h("b", null, f.name), " ", describe(f), touched ? h("i", null, " Tap again to open.") : null);
+    tip.classList.add("on");
+    const left = here.left - all.left + at.cx - tip.offsetWidth / 2;
+    tip.style.left = `${Math.max(0, Math.min(root.clientWidth - tip.offsetWidth, left))}px`;
+    tip.style.top = `${here.top - all.top + at.cy - tip.offsetHeight - 16}px`;
+  }
+  let touched = false;
   function paint() {
     root.classList.toggle("choosing", Boolean(chosen) || matches.size > 0);
     for (const [slug, m] of marks) m.a.classList.toggle("on", slug === chosen || matches.has(slug));
     for (const m of new Set([...marks.values()].map((x) => x.fill))) m.forEach((b) => b.classList.remove("on"));
+    tip.classList.remove("on");
     if (!chosen) return;
-    const { at, x, half, fill, a } = marks.get(chosen);
+    const { at, x, half, fill, a, r } = marks.get(chosen);
     if (!at) return;
     const tall = 8;
     const [left, right] = [x(0), x(1)];
@@ -84,20 +99,24 @@ export function allFunds({ funds, categories, onchoose }) {
     };
     put(fill[0], left, at.cx - 1.5);
     put(fill[1], at.cx + 1.5, right);
-    a.parentNode.append(a); // drawn last, on top of its neighbours
+    // a copy on top of its neighbours: moving the link itself would lose the reader's focus and swallow the click
+    fill[2].setAttribute("cx", at.cx);
+    fill[2].setAttribute("cy", at.cy);
+    fill[2].setAttribute("r", a.querySelector(".dot").getAttribute("r"));
+    fill[2].classList.add("on");
+    label(funds.find((f) => f.slug === chosen), at, plots[r].querySelector(".row-svg"));
   }
-  function choose(slug, tell = true) {
-    if (slug === chosen) return;
-    chosen = slug;
+  function choose(slug, byTouch = false) {
+    if (slug === chosen && byTouch === touched) return;
+    [chosen, touched] = [slug, byTouch];
     paint();
-    if (tell) onchoose(slug ? funds.find((f) => f.slug === slug) : null);
   }
 
   const axis = h("div", { class: "row axis", "aria-hidden": "true" }, h("p", { class: "row-name" }),
     h("div", null, h("div", { class: "axis-scale" }, ...[0, 25, 50, 75, 100].map((v) => h("span", { style: { left: `${v}%` } }, `${v}%`))),
       h("div", { class: "axis-ends" }, h("span", null, "Nothing in common"), h("span", null, "Same as its index"))));
   const root = h("div", { class: "swarm", role: "group", "aria-label": "Every fund by category, placed by how much of it is the same as its index. "
-    + "Arrow keys move between funds, Enter opens one. The All funds page has the same figures as a table." }, ...plots, axis);
+    + "Arrow keys move between funds, Enter opens one. The All funds page has the same figures as a table." }, ...plots, axis, tip);
   root.addEventListener("focusin", (e) => {
     const slug = [...marks].find(([, m]) => m.a === e.target)?.[0];
     if (slug) choose(slug);
@@ -116,7 +135,7 @@ export function allFunds({ funds, categories, onchoose }) {
   return { root, highlight(list, one) {
     const drawn = list.filter((f) => marks.has(f.slug));
     matches = new Set(drawn.map((f) => f.slug));
-    chosen = one && drawn.length ? drawn[0].slug : null;
+    [chosen, touched] = [one && drawn.length ? drawn[0].slug : null, false];
     paint();
   } };
 }
