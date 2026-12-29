@@ -159,6 +159,22 @@ def test_load_names_missing_inputs(tmp_path):
         numbers.load(tmp_path, tmp_path, tmp_path)
 
 
+# ---------- private notes (D-067)
+
+def test_private_notes_are_filled_when_present(tmp_path):
+    notes = tmp_path / "private" / "templates"
+    notes.mkdir(parents=True)
+    (notes / "notes.md").write_text("# Notes\nfee gap {{x}}\n", encoding="utf-8")
+    out = render.run(templates=tmp_path, targets={}, values={"x": "7"}, private=tmp_path / "private")
+    text = out["notes.md"].read_text(encoding="utf-8")
+    assert out["notes.md"] == tmp_path / "private" / "notes.md"
+    assert "fee gap 7" in text and "from private/templates/notes.md" in text
+
+
+def test_private_notes_are_optional(tmp_path):
+    assert render.run(templates=tmp_path, targets={}, values={}, private=tmp_path / "private") == {}
+
+
 # ---------- templates
 
 @pytest.mark.parametrize("name", sorted(render.TARGETS))

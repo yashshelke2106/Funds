@@ -1,6 +1,6 @@
 """Named figures for the written deliverables, read from the pipeline's own output files (D-059).
 
-Every number in the memo, README, interview notes and resume bullets is a placeholder filled from here, so the
+Every number in the memo and README is a placeholder filled from here, so the
 documents cannot quote a figure the pipeline did not produce and cannot go stale after a rebuild.
 """
 from __future__ import annotations

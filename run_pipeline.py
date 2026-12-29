@@ -3,7 +3,7 @@
 Steps run in order; pass step names to run a subset, e.g.
   python run_pipeline.py universe nav
   python run_pipeline.py --offline          # reuse cached raw files, no network
-The `report` step rewrites README.md, reports/memo.md and docs/*.md from reports/templates/ (D-059).
+The `report` step rewrites README.md and reports/memo.md from reports/templates/ (D-059).
 """
 from __future__ import annotations
 
