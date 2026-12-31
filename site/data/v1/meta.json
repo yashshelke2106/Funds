@@ -1,0 +1,224 @@
+{
+ "schema_version":"1.0.0",
+ "name":"Closet Index Monitor",
+ "release":"2026-08",
+ "as_of":"2026-08-31",
+ "built_at":"2026-12-31T07:37:57Z",
+ "next_release":{"month":"2026-09","due":"2026-10-12"},
+ "windows":{
+  "holdings":{"first":"2025-09","last":"2026-08","months":12},
+  "returns":{"start":"2024-09-01","end":"2026-08-31","months":24}
+ },
+ "counts":{"funds":109,"with_portfolio":94,"with_fees_and_returns":32,"fund_houses":32,"fund_months_used":1123,"fund_months_excluded":0},
+ "label":{"category":"Large Cap","cut_off":0.4,"same_groups_from":0.369198,"same_groups_to":0.432643,"nifty50_etf_active_share":0.174105,"rule_only_active_share":0.2},
+ "headline":{"funds":17,"index_like":10,"more_active":7,"category_assets_covered":0.956,"index_like_share_of_assets":0.68,"index_like_fee_gap_min":0.0083,"index_like_fee_gap_max":0.0147,"index_like_fee_gap_mean":0.011,"index_like_fee_gap_crore_per_year":1783,"index_like_ahead_24m":9,"index_like_behind_12m":8,"distinguishable_24m":0,"index_fund":"Bandhan Nifty 100 Index Fund","index_fund_ter_regular":0.0062},
+ "categories":[
+  {
+   "category":"Large Cap",
+   "benchmark_id":"nifty100",
+   "funds":17,
+   "funds_without_portfolio":15,
+   "active_share_latest":{"min":0.278152,"median":0.366984,"max":0.778853},
+   "active_share_mean":{"min":0.286804,"median":0.36222,"max":0.72993}
+  },
+  {
+   "category":"Large & Mid Cap",
+   "benchmark_id":"nifty_largemidcap250",
+   "funds":9,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.585614,"median":0.713027,"max":0.895716},
+   "active_share_mean":{"min":0.545674,"median":0.69543,"max":0.905825}
+  },
+  {
+   "category":"Mid Cap",
+   "benchmark_id":"nifty_midcap150",
+   "funds":9,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.543188,"median":0.646169,"max":0.79273},
+   "active_share_mean":{"min":0.539884,"median":0.637525,"max":0.828897}
+  },
+  {
+   "category":"Small Cap",
+   "benchmark_id":"nifty_smallcap250",
+   "funds":9,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.709295,"median":0.84253,"max":0.931113},
+   "active_share_mean":{"min":0.697112,"median":0.844144,"max":0.939171}
+  },
+  {
+   "category":"Flexi Cap",
+   "benchmark_id":"nifty500",
+   "funds":9,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.551895,"median":0.616003,"max":0.916735},
+   "active_share_mean":{"min":0.537155,"median":0.602104,"max":0.84266}
+  },
+  {
+   "category":"Multi Cap",
+   "benchmark_id":"nifty500_multicap_50_25_25",
+   "funds":9,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.650711,"median":0.73764,"max":0.906063},
+   "active_share_mean":{"min":0.63658,"median":0.71979,"max":0.878341}
+  },
+  {
+   "category":"Focused",
+   "benchmark_id":"nifty500",
+   "funds":9,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.637807,"median":0.735805,"max":0.894884},
+   "active_share_mean":{"min":0.624801,"median":0.729654,"max":0.884118}
+  },
+  {
+   "category":"Value",
+   "benchmark_id":"nifty500",
+   "funds":7,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.607185,"median":0.636346,"max":0.790443},
+   "active_share_mean":{"min":0.579716,"median":0.659856,"max":0.750427}
+  },
+  {
+   "category":"Contra",
+   "benchmark_id":"nifty500",
+   "funds":1,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.581596,"median":0.581596,"max":0.581596},
+   "active_share_mean":{"min":0.57539,"median":0.57539,"max":0.57539}
+  },
+  {
+   "category":"Dividend Yield",
+   "benchmark_id":"nifty500",
+   "funds":6,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.585526,"median":0.68371,"max":0.797187},
+   "active_share_mean":{"min":0.560106,"median":0.651313,"max":0.769346}
+  },
+  {
+   "category":"ELSS",
+   "benchmark_id":"nifty500",
+   "funds":9,
+   "funds_without_portfolio":0,
+   "active_share_latest":{"min":0.579074,"median":0.607974,"max":0.960273},
+   "active_share_mean":{"min":0.554056,"median":0.595805,"max":0.954649}
+  }
+ ],
+ "benchmarks":[
+  {
+   "benchmark_id":"nifty100",
+   "label":"Nifty 100",
+   "categories":["Large Cap"],
+   "built_from":["Bandhan Nifty 100 Index Fund"],
+   "rule":"The Nifty 100 index fund whose NAV followed the index most closely.",
+   "months":12,
+   "constituents":100,
+   "check":{
+    "pairs":3,
+    "months":12,
+    "largest":0.00634,
+    "month":"2025-10",
+    "funds":["Bandhan Nifty 100 Index Fund","Motilal Oswal Nifty 100 ETF"]
+   }
+  },
+  {
+   "benchmark_id":"nifty500",
+   "label":"Nifty 500",
+   "categories":["Flexi Cap","Focused","Value","Contra","Dividend Yield","ELSS"],
+   "built_from":["Motilal Oswal Nifty 500 Index Fund"],
+   "rule":"Of 6 index funds and ETFs in the files held that track exactly this index, those with the most study months; among them the one with the smallest average active share against the others.",
+   "months":12,
+   "constituents":500,
+   "check":{
+    "pairs":13,
+    "months":12,
+    "largest":0.004873,
+    "month":"2026-03",
+    "funds":["DSP Nifty 500 Index Fund","SBI Nifty 500 Index Fund"]
+   }
+  },
+  {
+   "benchmark_id":"nifty500_multicap_50_25_25",
+   "label":"Nifty500 Multicap 50:25:25",
+   "categories":["Multi Cap"],
+   "built_from":["50% Bandhan Nifty 100 Index Fund","25% Motilal Oswal Nifty Midcap 150 Index Fund","25% Motilal Oswal Nifty Smallcap 250 Index Fund"],
+   "rule":"Built, not observed: 50% Nifty 100 + 25% Nifty Midcap 150 + 25% Nifty Smallcap 250. No index fund for this index is in the files held. The real index is reset to these weights every quarter; the drift between resets is not modelled.",
+   "months":12,
+   "constituents":500,
+   "check":null
+  },
+  {
+   "benchmark_id":"nifty_largemidcap250",
+   "label":"Nifty LargeMidcap 250",
+   "categories":["Large & Mid Cap"],
+   "built_from":["50% Bandhan Nifty 100 Index Fund","50% Motilal Oswal Nifty Midcap 150 Index Fund"],
+   "rule":"Built, not observed: 50% Nifty 100 + 50% Nifty Midcap 150. No index fund for this index is in the files held. The real index is reset to these weights every quarter; the drift between resets is not modelled.",
+   "months":12,
+   "constituents":250,
+   "check":null
+  },
+  {
+   "benchmark_id":"nifty_midcap150",
+   "label":"Nifty Midcap 150",
+   "categories":["Mid Cap"],
+   "built_from":["Motilal Oswal Nifty Midcap 150 Index Fund"],
+   "rule":"Of 11 index funds and ETFs in the files held that track exactly this index, those with the most study months; among them the one with the smallest average active share against the others.",
+   "months":12,
+   "constituents":150,
+   "check":{
+    "pairs":55,
+    "months":12,
+    "largest":0.011558,
+    "month":"2026-08",
+    "funds":["DSP Nifty Midcap 150 ETF","Tata Nifty Midcap 150 Index Fund"]
+   }
+  },
+  {
+   "benchmark_id":"nifty_smallcap250",
+   "label":"Nifty Smallcap 250",
+   "categories":["Small Cap"],
+   "built_from":["Motilal Oswal Nifty Smallcap 250 Index Fund"],
+   "rule":"Of 7 index funds and ETFs in the files held that track exactly this index, those with the most study months; among them the one with the smallest average active share against the others.",
+   "months":12,
+   "constituents":250,
+   "check":{
+    "pairs":21,
+    "months":12,
+    "largest":0.005165,
+    "month":"2026-03",
+    "funds":["DSP Nifty Smallcap 250 ETF","DSP Nifty Smallcap 250 Index Fund"]
+   }
+  }
+ ],
+ "sources":[
+  {"name":"Monthly portfolio disclosures, fund house websites","used_for":"What each fund holds","last":"2026-08","url":null},
+  {"name":"Monthly portfolios of index funds, fund house websites","used_for":"Index weights","last":"2026-08","url":null},
+  {"name":"Daily NAVs, mfapi.in","used_for":"Fund returns","last":"2026-09-24","url":"https://www.mfapi.in/"},
+  {"name":"Total expense ratios, AMFI","used_for":"Fees","last":"2026-08-31","url":"https://www.amfiindia.com/ter-of-mf-schemes"},
+  {"name":"Scheme list, AMFI","used_for":"Fund names, categories and codes","last":"2026-09-24","url":"https://www.amfiindia.com/"},
+  {"name":"Nifty 100 Total Returns Index, NSE Indices","used_for":"Index returns for large-cap funds. Its values are not published here","last":"2026-08-31","url":"https://www.niftyindices.com/"}
+ ],
+ "checks":{
+  "status":"pass",
+  "checks":[
+   {"id":"G1","label":"Every build step passed, on this release and these inputs","status":"pass","detail":"all build steps passed and the inputs are unchanged","value":15,"limit":15},
+   {"id":"G2","label":"No failed data-quality check","status":"pass","detail":"no failed data-quality check","value":0,"limit":0},
+   {"id":"G3","label":"Every needed fund-month is present and adds up to its file","status":"pass","detail":"17 headline funds x 12 months, plus benchmark and reference portfolios, all present and within Rs 1 lakh of their files","value":0,"limit":0},
+   {"id":"G4","label":"Funds with holdings cover the category's assets","status":"pass","detail":"17 of 32 eligible funds have holdings for every month and hold 95.6% of regular-plan assets","value":0.956418,"limit":0.95},
+   {"id":"G5","label":"NAV, TRI and TER reach the end of the window","status":"pass","detail":"all reach 2026-08-31; TER months: 1,668 complete, 12 partial, 0 missing","value":1.0,"limit":0.99},
+   {"id":"G6","label":"The benchmark proxy tracks the index","status":"pass","detail":"bandhan_n100 tracks the Nifty 100 TRI within 0.025% a year","value":0.000254,"limit":0.001},
+   {"id":"G7","label":"Every active share is possible","status":"pass","detail":"1,735 active shares checked","value":0,"limit":0},
+   {"id":"G8","label":"Coverage funds have enough months and match V1","status":"pass","detail":"94 funds publishable; 17 V1 funds match on 204 fund-months","value":0.0,"limit":0.0},
+   {"id":"G9","label":"Changes since the published release","status":"pass","detail":"the site holds 2026-08, this same release","value":0,"limit":0.25}
+  ]
+ },
+ "measured_twice":{"funds":17,"fund_months":204,"largest_difference":0.0},
+ "limitations":["Index weights come from the published portfolios of index funds, not from the index provider. Two index funds that track the same index differ by at most 1.16 percentage points of active share in any month held.","Portfolios are month-end snapshots. Trades inside a month cannot be seen.","Every fund in a category is compared with the same index, even when the fund itself names a different benchmark.","Portfolios come from 17 fund houses. Funds of other houses are missing because their files have not been collected.","Fees and returns have been collected for large-cap funds only.","The index-like label exists for large-cap funds only, because its cut-off was found in their data.","Futures count as the stock behind them. Options are left out, because a month-end file does not show their exposure.","Returns cover 2 years, and 5 where fund and index fund have existed for long enough. That is short: most differences of the size seen here cannot be told apart from chance.","The figures describe the past. Nothing here shows that a fund close to its index will do better or worse than one far from it."],
+ "exclusions":{
+  "fund_months":[],
+  "funds":[
+   {"name":"JioBlackRock Large Cap Fund","amc":"Jio BlackRock Mutual Fund","category":"Large Cap","reason":"NAV history is shorter than the 24-month window"},
+   {"name":"Motilal Oswal Contra Fund","amc":"Motilal Oswal Mutual Fund","category":"Contra","reason":"only 4 reconciled months, 9 needed"},
+   {"name":"Parag Parikh Large Cap Fund","amc":"PPFAS Mutual Fund","category":"Large Cap","reason":"NAV history is shorter than the 24-month window"},
+   {"name":"Samco Large Cap Fund","amc":"Samco Mutual Fund","category":"Large Cap","reason":"NAV history is shorter than the 24-month window"}
+  ]
+ }
+}

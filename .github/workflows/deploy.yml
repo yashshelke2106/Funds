@@ -3,9 +3,11 @@ name: deploy
 # Publishes site/ to GitHub Pages. It starts by itself when the tests workflow finishes on main, and can be started by hand.
 # Either way it publishes only the newest commit on main, only if every job of the tests workflow passed for that commit, and
 # only after the published data has been verified once more. Then it asks the live site which release it serves.
+#
+# Nothing is published while GitHub Pages is switched off. Settings > Pages > Source: GitHub Actions is the switch.
 
 on:
-  workflow_run:
+  workflow_run:  # zizmor: ignore[dangerous-triggers] code from a pull request is never checked out here, only the commit on main
     workflows: [tests]
     types: [completed]
     branches: [main]
@@ -29,18 +31,27 @@ jobs:
     permissions:
       actions: read                # the result of the tests workflow, for a run started by hand
       contents: read
+      pages: read                  # whether GitHub Pages is switched on
     outputs:
       commit: ${{ steps.commit.outputs.sha }}
       release: ${{ steps.bundle.outputs.release }}
       meta_sha256: ${{ steps.bundle.outputs.meta_sha256 }}
     steps:
       # The commit to publish is read from the main branch. The event's own commit is only compared with it, never checked out.
-      - name: Newest commit on main, if its tests passed
+      - name: Newest commit on main, if Pages is on and its tests passed
         id: commit
         env:
           GH_TOKEN: ${{ github.token }}
           TESTED: ${{ github.event.workflow_run.head_sha }}
         run: |
+          if ! answer=$(gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>&1); then
+            case "$answer" in
+              *"HTTP 404"*)
+                echo "::notice::GitHub Pages is off, so nothing was published. To publish: Settings > Pages > Source: GitHub Actions."
+                exit 0 ;;
+              *) echo "::error::$answer"; exit 1 ;;
+            esac
+          fi
           sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             query="head_sha=$sha&event=push&status=success"
