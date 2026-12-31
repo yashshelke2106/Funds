@@ -536,6 +536,21 @@ def test_name_key_strips_month_name_expiry():
     assert name_key("NIFTY April 2026 Future") == "nifty"
 
 
+# ---------------------------------------------------------------- options that look like futures (D-107)
+def test_a_future_at_an_option_price_is_an_option():
+    """Tata's NTPC row of Feb-2026: -150,000 at Rs 10.88 lakh is Rs 7 each. The Reliance future trades near its share."""
+    cols = ["section", "derivative_kind", "isin", "instrument_name", "quantity", "market_value_lakh"]
+    h = pd.DataFrame([("equity", None, "INE733E01010", "NTPC Ltd.", 100_000, 370.0),
+                      ("equity", None, "INE002A01018", "Reliance Industries Ltd.", 1_000, 15.0),
+                      ("derivative", "stock_future", "INE733E01010", "NTPC Ltd.", -150_000, -10.88),
+                      ("derivative", "stock_future", None, "Reliance Industries Ltd.", -500, -7.6)], columns=cols)
+    h = h.assign(month="2026-02", source_file="x", underlying_isin=None, name_key=h.instrument_name.map(name_key))
+    log = []
+    h = portfolios.mark_options(map_derivative_underlyings(h)[0], log)
+    assert list(h.derivative_kind[2:]) == ["option", "stock_future"]
+    assert len(log) == 1 and "NTPC Ltd.' is priced at 2% of its share" in log[0]
+
+
 # ---------------------------------------------------------------- renamed funds
 def test_a_renamed_fund_is_found_under_its_old_title(tmp_path, monkeypatch):
     """HDFC Top 100 Fund became HDFC Large Cap Fund in 2025: one alias row is enough to read its older files."""

@@ -28,6 +28,7 @@ HOLDING_COLS = ["fund_id", "amc_slug", "month", "as_of", "available_from", "sect
 
 
 TITLE_ALIASES = config.REFERENCE / "title_aliases.csv"
+FUTURE_PRICE_BAND = (0.75, 1.25)         # future price / share price; real futures in these files stay within 8%
 
 
 def norm_scheme(s: str) -> str:
@@ -221,6 +222,21 @@ def map_derivative_underlyings(h: pd.DataFrame, overrides: pd.DataFrame | None =
     return h, master
 
 
+def mark_options(h: pd.DataFrame, log: list[str]) -> pd.DataFrame:
+    """A 'stock future' priced far from its share is an option: Tata's NTPC row of Feb-2026 shows Rs 7 for a Rs 370 share.
+    Labelled 'option', it stays out of the weights like every other one (D-041, D-107)."""
+    eq = h[(h.section == "equity") & h["isin"].notna() & (h.quantity != 0)]
+    share = (eq.market_value_lakh / eq.quantity).groupby([eq.month, eq["isin"]]).median()
+    for i in h.index[(h.derivative_kind == "stock_future") & h.quantity.notna() & (h.quantity != 0)]:
+        key = (h.at[i, "month"], h.at[i, "underlying_isin"])
+        ratio = h.at[i, "market_value_lakh"] / h.at[i, "quantity"] / share[key] if key in share.index else 1.0
+        if not FUTURE_PRICE_BAND[0] <= ratio <= FUTURE_PRICE_BAND[1]:
+            h.at[i, "derivative_kind"] = "option"
+            log.append(f"{h.at[i, 'source_file']}: {h.at[i, 'month']} '{h.at[i, 'instrument_name']}' is priced at {ratio:.0%} of "
+                       "its share: an option, not a future (D-107)")
+    return h
+
+
 def detect_isin_changes(h: pd.DataFrame) -> pd.DataFrame:
     """Corporate-action ISIN changes: same company name key, same issuer code (chars 3-7),
     never held under both ISINs in the same month. Written for review; used by turnover (P4)."""
@@ -271,6 +287,7 @@ def run() -> Path:
     ov_path = config.REFERENCE / "isin_name_overrides.csv"
     overrides = pd.read_csv(ov_path) if ov_path.exists() else None
     h, master = map_derivative_underlyings(h, overrides)
+    h = mark_options(h, log)
     h = h[HOLDING_COLS]
     h.to_parquet(config.INTERIM / "holdings.parquet", index=False)
     meta.to_parquet(config.INTERIM / "portfolio_meta.parquet", index=False)

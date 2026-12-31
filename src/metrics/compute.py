@@ -31,12 +31,14 @@ MIN_OBS = {"12m": 200, "24m": 400}               # a full window has ~245 / ~490
 
 # ---- holdings-based --------------------------------------------------------------------------
 def _drop_keys(con) -> pd.DataFrame:
-    """Keys excluded by D-055 per fund-month: non-ordinary securities and ICICI's covered-call rows."""
-    cc = con.execute("""
-        SELECT DISTINCT fund_id, month, 'NOISIN:' || name_key AS sec_key
+    """ICICI's written covered calls, which its files list among the shares without an ISIN (D-055). A fund may not sell
+    shares it does not own, so a negative quantity gives them away even where the row does not say 'Covered call'
+    (Infosys, Jul-2026: Rs 17 a share)."""
+    return con.execute("""
+        SELECT DISTINCT fund_id, strftime(month, '%Y-%m') AS month, 'NOISIN:' || name_key AS sec_key
         FROM staging.holdings
-        WHERE section = 'equity' AND isin IS NULL AND lower(instrument_name) LIKE '%covered call%'""").df()
-    return cc
+        WHERE section = 'equity' AND isin IS NULL
+          AND (quantity < 0 OR lower(instrument_name) LIKE '%covered call%')""").df()
 
 
 def iter_weights(con):
@@ -45,9 +47,9 @@ def iter_weights(con):
     removed. The single place the exclusions are applied; P4 and P5 both read weights through it."""
     w = con.execute("SELECT * FROM marts.fund_month_weights").df()
     cc = _drop_keys(con)
-    cc_set = set(zip(cc.fund_id, cc.month.astype(str), cc.sec_key))
+    calls = set(zip(cc.fund_id, cc.month, cc.sec_key))
     for (f, m), g in w.groupby(["fund_id", "month"]):
-        drop = set(g.loc[g.non_ordinary, "sec_key"]) | {k for k in g.sec_key if (f, str(m), k) in cc_set}
+        drop = set(g.loc[g.non_ordinary, "sec_key"]) | {k for k in g.sec_key if (f, f"{m:%Y-%m}", k) in calls}
         bench, b_drop = core.renormalise(dict(zip(g.sec_key, g.w_bench)), drop)
         main, d_main = core.renormalise(dict(zip(g.sec_key, g.w_fund_main)), drop)
         eq, d_eq = core.renormalise(dict(zip(g.sec_key, g.w_fund_equity_only)), drop)

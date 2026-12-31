@@ -111,7 +111,7 @@ def test_reit_units_outside_the_equity_section_are_counted_as_holdings():
     meta, rows = _parse(_sheet(["Equity & Equity related"], BANK, TOTAL(600.0), *REIT_BLOCK, TOTAL(400.0), END))
     assert meta["equity_weight_raw"] == pytest.approx(1.0) and meta["rows_moved"] == 1 and meta["recon_gap_lakh"] == 0
     r = pd.DataFrame(rows).assign(fund_key="f", month="2026-08")
-    main, eq, loose, problem = compute.fund_weights(r.itertuples(), "2026-08", "", compute.Shares(r), {})
+    main, eq, loose, problem = compute.fund_weights(r.itertuples(), "2026-08", compute.Shares(r), {})
     assert problem == "" and loose == 0
     drop = {k for k in main if not B.is_ordinary(k)}
     assert compute.core.active_share(compute.scaled(main, drop), {HDFCB: 1.0}) == pytest.approx(0.40)
@@ -159,7 +159,7 @@ def _rows(*items):
 
 
 def _weights(r, index=None):
-    return compute.fund_weights(r.itertuples(), "2025-12", "", compute.Shares(r), index or {})
+    return compute.fund_weights(r.itertuples(), "2025-12", compute.Shares(r), index or {})
 
 
 def test_future_maps_to_the_fully_paid_share_not_the_partly_paid_one():
@@ -187,10 +187,11 @@ def test_index_futures_are_spread_and_other_derivatives_are_only_reported():
               ("derivative", "index_future", None, "FINNIFTY Dec 2025", -0.004, 1, 1.0),
               ("derivative", "option", None, "NIFTY 25000 Put Mar26", 0.001, 1, 1.0),
               ("equity", None, None, "Larsen & Toubro Ltd. (Call Option)", -0.002, -1, -1.0),
+              ("equity", None, None, "Infosys Ltd.", -0.0003, -100, -0.02),                   # a written call without the word
               ("derivative", "stock_future", HDFCB, "HDFC BANK LTD", 0.0005, 100, 0.02))   # Rs 20 against Rs 1,000: a premium
     main, eq, loose, problem = _weights(r, {("ref_nifty50_motilal", "2025-12"): {HDFCB: 0.6, INFY: 0.4}})
     assert problem == "" and main == pytest.approx({HDFCB: 0.93, INFY: 0.02}) and eq == pytest.approx({HDFCB: 0.90})
-    assert loose == pytest.approx(0.004 + 0.001 + 0.002 + 0.0005)
+    assert loose == pytest.approx(0.004 + 0.001 + 0.002 + 0.0003 + 0.0005)
     assert "no ref_nifty50_motilal weights" in _weights(r)[3]                # never dropped silently
 
 
@@ -202,7 +203,8 @@ def test_more_than_one_percent_in_unallocated_derivatives_excludes(option, statu
                               exposure_gap_lakh=0.0, nav_lakh=100.0),
                          dict(fund_key="f", v1_fund_id="", month="2025-11", status="ok", reason="", benchmark_id="b",
                               exposure_gap_lakh=0.0, nav_lakh=100.0)])
-    fm, kept = compute.fund_months(r, meta, {"b": {"2025-12": {HDFCB: 0.7, INFY: 0.3}}}, {})
+    index = {HDFCB: 0.63, INFY: 0.27, TVS_PREF: 0.10}                        # 70/30 once the preference share is left out
+    fm, kept = compute.fund_months(r, meta, {"b": {"2025-12": index}}, {})
     assert fm.status[0] == status and ("above the 1% limit" in fm.reason[0]) == (status == "excluded")
     assert fm.status[1] == "excluded" and "no b benchmark portfolio for 2025-11" in fm.reason[1]
     if status == "ok":                                                       # fund all HDFC Bank: 0.5 x (0.3 + 0.3)

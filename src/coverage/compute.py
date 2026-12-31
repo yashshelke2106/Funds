@@ -4,8 +4,7 @@ Weights (both scaled to 1):
   main         equity + net stock futures on the underlying share + NIFTY / BANK NIFTY futures spread over that index's
                constituents in the same month (D-020, D-027, D-044)
   equity_only  equity alone
-Left out of both: options, and Indian securities that are neither ordinary shares nor REIT/InvIT units. As in V1, such a
-security is taken out of the benchmark too, but only when the fund itself holds it.
+Left out of both, and of the benchmark: options, and Indian securities that are neither ordinary shares nor REIT/InvIT units.
 Options and futures on any other index are never allocated. Their gross weight is reported, and above 1% of NAV the
 fund-month is excluded: too much of its exposure is unknown.
 """
@@ -23,18 +22,13 @@ from src.coverage.benchmarks import Weights, is_ordinary
 from src.coverage.ingest import exclude
 from src.coverage.universe import CoverageError, strip_notes
 from src.ingest.portfolio_common import OPTION_RE
-from src.ingest.portfolios import name_key
+from src.ingest.portfolios import FUTURE_PRICE_BAND, name_key
 from src.metrics import core
 from src.quality.holdings_checks import INDEX_FUTURE_REFERENCE, index_future_key
 
 MONTH_METRICS = ["active_share_main", "active_share_equity_only", "out_of_index_weight", "n_holdings",
                  "unallocated_derivative_weight", "long_only"]
 MAX_UNALLOCATED = 0.01
-FUTURE_PRICE_BAND = (0.75, 1.25)                     # future price / share price; real futures here stay within 8%
-# Fund-months where V1 left an option in the weights, at most 0.004% of NAV each. V1's numbers are frozen, so the same rows
-# stay in here: ICICI's covered-call row (V1's rule to drop it never matches: it compares '2025-11-01 00:00:00' with
-# '2025-11-01'), and one NTPC option that Tata's '^' marker made look like a future.
-V1_KEPT_OPTIONS = {("icici_prudential_lc", "2025-11"), ("icici_prudential_lc", "2025-12"), ("tata_lc", "2026-02")}
 MONTH_YEAR_RE = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)-(\d{4})\b", re.I)
 EXCHANGE_CODE_RE = re.compile(r"^([A-Z&]+)NSE[A-Z]{3}\d{4}FUT$")
 
@@ -76,16 +70,15 @@ class Shares:
 
 
 def is_option(row) -> bool:
-    """An option by the walker's label, or a row without an ISIN in the equity block named as one: ICICI's 'Covered call',
-    SBI's '(Call Option)' (D-041, D-055)."""
+    """An option by the walker's label, or a row without an ISIN in the equity block that is named as one (SBI's '(Call Option)')
+    or has a negative quantity, as ICICI's written covered calls do (D-041, D-055, D-107)."""
     return row.derivative_kind == "option" or (row.section == "equity" and not isinstance(row.isin, str)
-                                               and bool(OPTION_RE.search(row.instrument_name)))
+                                               and (row.quantity < 0 or bool(OPTION_RE.search(row.instrument_name))))
 
 
-def fund_weights(rows: Iterable, month: str, v1_id: str, shares: Shares,
+def fund_weights(rows: Iterable, month: str, shares: Shares,
                  index_weights: Mapping[tuple[str, str], Weights]) -> tuple[Weights, Weights, float, str]:
     """(main, equity_only, unallocated gross weight, problem) as fractions of NAV, before exclusions and scaling."""
-    as_v1 = (v1_id, month) in V1_KEPT_OPTIONS
     main: Weights = {}
     equity: Weights = {}
     unallocated: list[float] = []
@@ -94,7 +87,7 @@ def fund_weights(rows: Iterable, month: str, v1_id: str, shares: Shares,
         d[k] = d.get(k, 0.0) + w
 
     for r in rows:
-        if is_option(r) and not (as_v1 and r.section == "equity"):
+        if is_option(r):
             unallocated.append(abs(r.weight_nav))
         elif r.section == "equity":
             add(equity, r.sec_key, r.weight_nav)
@@ -113,7 +106,7 @@ def fund_weights(rows: Iterable, month: str, v1_id: str, shares: Shares,
             isin = shares.underlying(month, r.instrument_name, r.isin if isinstance(r.isin, str) else None, price)
             if isin is None:
                 return {}, {}, 0.0, f"stock future '{r.instrument_name}' matches no fully paid share held by any fund"
-            if shares.fits(month, isin, price) or as_v1:
+            if shares.fits(month, isin, price):
                 add(main, isin, r.weight_nav)
             else:
                 # not the price of that share: an option premium (Tata's notes call the row '-OPT-') or a wrong name
@@ -142,16 +135,17 @@ def fund_months(rows: pd.DataFrame, meta: pd.DataFrame, bench: Mapping[str, Mapp
         if f.month not in bench[f.benchmark_id]:
             out["problem"] = f"no {f.benchmark_id} benchmark portfolio for {f.month}"
             continue
-        main, equity, loose, out["problem"] = fund_weights(held[f.fund_key, f.month].itertuples(), f.month, f.v1_fund_id,
-                                                           shares, index_weights)
+        main, equity, loose, out["problem"] = fund_weights(held[f.fund_key, f.month].itertuples(), f.month, shares,
+                                                           index_weights)
         loose += abs(f.exposure_gap_lakh) / f.nav_lakh
         if not out["problem"] and loose > MAX_UNALLOCATED:
             out["problem"] = (f"options and unsupported index futures are {loose:.2%} of NAV, above the "
                               f"{MAX_UNALLOCATED:.0%} limit")
         if out["problem"]:
             continue
-        drop = {k for k in main if not is_ordinary(k)}
-        w_main, w_eq, w_bench = scaled(main, drop), scaled(equity, drop), scaled(bench[f.benchmark_id][f.month], drop)
+        index = bench[f.benchmark_id][f.month]
+        drop = {k for k in {*main, *index} if not is_ordinary(k)}
+        w_main, w_eq, w_bench = scaled(main, drop), scaled(equity, drop), scaled(index, drop)
         d = decompose(w_main, w_bench)
         out.update(active_share_main=d["active_share"], out_of_index_weight=d["out_of_index_weight"],
                    active_share_equity_only=core.active_share(w_eq, w_bench), n_holdings=len(w_eq),

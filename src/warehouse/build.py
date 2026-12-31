@@ -71,7 +71,10 @@ def build(db_path: Path = DB_PATH, interim: Path = config.INTERIM, reference: Pa
                 con.execute(render(f.read_text(encoding="utf-8"), params))
         failures = []
         for f in sorted((sql_dir / "tests").glob("*.sql")):
-            rows = con.execute(render(f.read_text(encoding="utf-8"), params)).fetchall()
+            sql = render(f.read_text(encoding="utf-8"), params)
+            if len(con.extract_statements(sql)) != 1:
+                raise WarehouseTestError(f"{f.name} must hold one statement: only the last one's failures would be seen")
+            rows = con.execute(sql).fetchall()
             failures += [(f.name, *r) for r in rows]
         if failures:
             shown = "\n".join(f"  {f}: {t}: {d}" for f, t, d in failures[:20])

@@ -148,7 +148,7 @@ def test_dsp_value_arbitrage_futures_foreign_shares_and_two_lots():
         "NIFTY Aug26": "index_future", "Bajaj Finance Ltd Aug26": "stock_future",
         "Kotak Mahindra Bank Ltd Aug26": "stock_future", "Reliance Industries Ltd Aug26": "stock_future"}
     assert not r.loc[r.section == "equity", "isin"].isin(["IE00BYZ0B213", "US4642873255"]).any()       # overseas funds
-    main, eq, loose, problem = compute.fund_weights(r.itertuples(), "2026-07", "", compute.Shares(r.assign(month="2026-07")),
+    main, eq, loose, problem = compute.fund_weights(r.itertuples(), "2026-07", compute.Shares(r.assign(month="2026-07")),
                                                     {("ref_nifty50_motilal", "2026-07"): {"INE090A01021": 1.0}})
     assert problem == "" and loose == 0                                      # Kotak: two lots of shares less the short future
     assert eq["INE237A01036"] == pytest.approx((1855.27 + 3629.79) / 214307.94)
