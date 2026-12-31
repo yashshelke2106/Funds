@@ -1,4 +1,4 @@
-"""Benchmark weights from real index-fund portfolios on disk (DECISIONS D-A07, D-A08).
+"""Benchmark weights from real index-fund portfolios on disk (DECISIONS D-075, D-076).
 
 Four indices have index funds or ETFs in the workbooks: Nifty 100, Nifty 500, Nifty Midcap 150, Nifty Smallcap 250. One
 real portfolio stands in for each index, picked by a fixed rule:

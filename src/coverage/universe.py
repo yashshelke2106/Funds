@@ -1,4 +1,4 @@
-"""Coverage universe: every live open-ended scheme in AMFI's 11 diversified-equity categories (DECISIONS D-A01, D-A02).
+"""Coverage universe: every live open-ended scheme in AMFI's 11 diversified-equity categories (DECISIONS D-069, D-070).
 
 Source: the pinned NAVAll snapshot (D-046), the same file V1's large-cap universe comes from. Sectoral, thematic, ETF
 and fund-of-fund schemes sit in other AMFI categories and never enter. Two kinds of scheme are inside the 11 categories

@@ -1,4 +1,4 @@
-"""Prove a sheet's equity rows against the totals printed in it (DECISIONS D-A03, D-A04). Pure functions on one sheet.
+"""Prove a sheet's equity rows against the totals printed in it (DECISIONS D-071, D-072). Pure functions on one sheet.
 
 The shared walker (src/ingest/portfolio_common.py) reads the rows and is not changed. It files a row by the section
 label above it, and its equity check uses one total per sheet. That is right for V1's 17 funds. The other funds print

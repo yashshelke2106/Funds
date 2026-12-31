@@ -1,4 +1,4 @@
-"""Read every wanted portfolio out of the AMC workbooks already on disk (DECISIONS D-A02..D-A06).
+"""Read every wanted portfolio out of the AMC workbooks already on disk (DECISIONS D-070..D-074).
 
 One workbook holds up to 130 schemes, so sheets are handled one at a time: a sheet that fails becomes one excluded
 fund-month with its reason and never costs the rest of the file. Rows come from the shared walker, unchanged; the block
