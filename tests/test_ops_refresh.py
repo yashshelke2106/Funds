@@ -46,6 +46,13 @@ def test_a_month_that_has_not_ended_cannot_start(amfi):
     assert not (config.RELEASES / "2026-09.toml").exists()
 
 
+def test_a_renamed_large_cap_category_is_explained(amfi, monkeypatch):
+    monkeypatch.setattr(refresh, "fetch_navall", lambda: NAVALL.replace("Large Cap Fund)", "Largecap Fund)"))
+    with pytest.raises(ReleaseError, match="no funds under .*Large Cap Fund.*may have been renamed"):
+        refresh.start("2026-08")
+    assert not (config.RELEASES / "2026-08.toml").exists()
+
+
 def test_a_day_without_any_nav_is_skipped_but_a_network_failure_is_not_a_holiday(amfi, monkeypatch):
     monkeypatch.setattr(refresh, "fetch_history", lambda d: f"{HISTORY_HEADER}\n" if d == date(2024, 9, 1) else HISTORY)
     assert refresh.first_large_cap_day(date(2024, 9, 1)) == date(2024, 9, 2)

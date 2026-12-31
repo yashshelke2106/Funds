@@ -83,7 +83,11 @@ def start(name: str) -> Path:
     release.check_name(name)
     new = replace(release.current(config.RELEASES), as_of=name)
     path, rows = archive_navall()
-    latest = max(large_cap_dates(rows))
+    dates = large_cap_dates(rows)
+    if dates.empty:
+        raise release.ReleaseError(f"AMFI's file has no funds under '{universe.LARGE_CAP}': the category may have been renamed. "
+                                   "Compare the headings in data/raw/amfi with LARGE_CAP in src/ingest/universe.py")
+    latest = max(dates)
     if latest < new.window_end:
         raise release.ReleaseError(f"release {name} cannot start yet: AMFI's latest large-cap NAVs are dated {latest} and the "
                                    f"month ends {new.window_end}. Fund houses publish portfolios by the 10th of the next month")
