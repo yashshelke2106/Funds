@@ -5,4 +5,7 @@
 *.xlsx binary
 *.xls  binary
 *.parquet binary
+*.pdf binary
+*.png binary
+*.woff2 binary
 *.txt -text
