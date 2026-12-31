@@ -24,8 +24,9 @@ import math
 import shutil
 import sys
 import tempfile
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -176,7 +177,7 @@ def load_inputs(data: Path = config.DATA, strict: bool = True) -> dict:
 def monthly_block(rows: pd.DataFrame, months: list[str]) -> list[dict]:
     """Every month of the window, whether measured, excluded with its reason, or absent from the files held."""
     by = {r.month: r for r in rows.itertuples()}
-    out = []
+    out: list[dict[str, Any]] = []
     for m in months:
         r = by.get(m)
         if r is None:
@@ -224,7 +225,7 @@ def fees_block(fund_id: str, inp: dict) -> dict:
     return out
 
 
-def _window(row, comparator: str, start: str, end: str, years: float, test) -> dict:
+def _window(row, comparator: str | None, start: str | None, end: str | None, years: float, test) -> dict:
     ok = row.status == "ok"
     why = None if ok else text(getattr(row, "reason", None)) or str(row.status)
     return dict(status="ok" if ok else "not_available", reason=why, comparator=comparator, start=start, end=end,
@@ -248,7 +249,7 @@ def returns_block(fund_id: str, inp: dict) -> dict:
     inf, lw, out = inp["inference"], inp["long_window"], {}
     for plan in ("regular", "direct"):
         p = rr[rr.plan == plan]
-        block = {}
+        block: dict[str, Any] = {}
         for w, years in (("12m", 1), ("24m", 2)):
             row = next(p[(p.window == w) & (p.month_end == end)].itertuples(), None)
             if row is None:
@@ -329,7 +330,7 @@ def fund_docs(inp: dict) -> list[dict]:
     uni = inp["universe"]
     uni = uni[(uni.role == "active") & (uni.eligible.astype(str).str.lower() == "true")].set_index("fund_id")
     v1_only = uni[~uni.index.isin(cov.v1_fund_id.dropna())]
-    slugs = names.unique_slugs({k: k for k in pub.fund_key} | {k: n for k, n in v1_only.scheme_name.map(fund_label).items()})
+    slugs = names.unique_slugs({k: k for k in pub.fund_key} | v1_only.scheme_name.map(fund_label).to_dict())
     pos = inp["positions"].copy()
     pos["display"] = pos.sec_key.map(names.company_names(zip(pos.sec_key, pos["name"])))
     by_fund, by_month = dict(tuple(pos.groupby("fund_key"))), dict(tuple(inp["fund_month"].groupby("fund_key")))
@@ -467,7 +468,7 @@ def headline(inp: dict, docs: list[dict]) -> dict:
                 index_fund=k["index_fund"], index_fund_ter_regular=frac("index_ter_reg"))
 
 
-def limitations(inp: dict, benchmarks: list[dict], docs: list[dict]) -> list[str]:
+def limitations(benchmarks: list[dict], docs: list[dict]) -> list[str]:
     worst = max(b["check"]["largest"] for b in benchmarks if b["check"])
     houses = len({d["amc"] for d in docs if d["portfolio"]})
     windows = [d["returns"]["regular"] for d in docs if d["returns"]]
@@ -534,7 +535,7 @@ def meta_doc(inp: dict, docs: list[dict], built_at: str) -> dict:
                    nifty50_etf_active_share=r6(inp["floor"].nifty50_etf_as.mean()),
                    rule_only_active_share=r6(inp["floor"].index_plus_sleeve_as.mean())),
         headline=headline(inp, docs), categories=category_table(docs), benchmarks=bench, sources=sources(inp),
-        checks=gates_block(inp["gates"]), measured_twice=v1_check(inp), limitations=limitations(inp, bench, docs),
+        checks=gates_block(inp["gates"]), measured_twice=v1_check(inp), limitations=limitations(bench, docs),
         exclusions=exclusions(inp, slugs))
 
 
@@ -587,7 +588,7 @@ def write(files: dict[str, str], out: Path) -> None:
 
 def run(out: Path = OUT, data: Path = config.DATA, strict: bool = True) -> Path:
     inp = load_inputs(data, strict)
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     files = bundle(inp, stamp)
     kept = _kept_timestamp(files, out)
     if kept:

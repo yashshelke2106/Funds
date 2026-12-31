@@ -63,6 +63,10 @@ def security_type(row: dict) -> str:
     return code[7:9] if code.startswith("IN") else ""
 
 
+def cell(row: list, cols: dict[str, int], key: str):
+    return row[cols[key]] if key in cols and cols[key] < len(row) else None
+
+
 def sheet_lines(grid: list[list], rows: list[dict], cfg: ParserConfig, title: str) -> list[Line]:
     """The sheet from its first header row down to the NAV row, one Line per non-empty row. Labels are read left of the
     quantity column only: Motilal and DSP print a sector table to the right of the holdings."""
@@ -77,16 +81,15 @@ def sheet_lines(grid: list[list], rows: list[dict], cfg: ParserConfig, title: st
             continue
         if cols is None:
             continue
-        cell = lambda k: row[cols[k]] if k in cols and cols[k] < len(row) else None  # noqa: E731
         label = row_label(row[:cols.get("quantity", len(row))])
-        value = to_number(cell("mv"))
+        value = to_number(cell(row, cols, "mv"))
         total = TOTAL_COLON_RE.match(label)
         if starts(label, GRAND_TOTAL_LABELS) or label in cfg.extra_nav_labels or \
                 (cfg.nav_row_is_scheme_total and total and scheme_key(total.group(1)) == scheme_key(title)):
             break
         if i in parsed:
             out.append(Line(i, "holding", label, parsed[i]))
-        elif value is not None and to_number(cell("quantity")) is not None:
+        elif value is not None and to_number(cell(row, cols, "quantity")) is not None:
             out.append(Line(i, "unfiled", label, value))
         else:
             out.append(Line(i, "value" if value is not None else "label", label, value))
@@ -108,6 +111,7 @@ def block_labels(lines: list[Line]) -> dict[int, str]:
 def refile(rows: list[dict], blocks: dict[int, str]) -> int:
     """Correct `section` in place where the row itself proves it. Returns the number of rows moved."""
     moved = 0
+    new: dict[str, str | None]
     for r in rows:
         block, kind = blocks.get(r["source_row"], ""), str(r["industry"] or "").lower()
         foreign = bool(r["isin"]) and not r["isin"].startswith("IN")
@@ -158,7 +162,7 @@ def reconcile(lines: list[Line], rows: list[dict]) -> Reconciliation:
     the open rows, but only under a cash label: a share printed without a quantity must not pass as cash."""
     section = {r["source_row"]: r["section"] for r in rows}
     parsed = math.fsum(r["market_value_lakh"] for r in rows if r["section"] == "equity")
-    fail = lambda why: Reconciliation(parsed, None, why)  # noqa: E731
+    fail = lambda why: Reconciliation(parsed, None, why)
     stray = [ln.row for ln in lines if ln.kind == "unfiled"]
     if stray:
         return fail(f"sheet row {stray[0]} has a quantity and a value but no section label above it")
@@ -168,29 +172,32 @@ def reconcile(lines: list[Line], rows: list[dict]) -> Reconciliation:
     for ln in lines:
         if ln.kind == "label":
             block += 1
-        elif ln.kind == "holding":
-            open_rows.append(OpenRow(ln.row, ln.value, section[ln.row] == "equity", block, ""))
+            continue
+        value = ln.value
+        assert value is not None, f"sheet row {ln.row}: only a label may lack a value"
+        if ln.kind == "holding":
+            open_rows.append(OpenRow(ln.row, value, section[ln.row] == "equity", block, ""))
         else:
-            hit = _closed_by(ln.value, open_rows)
+            hit = _closed_by(value, open_rows)
             if hit:
                 closed, part = open_rows[hit[0]], hit[1]
                 del open_rows[hit[0]]
-                confirmed.append(ln.value)
+                confirmed.append(value)
             else:
                 every = math.fsum(r.value for r in open_rows)
                 k = next((k for k in range(1, len(confirmed) + 1)
-                          if abs(ln.value - math.fsum(confirmed[-k:]) - every) <= RECON_TOL_LAKH), 0)
-                if not k and ln.value == 0:
+                          if abs(value - math.fsum(confirmed[-k:]) - every) <= RECON_TOL_LAKH), 0)
+                if not k and value == 0:
                     continue                         # the zero total of an empty block
                 if not k:
                     if "total" in ln.label and any(r.equity for r in open_rows) and not miss:
-                        miss = (f"'{ln.label}' on sheet row {ln.row} prints Rs {ln.value:,.2f} lakh but the rows above it "
+                        miss = (f"'{ln.label}' on sheet row {ln.row} prints Rs {value:,.2f} lakh but the rows above it "
                                 f"add to Rs {every:,.2f} lakh")
-                    open_rows.append(OpenRow(ln.row, ln.value, False, block, ln.label))
+                    open_rows.append(OpenRow(ln.row, value, False, block, ln.label))
                     continue
                 closed = open_rows
-                part = ln.value - math.fsum(confirmed[-k:]) - math.fsum(r.value for r in closed if not r.equity)
-                confirmed[-k:], open_rows = [ln.value], []
+                part = value - math.fsum(confirmed[-k:]) - math.fsum(r.value for r in closed if not r.equity)
+                confirmed[-k:], open_rows = [value], []
             stated += part
             odd = [r for r in closed if r.label and not any(c in r.label for c in CASH_WORDS)]
             if odd and any(r.equity for r in closed):

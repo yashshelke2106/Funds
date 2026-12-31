@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from src.coverage import benchmarks as B
-from src.coverage import blocks, compute, ingest, run
+from src.coverage import compute, ingest, run
 from src.coverage import universe as U
 from src.ingest.portfolio_common import ParserConfig, PortfolioFormatError
 
@@ -96,7 +96,7 @@ def _sheet(*body):
 
 
 def _parse(grid, fixes=None):
-    return ingest.parse_portfolio(grid, CFG, "t", fixes or {}, lambda m: False)
+    return ingest.parse_portfolio(grid, CFG, "t", fixes or {}, set())
 
 
 BANK = ["HDFC Bank Ltd.", HDFCB, "Banks", 100, 600.0, 0.60]

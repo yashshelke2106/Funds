@@ -41,7 +41,7 @@ def _sheet(name):
 
 def _parse(grid, slug, title):
     cfg = importlib.import_module(f"src.ingest.parsers.{slug}").CONFIG
-    meta, rows = ingest.parse_portfolio(grid, cfg, title, ingest.isin_fixes(), lambda m: False)
+    meta, rows = ingest.parse_portfolio(grid, cfg, title, ingest.isin_fixes(), set())
     return meta, pd.DataFrame(rows)
 
 
@@ -75,8 +75,8 @@ def test_a_scheme_named_on_the_contents_sheet_is_set_aside_not_excluded(data):
 
 @pytest.mark.skipif(not (config.RAW_AMFI / "NAVAll_2026-09-24.txt").exists(), reason="needs AMFI's full scheme list in data/raw")
 def test_each_title_key_names_one_scheme_in_amfis_full_list():
-    u, nav = U.build_universe(nav := U.parse_amfi_text(U.navall_snapshot().read_text(encoding="utf-8"), "navall"),
-                              pd.read_csv(config.REFERENCE / "scheme_map.csv")), nav
+    nav = U.parse_amfi_text(U.navall_snapshot().read_text(encoding="utf-8"), "navall")
+    u = U.build_universe(nav, pd.read_csv(config.REFERENCE / "scheme_map.csv"))
     U.check_title_keys(u, nav)
     assert (u.in_universe.sum(), len(u)) == (328, 331)
     pd.testing.assert_frame_equal(u, UNI.astype(u.dtypes.to_dict()))         # the committed file is the generated one

@@ -13,7 +13,6 @@ import importlib
 import math
 import re
 from collections import Counter
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -120,16 +119,16 @@ def parse_above_notes(grid: list[list], cfg: ParserConfig, title: str, refusal: 
 
 
 def parse_portfolio(grid: list[list], cfg: ParserConfig, title: str, fixes: dict[tuple[str, str], str],
-                    documented: Callable[[str], bool]) -> tuple[dict, list[dict]]:
-    """(meta, rows) of one sheet. Raises PortfolioFormatError with the reason when any check fails. `documented(month)`
-    says whether V1 lists a derivative-exposure exception for this portfolio and month (D-036)."""
+                    documented: set[str]) -> tuple[dict, list[dict]]:
+    """(meta, rows) of one sheet. Raises PortfolioFormatError with the reason when any check fails. `documented` holds the
+    months for which V1 lists a derivative-exposure exception for this portfolio (D-036)."""
     exposure_gap = 0.0
     try:
         ps = parse_sheet(grid, cfg, title)
     except DerivativeExposureMismatch as e:
-        ps = e.parsed_sheet
-        if not documented(ps.as_of.strftime("%Y-%m")):
+        if e.parsed_sheet is None or e.parsed_sheet.as_of.strftime("%Y-%m") not in documented:
             raise
+        ps = e.parsed_sheet
         exposure_gap = e.stated - e.parsed
     except PortfolioFormatError as e:
         if "unmapped derivatives" not in str(e):
@@ -189,8 +188,9 @@ def parse_workbook(path: Path, cfg: ParserConfig, index: dict[str, str], fixes: 
             listed.append((sheet, key))
             continue
         base = dict(fund_key=key, amc_slug=cfg.amc_slug, source_file=where, source_sheet=sheet)
+        known = {m for fund, m in exceptions if fund == v1_ids.get(key)}
         try:
-            meta, got = parse_portfolio(grid, cfg, title, fixes, lambda m: (v1_ids.get(key), m) in exceptions)
+            meta, got = parse_portfolio(grid, cfg, title, fixes, known)
             if named and named.group(1) != meta["month"]:
                 raise PortfolioFormatError(f"file name says {named.group(1)} but the sheet is dated {meta['month']}")
         except PortfolioFormatError as e:            # bad sheet, not a bug: anything else must stop the run

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pandas as pd
 
@@ -190,7 +190,7 @@ def checks() -> list[Check]:
 
 def run() -> int:
     found = checks()
-    print(f"release {config.RELEASE}, checked {date.today():%d-%b-%Y}: "
+    print(f"release {config.RELEASE}, checked {datetime.now().astimezone():%d-%b-%Y}: "
           f"returns {config.WINDOW_START:%b-%Y} to {config.WINDOW_END:%b-%Y}, "
           f"portfolios {config.HOLDINGS_START:%b-%Y} to {config.WINDOW_END:%b-%Y}")
     for c in found:

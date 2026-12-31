@@ -173,7 +173,7 @@ def _zip_of(name):
     (lambda: b"", "failed_validation", "empty"),
     (lambda: BANDHAN["Large Cap"].read_bytes()[:20000], "failed_validation", "did not finish"),
     (lambda: b"\xd0\xcf\x11\xe0" + b"\x00" * 600, "failed_validation", "damaged or password-protected"),
-    (lambda: (FX / "nifty100_pr_excerpt.csv").read_bytes(), "failed_validation", "price index"),
+    ((FX / "nifty100_pr_excerpt.csv").read_bytes, "failed_validation", "price index"),
     (lambda: (FX / "nifty100_tri_excerpt.csv").read_bytes().replace(b"NIFTY 100", b"NIFTY 50"), "failed_validation", "IndexName"),
     (lambda: SBI.read_bytes().replace(b"August 31, 2026", b"August 15, 2026"), "failed_validation", "not a month-end"),
     (lambda: SBI.read_bytes().replace(b"GRAND TOTAL", b"SOMETHING ELSE"), "failed_validation", "sbi parser cannot read it"),
@@ -257,6 +257,22 @@ def test_a_workbook_open_in_excel_is_filed_and_left_in_place(box, monkeypatch):
     r = go()["open.csv"]
     assert r["outcome"] == "filed" and "another program has it open" in r["reason"] and p.exists()
     assert sha256(box / r["filed_path"]) == sha256(SBI)
+
+
+def test_a_file_another_program_has_locked_does_not_stop_the_others(box, monkeypatch, capsys):
+    drop(SBI, "a.csv")
+    drop(BANDHAN["Large Cap"], "b.xlsx")
+    read = inbox.sha256
+
+    def locked(p):
+        if p.name == "a.csv":
+            raise PermissionError(13, "in use by another process")
+        return read(p)
+    monkeypatch.setattr(inbox, "sha256", locked)
+    assert inbox.run() == 1                                        # something still needs a decision
+    out = capsys.readouterr().out
+    assert "not_finished" in out and "Close the file" in out and "1 filed, 1 not_finished" in out
+    assert (config.INBOX / "a.csv").exists()
 
 
 def test_a_bad_copy_is_noticed_before_the_original_is_touched(box, monkeypatch):

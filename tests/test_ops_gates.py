@@ -94,7 +94,7 @@ def tree(tmp_path, monkeypatch):
 
 
 def status(gate):
-    return gates.evaluate(dict((i, check) for i, _, check in gates.GATES)[gate])
+    return gates.evaluate({i: check for i, _, check in gates.GATES}[gate])
 
 
 def test_all_gates_pass_on_a_good_build_and_the_file_has_the_agreed_shape(tree):

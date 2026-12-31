@@ -70,7 +70,7 @@ class DerivativeExposureMismatch(PortfolioFormatError):
     def __init__(self, stated: float, parsed: float, msg: str):
         super().__init__(msg)
         self.stated, self.parsed = stated, parsed
-        self.parsed_sheet = None
+        self.parsed_sheet: ParsedSheet | None = None       # set by parse_sheet just before it raises
 
 
 @dataclass

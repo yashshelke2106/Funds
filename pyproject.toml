@@ -20,6 +20,7 @@ select = [
     "S102", "S113", "S202", "S301", "S307", "S323", "S501", "S506", "S602", "S604", "S605",
 ]
 ignore = [
+    "B905",     # zip() here runs over columns of one table, which cannot differ in length, or over neighbours in a list
     "C408",     # rows are written dict(fund_id=..., month=...) throughout
     "E731",     # so are short local lambdas
     "DTZ007",   # dates printed in the source files carry no timezone
@@ -27,11 +28,10 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # The first version's modules and the tests are written compactly on purpose and stay as they are. What is switched off for
-# them is layout (E, W) and habits that were read through once and found harmless: zip() over columns of one table (B905), a
-# lambda used inside the loop that defines it (B023), unused loop variables and arguments (B007, ARG), names reused inside a
-# loop (PLW2901). Everything else, and every file not listed here, gets the full set.
+# them is layout (E, W) and habits that were read through once and found harmless: a lambda used inside the loop that defines
+# it (B023), unused loop variables and arguments (B007, ARG), names reused inside a loop (PLW2901). Everything else, and every file not listed here, gets the full set.
 "{run_pipeline.py,src/{export,ingest,metrics,quality,report,warehouse}/**,src/analysis/{core,run}.py,tests/**}" = [
-    "ARG", "B007", "B023", "B905", "E402", "E501", "E701", "E702", "E741", "PLW2901", "W291",
+    "ARG", "B007", "B023", "E402", "E501", "E701", "E702", "E741", "PLW2901", "W291",
 ]
 # Leftovers in the first version: an import or a table that is read and not used, one %-format.
 "src/analysis/run.py" = ["F401", "F841"]

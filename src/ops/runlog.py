@@ -13,6 +13,7 @@ from collections.abc import Callable
 from datetime import datetime
 from importlib import metadata
 from pathlib import Path
+from typing import Any
 
 from src import config
 
@@ -35,7 +36,7 @@ def write_json(path: Path, obj) -> Path:
 def git(*args: str) -> str | None:
     """Output of a git command, or None where git or the repository is not available."""
     try:
-        r = subprocess.run(["git", *args], cwd=config.ROOT, capture_output=True, text=True, encoding="utf-8")
+        r = subprocess.run(["git", *args], cwd=config.ROOT, capture_output=True, text=True, encoding="utf-8", check=False)
     except OSError:
         return None
     return r.stdout.strip() if r.returncode == 0 else None
@@ -56,9 +57,10 @@ class RunLog:
         self.path = path or config.OPS / "run.json"
         started = now()
         changed = git("status", "--porcelain", "--untracked-files=no")
-        self.record = {"run_id": f"{release}-{started}", "release": release, "started_at": started, "finished_at": None,
-                       "git_sha": git("rev-parse", "HEAD"), "git_dirty": None if changed is None else bool(changed),
-                       "python": platform.python_version(), "packages": versions(), "steps": []}
+        self.record: dict[str, Any] = {
+            "run_id": f"{release}-{started}", "release": release, "started_at": started, "finished_at": None,
+            "git_sha": git("rev-parse", "HEAD"), "git_dirty": None if changed is None else bool(changed),
+            "python": platform.python_version(), "packages": versions(), "steps": []}
         write_json(self.path, self.record)
 
     def run(self, step: str, fn: Callable[[], int]) -> int:

@@ -52,13 +52,12 @@ def fund_table(fm: pd.DataFrame, uni: pd.DataFrame, release: pd.Period) -> pd.Da
     for u in uni[uni["fund_key"].isin(fm["fund_key"])].itertuples():
         g = fm[fm["fund_key"] == u.fund_key]
         ok = g[g["status"] == "ok"].sort_values("month")
-        last = ok.iloc[-1] if len(ok) else None
-        why = why_not_publishable(len(ok), last["month"] if len(ok) else None, release)
+        why = why_not_publishable(len(ok), ok["month"].iloc[-1] if len(ok) else None, release)
         row = dict(fund_key=u.fund_key, v1_fund_id=u.v1_fund_id, amc=u.amc, amc_slug=u.amc_slug, scheme_name=u.scheme_name,
                    label=u.label, category=u.category, benchmark_id=u.benchmark_id, months_ok=len(ok), months_found=len(g),
                    publishable=not why, not_publishable_reason=why)
         if len(ok):
-            a = ok["active_share_main"]
+            a, last = ok["active_share_main"], ok.iloc[-1]
             row.update(first_month=ok["month"].iloc[0], latest_month=last["month"], active_share_mean=a.mean(),
                        active_share_min=a.min(), active_share_max=a.max(), active_share_latest=last["active_share_main"],
                        active_share_equity_only_mean=ok["active_share_equity_only"].mean(),

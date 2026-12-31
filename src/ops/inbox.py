@@ -25,6 +25,7 @@ import zipfile
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -231,7 +232,8 @@ def filed_twin(path: Path, sha: str) -> Path | None:
 
 def archive(old: Path) -> str:
     """Move a filed file to data/raw/_archive/, which the build never reads (D-033)."""
-    dst = config.RAW_ARCHIVE / old.parent.relative_to(config.RAW) / f"replaced_{datetime.now():%Y%m%d-%H%M%S}" / old.name
+    stamp = f"replaced_{datetime.now().astimezone():%Y%m%d-%H%M%S}"
+    dst = config.RAW_ARCHIVE / old.parent.relative_to(config.RAW) / stamp / old.name
     copy_checked(old, dst, sha256(old))
     old.unlink()
     return rel(dst)
@@ -255,7 +257,7 @@ def handle(path: Path, *, dry_run: bool = False, replace: bool = False, batch: d
     """Decide and carry out what happens to one file. `batch` holds what a dry run would already have filed."""
     batch = {} if batch is None else batch
     name = path.relative_to(config.INBOX).as_posix()
-    rec = {"time": now(), "release": config.RELEASE, "original_name": name, "sha256": sha256(path),
+    rec: dict[str, Any] = {"time": now(), "release": config.RELEASE, "original_name": name, "sha256": sha256(path),
            "bytes": path.stat().st_size, "outcome": None, "reason": None, "filed_path": None, "amc": None, "funds": [],
            "month": None}
     try:
@@ -323,7 +325,11 @@ def run(dry_run: bool = False, replace: str | None = None) -> int:
     print(f"inbox: {len(todo)} file(s), release {config.RELEASE}" + (" (dry run: nothing is changed)" if dry_run else ""))
     batch, counts = {}, Counter()
     for p in todo:
-        r = handle(p, dry_run=dry_run, replace=bool(replace), batch=batch)
+        try:
+            r = handle(p, dry_run=dry_run, replace=bool(replace), batch=batch)
+        except OSError as e:                    # Windows does not let go of a workbook that is open in Excel
+            r = {"outcome": "not_finished", "original_name": p.relative_to(config.INBOX).as_posix(),
+                 "reason": f"{e}. Close the file if a program has it open, then run this command again"}
         counts[r["outcome"]] += 1
         to = f" -> {r['filed_path']}" if r["outcome"] == "filed" else ""
         print(f"  {r['outcome']:<17} {r['original_name']}{to}\n{'':20}{r['reason']}", flush=True)

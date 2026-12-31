@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -56,7 +57,8 @@ def input_files() -> list[tuple[str, Path]]:
 
 
 def build() -> dict:
-    rows = [{"path": p.relative_to(config.ROOT).as_posix(), "sha256": sha256(p), "bytes": p.stat().st_size, "kind": k}
+    rows: list[dict[str, Any]] = [
+        {"path": p.relative_to(config.ROOT).as_posix(), "sha256": sha256(p), "bytes": p.stat().st_size, "kind": k}
             for k, p in input_files()]
     rows.sort(key=lambda r: r["path"])
     lines = "".join(f"{r['sha256']}  {r['path']}\n" for r in rows)

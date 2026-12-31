@@ -146,7 +146,7 @@ def test_inference_and_long_window_are_merged(inp):
                 end="2026-08-31")
     good = dict(years=5.0, n_obs=1228, fund_return_ann=0.07, comparator_return_ann=0.08, excess_ann=-0.01, tracking_error=0.03,
                 t_nw=-0.8, p_nw=0.4, q_bh=0.7, significant_5pct_bh=False, status="ok", reason=None)
-    short = {k: None for k in good} | dict(status="insufficient_history", reason="starts too late")
+    short = dict.fromkeys(good) | dict(status="insufficient_history", reason="starts too late")
     inp["long_window"] = pd.DataFrame([dict(fund_id=f, plan=p, **base, **(good if f == "uti_lc" else short))
                                        for f in ("uti_lc", "hsbc_lc") for p in ("regular", "direct")])
     d = {x["slug"]: x["returns"]["regular"] for x in build.fund_docs(inp) if x["returns"]}

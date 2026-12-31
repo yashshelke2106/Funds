@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterable, Mapping
+from typing import Any
 
 import pandas as pd
 
@@ -99,7 +100,7 @@ def fund_weights(rows: Iterable, month: str, v1_id: str, shares: Shares,
             add(equity, r.sec_key, r.weight_nav)
             add(main, r.sec_key, r.weight_nav)
         elif r.derivative_kind == "index_future":
-            ref = INDEX_FUTURE_REFERENCE.get(index_future_key(r.instrument_name))
+            ref = INDEX_FUTURE_REFERENCE.get(index_future_key(r.instrument_name) or "")
             if ref is None:
                 unallocated.append(abs(r.weight_nav))
             elif (ref, month) not in index_weights:
@@ -134,7 +135,7 @@ def fund_months(rows: pd.DataFrame, meta: pd.DataFrame, bench: Mapping[str, Mapp
     held = dict(list(rows.groupby(["fund_key", "month"])))
     meta, kept, found = meta.copy(), {}, []
     for f in meta.itertuples():
-        out = dict(problem="")
+        out: dict[str, Any] = dict(problem="")
         found.append(out)
         if f.status != "ok":
             continue

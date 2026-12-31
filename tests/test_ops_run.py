@@ -91,7 +91,7 @@ def test_missing_module_and_missing_package_say_which_is_which(tmp_path, monkeyp
 
 
 def test_unknown_release_ends_with_a_sentence_not_a_traceback():
-    r = subprocess.run([sys.executable, "run_pipeline.py", "--release", "2099-01", "status"], cwd=config.ROOT,
+    r = subprocess.run([sys.executable, "run_pipeline.py", "--release", "2099-01", "status"], cwd=config.ROOT, check=False,
                        capture_output=True, text=True)
     assert r.returncode == 2 and "release 2099-01 has no file" in r.stdout and "Traceback" not in r.stderr
 
