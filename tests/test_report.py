@@ -176,6 +176,10 @@ def test_the_overview_pdf_was_printed_from_the_page_beside_it():
 
 def test_threshold_and_sensitivity(values):
     assert (values["threshold"], values["band_low"], values["band_high"]) == ("0.40", "0.369", "0.433")
+    # the figures set beside PrimeInvestor's in the market comparison; the mean of the 17 is 0.4130
+    assert (values["as_canara_robeco_lc"], values["as_franklin_templeton_lc"], values["as_dsp_lc"], values["as_mean"]) == (
+        "0.29", "0.48", "0.54", "0.41")
+    assert values["as_canara_robeco_lc"] == values["as_min"]
     assert values["n_as_under_060"] == "16" and values["n_as_under_050"] == "15"
     assert values["sens_040_12m"] == "7 truly active, 2 closet, 8 closet and underperforming"
     assert values["equity_only_note"] == "the equity-only definition gives the same counts"

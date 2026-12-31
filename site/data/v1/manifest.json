@@ -1,7 +1,7 @@
 {
  "schema_version":"1.0.0",
  "release":"2026-08",
- "code_sha256":"6b1ff78fb148cc92236de9ff3a2364f83b88bfd6689c81453888f580d3d19362",
+ "code_sha256":"8d97785e51ec8324f7c54152a491092b01a4050d4cfd554253152a301ad14fbf",
  "inputs":{"files":2560,"combined_sha256":"13f75f9848e22447fc9e47c08797ad6a62663d98eb156b969de47439e86a5384"},
  "files":[
   {"path":"funds.json","sha256":"4579f7b3fd4beb2d5ef56afe108fe082ec9d712c3714559b456ea6d4c2c3cb82","bytes":55295},
@@ -114,6 +114,6 @@
   {"path":"funds/uti-small-cap.json","sha256":"b544c98a7bf262714fefaab9fbfa388c106e8c8530b998796f893c312b093ef6","bytes":14254},
   {"path":"funds/uti-value.json","sha256":"694a384f1f20de6e62293d80ea015a6dc3405004c255c31f5ceb4fb4a0c17ba1","bytes":9793},
   {"path":"funds/whiteoak-capital-large-cap.json","sha256":"032429098b21d6b4f4e971e208c3d86de19a847439ea5e0710f9bc59bb00c8f3","bytes":2968},
-  {"path":"meta.json","sha256":"d9d91b8fd5af126542260039f0ffe4644f4fdfc164f1dc5b1fc54c4d57c39ec3","bytes":12366}
+  {"path":"meta.json","sha256":"6141bf969ea4170827b51efa3e05f91c380a4533ad2ea02d6585a785b368d725","bytes":12471}
  ]
 }

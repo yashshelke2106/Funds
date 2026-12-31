@@ -495,7 +495,8 @@ def limitations(benchmarks: list[dict], docs: list[dict], inp: dict) -> list[str
             f"The {long:g}-year comparison is with the {lag['regular'].comparator_label}, not with the index. That fund "
             f"itself finished {behind['regular']} percentage points a year behind the index in its regular plan and "
             f"{behind['direct']} in its direct plan over the last {lag['regular'].years:g} years. A fund ahead of it by less "
-            "than that was probably not ahead of the index."]
+            "than that was probably not ahead of the index. Funds that closed or merged before the study are missing, which "
+            "makes the group look better than it was."]
     return [
         "Index weights come from the published portfolios of index funds, not from the index provider. Two index funds that "
         f"track the same index differ by at most {numbers.pct(worst, 2)} percentage points of active share in any month held.",

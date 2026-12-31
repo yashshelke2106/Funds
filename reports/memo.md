@@ -16,12 +16,12 @@ This is not a sell call: the evidence does not support exits, and their costs we
 
 1. **Most large-cap money sits in portfolios that are about two-thirds index.** Active share against the Nifty 100 runs from 0.29 (Canara Robeco Large Cap) to 0.73 (quant Large Cap). The 10 funds below 0.40 hold 68% of the group's regular-plan assets (₹1,84,501 cr). A Nifty 50 ETF scores 0.17.
 2. **The fee for that exposure is certain.** Regular-plan investors in the 10 pay 0.83 to 1.47 percentage points a year (mean 1.10) above a Nifty 100 index fund's regular plan: about ₹2,197 per ₹1 lakh over two years, and ₹1,783 cr a year at Q4 FY26 assets.
-3. **Returns do not settle it, because the answer changes with the window.** After regular-plan fees, 9 of the 10 beat the Nifty 100 TRI over 24 months (+0.22% to +4.90% a year), and 3 of the 7 more active funds trailed it. Over the latest 12, which the portfolios cover, 8 of the 10 trailed it, against 2 of the 7.
-4. **Two years cannot separate skill from noise.** One fund passes the usual 5% test (Motilal Oswal Large Cap, t = +1.98); corrected for testing 32 funds, none does. Over five years 19 of 27 funds beat the Axis Nifty 100 Index Fund's regular plan, which trails the index by about 0.91 points a year; allowing for that, 14 are ahead, and only Nippon India Large Cap, one of the 10, by more than chance.
+3. **Returns do not settle it, because the answer changes with the window.** After regular-plan fees, 9 of the 10 beat the Nifty 100 TRI over 24 months, and 3 of the 7 more active funds trailed it. Over the latest 12, which the portfolios cover, 8 of the 10 trailed it, against 2 of the 7.
+4. **Two years cannot separate skill from noise.** One fund passes the usual 5% test (Motilal Oswal Large Cap, t = +1.98); corrected for testing 32 funds, none does. Over five years 19 of 27 funds beat the Axis Nifty 100 Index Fund's regular plan, which trails the index by about 0.91 points a year; allowing for that, 14 are ahead, and only Nippon India Large Cap, one of the 10, by more than chance. Closed funds are missing there: S&P's [SPIVA scorecard](https://www.spglobal.com/spdji/en/documents/spiva/spiva-india-scorecard-mid-year-2026.pdf), which counts them and uses a broader index, puts 85% behind.
 
 ## Why UTI Large Cap is treated differently
 
-The rule is the same for every fund: pause one that is below 0.40 **and** behind the index after fees over both 24 and 12 months. Only UTI Large Cap meets it. Its regular plan returned −1.57% a year against the TRI over 24 months, the lowest of the 17, and −3.15% over 12. It keeps that label in all 30 combinations of threshold, weights and performance measure. Investors pay 1.16 points a year above the index fund (₹128 cr a year on ₹11,053 cr) for a portfolio that overlaps the index by 66%.
+One rule for every fund: pause one that is below 0.40 **and** behind the index after fees over both 24 and 12 months. Only UTI Large Cap meets it. Its regular plan returned −1.57% a year against the TRI over 24 months, the lowest of the 17, and −3.15% over 12. It keeps that label in all 30 combinations of threshold, weights and performance measure. Investors pay 1.16 points a year above the index fund (₹128 cr a year on ₹11,053 cr) for a portfolio that overlaps the index by 66%.
 
 What speaks against singling it out:
 
@@ -38,7 +38,7 @@ The case is an asymmetry: the fee is certain, the fund lagged in both windows, a
 - **Benchmark weights are a proxy:** the Bandhan Nifty 100 Index Fund's disclosed portfolio, not NSE's weights. Funds tracking one index differ by at most 1.16 points. Some funds name the BSE 100 instead.
 - **The 17 funds were picked by size** in January to March 2026, inside the return window, which favours funds that had done well: 4 trailed the TRI over 24 months, against 8 of the 15 left out. Do not flag those 15: their portfolios were not collected.
 - **Rupee totals** use one quarter of assets and simple accrual. They are fees paid above an index fund, not money lost.
-- **Timing and survivorship.** Month-end portfolios are treated as known from the 11th of the next month. No large-cap scheme closed or merged in the 24 months; earlier closures are invisible, which flatters the five-year figures.
+- **Timing.** Month-end portfolios are treated as known from the 11th of the next month. No large-cap scheme closed or merged in the 24 months.
 
 ## Next steps
 

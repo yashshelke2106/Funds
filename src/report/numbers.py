@@ -203,6 +203,8 @@ def key_numbers(f: dict[str, pd.DataFrame]) -> dict[str, str]:
         "as_max": num(known.active_share_main_mean.max()), "as_max_fund": known.loc[known.active_share_main_mean.idxmax(), "label"],
         "as_second_max": num(known.active_share_main_mean.nlargest(2).iloc[1]),
         "n_as_under_050": str(int((known.active_share_main_mean < 0.50).sum())), "n_as_under_060": str(int((known.active_share_main_mean < 0.60).sum())),
+        "as_mean": num(known.active_share_main_mean.mean()),
+        **{f"as_{r.fund_id}": num(r.active_share_main_mean) for r in known.itertuples()},
         # classes
         "closet_fee_min": num(summ.loc[CLOSET, "fee_gap_pp_min"]), "closet_fee_max": num(summ.loc[CLOSET, "fee_gap_pp_max"]),
         "closet_fee_mean": num(summ.loc[CLOSET, "fee_gap_pp_mean"]), "closet_rs_lakh": indian(summ.loc[CLOSET, "rs_per_lakh_2y_mean"]),
