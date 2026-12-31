@@ -3,16 +3,17 @@
  "release":"2026-08",
  "slug":"motilal-oswal-large-cap",
  "name":"Motilal Oswal Large Cap Fund",
+ "former_names":[],
  "amc":"Motilal Oswal Mutual Fund",
  "category":"Large Cap",
  "benchmark_id":"nifty100",
  "benchmark":"Nifty 100",
  "label":"index_like",
- "portfolio":{"month":"2026-08","active_share":0.356899,"overlap":0.643101,"active_share_mean":0.356293,"active_share_min":0.340968,"active_share_max":0.373732,"active_share_equity_only":0.356899,"months":12,"out_of_index_weight":0.220976,"equity_share_of_assets":0.982012,"net_assets_crore":3146.7,"stocks_in_file":55,"positions":55,"derivatives_left_out":0.0},
+ "portfolio":{"month":"2026-08","active_share":0.356899,"overlap":0.643101,"active_share_mean":0.356288,"active_share_min":0.340968,"active_share_max":0.373732,"active_share_equity_only":0.356899,"months":12,"out_of_index_weight":0.220976,"equity_share_of_assets":0.982012,"net_assets_crore":3146.7,"stocks_in_file":55,"positions":55,"derivatives_left_out":0.0},
  "monthly":[
-  {"month":"2025-09","status":"ok","active_share":0.346254,"reason":null},
-  {"month":"2025-10","status":"ok","active_share":0.350496,"reason":null},
-  {"month":"2025-11","status":"ok","active_share":0.355319,"reason":null},
+  {"month":"2025-09","status":"ok","active_share":0.346228,"reason":null},
+  {"month":"2025-10","status":"ok","active_share":0.350471,"reason":null},
+  {"month":"2025-11","status":"ok","active_share":0.355304,"reason":null},
   {"month":"2025-12","status":"ok","active_share":0.372617,"reason":null},
   {"month":"2026-01","status":"ok","active_share":0.348185,"reason":null},
   {"month":"2026-02","status":"ok","active_share":0.340968,"reason":null},
@@ -119,7 +120,7 @@
   "end":"2026-08-31",
   "regular":{"ter":0.020392,"comparator_ter":0.00617,"gap":0.014222,"rs_per_lakh":2844.44,"days":730},
   "direct":{"ter":0.008103,"comparator_ter":0.001073,"gap":0.00703,"rs_per_lakh":1405.97,"days":730},
-  "all_regular_investors":{"assets_first":"2026-01","assets_last":"2026-03","assets_crore":1993.88,"gap_crore_per_year":28.36}
+  "all_regular_investors":{"assets_first":"2026-01","assets_last":"2026-03","assets_crore":2001.09,"gap_crore_per_year":28.46}
  },
  "returns":{
   "regular":{

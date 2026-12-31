@@ -28,7 +28,7 @@ export function home({ meta, funds }) {
           + "index fund would. Added up, that is the part we call the same. The rest is what the manager does differently, and it is known as active share."),
         h("p", null, "Compare a fund with others in its own category. Each category has its own index, and an index with much of its money in a few large "
           + "companies is easier to resemble than one spread thinly over 250, so the same percentage means different things in two rows."),
-        h("p", null, "A fund that is mostly the same as its index can still do better or worse than it. Only the different part can make that happen, while the fee is charged on the whole."),
+        h("p", null, "A fund that is mostly the same as its index can still do better or worse than it. Only the part that is different can put it ahead, and the fee is charged on the whole."),
         h("p", null, h("a", { href: fundsHash() }, `See all ${funds.length} funds as a table`), " or read ", h("a", { href: methodHash() }, "how the figures are made"), ".")))],
   };
 }

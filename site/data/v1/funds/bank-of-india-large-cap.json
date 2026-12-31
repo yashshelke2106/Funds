@@ -3,6 +3,7 @@
  "release":"2026-08",
  "slug":"bank-of-india-large-cap",
  "name":"Bank Of India Large Cap Fund",
+ "former_names":["Bank of India Bluechip Fund"],
  "amc":"Bank of India Mutual Fund",
  "category":"Large Cap",
  "benchmark_id":"nifty100",

@@ -339,6 +339,7 @@ footer a { color: inherit; display: inline-block; margin-right: 26px; padding: 3
   .funds td:not(.c-same):not(.c-category):not(.c-label)::before { content: attr(data-title); display: block; font-size: 14px; line-height: 1.2; color: var(--ink-2); }
   .funds td .under { font-size: 14px; }
   .funds .unit { display: inline; color: var(--ink-2); font-size: 14px; }
+  .funds .figure { width: 5.4em; white-space: nowrap; }          /* room for "72% the same"; one width, so the bars stay comparable */
   .funds tbody th a { display: inline-block; padding: 4px 0; }
   .funds td:has(> .none) { display: none; }
   .versus thead { display: none; }

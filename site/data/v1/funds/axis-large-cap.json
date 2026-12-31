@@ -3,6 +3,7 @@
  "release":"2026-08",
  "slug":"axis-large-cap",
  "name":"Axis Large Cap Fund",
+ "former_names":["Axis Bluechip Fund"],
  "amc":"Axis Mutual Fund",
  "category":"Large Cap",
  "benchmark_id":"nifty100",

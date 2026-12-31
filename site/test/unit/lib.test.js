@@ -146,7 +146,7 @@ test("arrow keys move through the picture", () => {
 });
 
 const FUNDS = [["UTI Mid Cap Fund", "UTI Mutual Fund", "Mid Cap"], ["SBI Midcap Fund", "SBI Mutual Fund", "Mid Cap"], ["Aditya Birla Sun Life Large & Mid Cap Fund", "Aditya Birla Sun Life Mutual Fund", "Large & Mid Cap"], ["SBI Large Cap Fund", "SBI Mutual Fund", "Large Cap"]]
-  .map(([name, amc, category]) => ({ name, amc, category }));
+  .map(([name, amc, category]) => ({ name, amc, category, former_names: [] }));
 
 test("search matches names, houses, joined words and initials", () => {
   const names = (q) => calc.search(FUNDS, q).map((x) => x.name);
@@ -160,7 +160,7 @@ test("search matches names, houses, joined words and initials", () => {
 });
 
 test("sorting keeps empty values last in both directions", () => {
-  const rows = [{ name: "a", v: null }, { name: "b", v: 2 }, { name: "c", v: 1 }];
+  const rows = [{ former_names: [], name: "a", v: null }, { former_names: [], name: "b", v: 2 }, { former_names: [], name: "c", v: 1 }];
   assert.deepEqual(calc.sortRows(rows, (x) => x.v, false).map((x) => x.name), ["c", "b", "a"]);
   assert.deepEqual(calc.sortRows(rows, (x) => x.v, true).map((x) => x.name), ["b", "c", "a"]);
 });
@@ -199,4 +199,17 @@ test("a line that misses level is still called luck when many funds were tested,
   assert.match(at(0.05, false), /^Could be luck: with 32 funds tested, some lines miss “level” by chance$/);
   assert.equal(at(0.05, true), "More than luck is likely to explain");
   assert.equal(at(0.05, false, null), "Could be luck");
+});
+
+test("the home page counts the funds it has and compares no category with another", () => {
+  const read = (n) => JSON.parse(readFileSync(new URL(`../../data/v1/${n}.json`, import.meta.url), "utf8"));
+  const [meta, { funds }] = [read("meta"), read("funds")];
+  const [first, second] = w.homeFindings(meta, funds);
+  const large = funds.filter((x) => x.label);
+  const like = large.filter((x) => x.label === "index_like");
+  const cut = Math.round((1 - meta.label.cut_off) * 100);
+  assert.equal(first, `${like.length} of the ${large.length} large-cap funds with portfolios here are more than ${cut}% the same as the Nifty 100, averaged over the year.`);
+  assert.ok(like.every((x) => 1 - x.portfolio.active_share_mean > cut / 100));
+  assert.match(second, new RegExp(`^Those ${like.length} cost [0-9.]+ to [0-9.]+ percentage points a year more than an index fund \\(regular plans\\)`));
+  assert.ok(!/small|mid cap/i.test(first + second));
 });

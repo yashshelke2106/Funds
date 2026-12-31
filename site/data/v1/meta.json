@@ -3,14 +3,14 @@
  "name":"Closet Index Monitor",
  "release":"2026-08",
  "as_of":"2026-08-31",
- "built_at":"2026-12-31T07:37:57Z",
+ "built_at":"2026-12-31T08:43:54Z",
  "next_release":{"month":"2026-09","due":"2026-10-12"},
  "windows":{
   "holdings":{"first":"2025-09","last":"2026-08","months":12},
   "returns":{"start":"2024-09-01","end":"2026-08-31","months":24}
  },
- "counts":{"funds":109,"with_portfolio":94,"with_fees_and_returns":32,"fund_houses":32,"fund_months_used":1123,"fund_months_excluded":0},
- "label":{"category":"Large Cap","cut_off":0.4,"same_groups_from":0.369198,"same_groups_to":0.432643,"nifty50_etf_active_share":0.174105,"rule_only_active_share":0.2},
+ "counts":{"funds":109,"with_portfolio":94,"with_fees_and_returns":32,"fund_houses":32,"fund_months_used":1119,"fund_months_of_funds_not_published":4,"fund_months_excluded":0},
+ "label":{"category":"Large Cap","cut_off":0.4,"same_groups_from":0.369192,"same_groups_to":0.432638,"nifty50_etf_active_share":0.174105,"rule_only_active_share":0.2},
  "headline":{"funds":17,"index_like":10,"more_active":7,"category_assets_covered":0.956,"index_like_share_of_assets":0.68,"index_like_fee_gap_min":0.0083,"index_like_fee_gap_max":0.0147,"index_like_fee_gap_mean":0.011,"index_like_fee_gap_crore_per_year":1783,"index_like_ahead_24m":9,"index_like_behind_12m":8,"distinguishable_24m":0,"index_fund":"Bandhan Nifty 100 Index Fund","index_fund_ter_regular":0.0062},
  "categories":[
   {
@@ -19,7 +19,7 @@
    "funds":17,
    "funds_without_portfolio":15,
    "active_share_latest":{"min":0.278152,"median":0.366984,"max":0.778853},
-   "active_share_mean":{"min":0.286804,"median":0.36222,"max":0.72993}
+   "active_share_mean":{"min":0.286796,"median":0.362208,"max":0.729926}
   },
   {
    "category":"Large & Mid Cap",
@@ -27,7 +27,7 @@
    "funds":9,
    "funds_without_portfolio":0,
    "active_share_latest":{"min":0.585614,"median":0.713027,"max":0.895716},
-   "active_share_mean":{"min":0.545674,"median":0.69543,"max":0.905825}
+   "active_share_mean":{"min":0.545673,"median":0.69543,"max":0.905824}
   },
   {
    "category":"Mid Cap",
@@ -51,7 +51,7 @@
    "funds":9,
    "funds_without_portfolio":0,
    "active_share_latest":{"min":0.551895,"median":0.616003,"max":0.916735},
-   "active_share_mean":{"min":0.537155,"median":0.602104,"max":0.84266}
+   "active_share_mean":{"min":0.537149,"median":0.602095,"max":0.842658}
   },
   {
    "category":"Multi Cap",
@@ -59,7 +59,7 @@
    "funds":9,
    "funds_without_portfolio":0,
    "active_share_latest":{"min":0.650711,"median":0.73764,"max":0.906063},
-   "active_share_mean":{"min":0.63658,"median":0.71979,"max":0.878341}
+   "active_share_mean":{"min":0.636578,"median":0.719789,"max":0.87834}
   },
   {
    "category":"Focused",
@@ -67,7 +67,7 @@
    "funds":9,
    "funds_without_portfolio":0,
    "active_share_latest":{"min":0.637807,"median":0.735805,"max":0.894884},
-   "active_share_mean":{"min":0.624801,"median":0.729654,"max":0.884118}
+   "active_share_mean":{"min":0.624793,"median":0.729649,"max":0.884116}
   },
   {
    "category":"Value",
@@ -75,7 +75,7 @@
    "funds":7,
    "funds_without_portfolio":0,
    "active_share_latest":{"min":0.607185,"median":0.636346,"max":0.790443},
-   "active_share_mean":{"min":0.579716,"median":0.659856,"max":0.750427}
+   "active_share_mean":{"min":0.579708,"median":0.659848,"max":0.750423}
   },
   {
    "category":"Contra",
@@ -83,7 +83,7 @@
    "funds":1,
    "funds_without_portfolio":0,
    "active_share_latest":{"min":0.581596,"median":0.581596,"max":0.581596},
-   "active_share_mean":{"min":0.57539,"median":0.57539,"max":0.57539}
+   "active_share_mean":{"min":0.575383,"median":0.575383,"max":0.575383}
   },
   {
    "category":"Dividend Yield",
@@ -91,7 +91,7 @@
    "funds":6,
    "funds_without_portfolio":0,
    "active_share_latest":{"min":0.585526,"median":0.68371,"max":0.797187},
-   "active_share_mean":{"min":0.560106,"median":0.651313,"max":0.769346}
+   "active_share_mean":{"min":0.560101,"median":0.651305,"max":0.769341}
   },
   {
    "category":"ELSS",
@@ -99,7 +99,7 @@
    "funds":9,
    "funds_without_portfolio":0,
    "active_share_latest":{"min":0.579074,"median":0.607974,"max":0.960273},
-   "active_share_mean":{"min":0.554056,"median":0.595805,"max":0.954649}
+   "active_share_mean":{"min":0.554046,"median":0.595797,"max":0.954648}
   }
  ],
  "benchmarks":[
@@ -199,19 +199,19 @@
  "checks":{
   "status":"pass",
   "checks":[
-   {"id":"G1","label":"Every build step passed, on this release and these inputs","status":"pass","detail":"all build steps passed and the inputs are unchanged","value":15,"limit":15},
+   {"id":"G1","label":"Every build step passed, and nothing it read or wrote has changed","status":"pass","detail":"all build steps passed; the inputs, the code and the outputs are unchanged since","value":15,"limit":15},
    {"id":"G2","label":"No failed data-quality check","status":"pass","detail":"no failed data-quality check","value":0,"limit":0},
    {"id":"G3","label":"Every needed fund-month is present and adds up to its file","status":"pass","detail":"17 headline funds x 12 months, plus benchmark and reference portfolios, all present and within Rs 1 lakh of their files","value":0,"limit":0},
-   {"id":"G4","label":"Funds with holdings cover the category's assets","status":"pass","detail":"17 of 32 eligible funds have holdings for every month and hold 95.6% of regular-plan assets","value":0.956418,"limit":0.95},
+   {"id":"G4","label":"Funds with holdings cover the category's assets","status":"pass","detail":"17 of 32 eligible funds have holdings for every month and hold 95.6% of regular-plan assets","value":0.956419,"limit":0.95},
    {"id":"G5","label":"NAV, TRI and TER reach the end of the window","status":"pass","detail":"all reach 2026-08-31; TER months: 1,668 complete, 12 partial, 0 missing","value":1.0,"limit":0.99},
    {"id":"G6","label":"The benchmark proxy tracks the index","status":"pass","detail":"bandhan_n100 tracks the Nifty 100 TRI within 0.025% a year","value":0.000254,"limit":0.001},
    {"id":"G7","label":"Every active share is possible","status":"pass","detail":"1,735 active shares checked","value":0,"limit":0},
    {"id":"G8","label":"Coverage funds have enough months and match V1","status":"pass","detail":"94 funds publishable; 17 V1 funds match on 204 fund-months","value":0.0,"limit":0.0},
-   {"id":"G9","label":"Changes since the published release","status":"pass","detail":"the site holds 2026-08, this same release","value":0,"limit":0.25}
+   {"id":"G9","label":"Changes since the published release","status":"pass","detail":"compared with 2026-08: 0 of 94 funds moved","value":0.0,"limit":0.25}
   ]
  },
  "measured_twice":{"funds":17,"fund_months":204,"largest_difference":0.0},
- "limitations":["Index weights come from the published portfolios of index funds, not from the index provider. Two index funds that track the same index differ by at most 1.16 percentage points of active share in any month held.","Portfolios are month-end snapshots. Trades inside a month cannot be seen.","Every fund in a category is compared with the same index, even when the fund itself names a different benchmark.","Portfolios come from 17 fund houses. Funds of other houses are missing because their files have not been collected.","Fees and returns have been collected for large-cap funds only.","The index-like label exists for large-cap funds only, because its cut-off was found in their data.","Futures count as the stock behind them. Options are left out, because a month-end file does not show their exposure.","Returns cover 2 years, and 5 where fund and index fund have existed for long enough. That is short: most differences of the size seen here cannot be told apart from chance.","The figures describe the past. Nothing here shows that a fund close to its index will do better or worse than one far from it."],
+ "limitations":["Index weights come from the published portfolios of index funds, not from the index provider. Two index funds that track the same index differ by at most 1.16 percentage points of active share in any month held.","Portfolios are month-end snapshots. Trades inside a month cannot be seen.","Every fund in a category is compared with the same index, even when the fund itself names a different benchmark.","Portfolios come from 17 fund houses. 233 equity funds in these categories are missing: 166 because no file of their fund house has been collected, and 67 because only the large-cap fund's file has (8 houses).","The large-cap funds with portfolios are the largest ones, chosen by their assets inside the period measured. That favours funds that had done well, so their returns do not describe the whole category.","Fees and returns have been collected for large-cap funds only.","The index-like label exists for large-cap funds only, because its cut-off was found in their data.","Futures count as the stock behind them. Options are left out, because a month-end file does not show their exposure.","Returns cover 2 years, and 5 where fund and index fund have existed for long enough. That is short: most differences of the size seen here cannot be told apart from chance.","The 5-year comparison is with the Axis Nifty 100 Index Fund, not with the index. That fund itself finished 0.91 percentage points a year behind the index in its regular plan and 0.22 in its direct plan over the last 2 years. A fund ahead of it by less than that was probably not ahead of the index.","The figures describe the past. Nothing here shows that a fund close to its index will do better or worse than one far from it."],
  "exclusions":{
   "fund_months":[],
   "funds":[

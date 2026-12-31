@@ -1,5 +1,5 @@
 // Sentences built from the data. Every sentence on the site that contains a result comes from here, so it can be tested.
-import { fixed, list, lowerCategory, month, monthName, points, pointsText, rupees, samePct, plural } from "./format.js";
+import { fixed, list, month, monthName, points, pointsText, rupees, samePct, plural } from "./format.js";
 import { likelyRange, yearlyCost } from "./calc.js";
 
 const YEARS = { 1: "one year", 2: "two years", 3: "three years", 4: "four years", 5: "five years" };
@@ -8,20 +8,21 @@ export const yearsText = (y) => YEARS[y] || `${fixed(y, 1)} years`;
 export const PLAN = { regular: "regular plan", direct: "direct plan" };
 export const LABEL = { index_like: "Index-like", more_active: "More active" };
 
+// The large-cap funds only: they are the ones with a label, fees and returns. Levels in different categories do not compare,
+// and only some funds of a category are here, so the sentence names the group it counts.
 export function homeFindings(meta, funds) {
-  const measured = meta.categories.filter((c) => c.funds >= 5 && c.active_share_latest.median !== null);
-  const byIndex = [...measured].sort((a, b) => a.active_share_latest.median - b.active_share_latest.median);
-  const [most, least] = [byIndex[0], byIndex.at(-1)];
   const h = meta.headline;
-  const typical = `The typical ${lowerCategory(most.category)} fund is ${samePct(most.active_share_latest.median)} the same as its index; `
-    + `the typical ${lowerCategory(least.category)} fund, ${samePct(least.active_share_latest.median)}.`;
   const results = funds.filter((f) => f.label === "index_like").map((f) => f.returns?.distinguishable_24m_regular ?? null);
   const sure = results.filter(Boolean).length;
   const luck = results.includes(null) ? "" : `, and over two years ${sure || "none"} of them beat or trailed the index by more than luck could explain`;
-  const cost = `The ${h.index_like} large-cap funds closest to the index cost ${points(h.index_like_fee_gap_min)} to `
-    + `${points(h.index_like_fee_gap_max)} percentage points a year more than an index fund (regular plans)${luck}.`;
-  return [typical, cost];
+  return [`${h.index_like} of the ${h.funds} large-cap funds with portfolios here are more than ${samePct(meta.label.cut_off)} the same as the ${indexOf(meta, meta.label.category)}, averaged over the year.`,
+    `Those ${h.index_like} cost ${points(h.index_like_fee_gap_min)} to ${points(h.index_like_fee_gap_max)} percentage points a year more than an index fund (regular plans)${luck}.`];
 }
+
+const indexOf = (meta, category) => {
+  const id = meta.categories.find((c) => c.category === category).benchmark_id;
+  return meta.benchmarks.find((b) => b.benchmark_id === id).label;
+};
 
 const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
