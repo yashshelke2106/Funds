@@ -5,6 +5,10 @@ data/quality/
 *.duckdb.wal
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
 .venv/
 *.pyc
 .DS_Store
