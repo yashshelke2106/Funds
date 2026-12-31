@@ -12,6 +12,7 @@ Add a month to the study and publish it. The examples use November 2026: replace
 - [ ] Python 3.12 and the locked packages: `pip install -r requirements.lock`
 - [ ] `git status` is clean. If Power BI Desktop has saved into `dashboard/`, put that save aside first, or the build stops at `export`: `git stash push -u -m "Power BI Desktop save" -- dashboard`
 - [ ] The month has ended and it is at least the 12th of the next one.
+- [ ] Once per computer: `pip install pre-commit`, then `pre-commit install`. Every commit is then checked for licensed index data before it can be pushed. GitHub checks it too, but only after the file is public.
 
 ## Steps
 
@@ -60,6 +61,7 @@ python run_pipeline.py --release 2026-11 refresh
 ```
 
 **Expected:** every source `ok`, then every build step, then nine gates and `PASS`. `warn` is allowed but must be read.
+**If it says `Not built: data/inbox holds a file that would change the result`:** a `conflict`, `failed_validation` or `not_finished` file is still waiting. Settle it as in step 3, or move it out of `data\inbox`.
 **If a gate fails:** its line says which fund and month. Fix that and run the same command again. Do not change a gate to get past it.
 
 Read G9. It names every fund that changed label or moved by more than 0.05. A change that size is usually a real trade or a new futures position, sometimes a misread file: open that fund's workbook and check its largest holdings.
@@ -76,9 +78,12 @@ Open http://localhost:8000. Look at the home page, one large-cap fund, one fund 
 ```powershell
 git switch -c release-2026-11
 git add releases data/reference docs/download_checklist.md dashboard site/data
+python scripts/guard_licensed_data.py
 git commit -m "Release 2026-11"
 git push -u origin release-2026-11
 ```
+
+The guard must say `no licensed data`. If it names a file, do not commit: what is pushed stays in the history.
 
 Open a pull request. When the checks are green, merge it. The site updates by itself if GitHub Pages is on.
 
@@ -98,7 +103,11 @@ Open a pull request. When the checks are green, merge it. The site updates by it
 | `FormatChangedError` | AMFI changed a file's header | Compare the header it prints with `src/ingest/amfi.py` |
 | One fund house fails on every file | New workbook layout | Open the file, compare it with the notes at the top of `src/ingest/parsers/<name>.py`, change the settings there, and add a test on an excerpt |
 | `Two files are filed for ...` | The same fund and month under two names | Move the wrong one to `data\raw\_archive`, as printed |
-| G1: inputs changed since the build | A file arrived after the build | Run step 4 again |
+| G1: an input, an output or the code changed since the build | A file arrived, a table was edited, or `src/` or `sql/` was changed after the build | Run step 4 again |
+| `changed while the build was running` | A raw file was replaced during the build | Run step 4 again |
+| GitHub: `the calculation code has changed since these files were made` | Code in `src/` or `sql/` was changed without publishing again | Full build, `publish`, commit `site/data` |
+| G9: the site holds a newer month | `--release` names an older month than the published one | Use the newest month. To go back on purpose, see *Undo* |
+| `... is in use by another program` when publishing | A file of `site\data\v1` is open | Close it and publish again. The published files are unchanged |
 | G8: V1 funds do not match | The two measurements of a large-cap fund differ | Do not publish. One of the two calculations is wrong for that file |
 
 ## Undo

@@ -372,8 +372,8 @@ def page_method(n: dict) -> tuple[str, list]:
         f"Scope. {n['held']} of {n['eligible']} eligible active large-cap funds have holdings in scope: the largest, "
         f"holding {n['aaum_pct']:.1f}% of the category's regular-plan assets. The other {n['eligible'] - n['held']} "
         "have returns and fees only. Small funds are often more active, so a count of closet indexers is biased upward.",
-        f"Threshold. {n['t']:.2f} sits in the largest gap in the funds' active share ({n['band_lo']:.3f} to "
-        f"{n['band_hi']:.3f}). A passive portfolio using SEBI's 20% outside-index allowance scores {n['floor']:.2f}.",
+        f"Threshold. No fund's active share lies between {n['band_lo']:.3f} and {n['band_hi']:.3f}, so any threshold there "
+        f"gives the same groups; {n['t']:.2f} is one. A passive portfolio using SEBI's 20% outside-index allowance scores {n['floor']:.2f}.",
         "Survivorship. No large-cap scheme closed or merged in the window; a scheme launched and closed inside it "
         "would be missed.",
         "Fees. The TER regime changed in Apr-2026 (brokerage and transaction costs moved inside the TER).",

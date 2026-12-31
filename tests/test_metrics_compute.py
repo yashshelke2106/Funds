@@ -66,3 +66,15 @@ def test_rolling_windows_refuse_partial_history(con):
 def test_turnover_needs_consecutive_months(con):
     t = compute.turnover_monthly(con)
     assert t.empty                                          # fixture months (Mar, Jul) are not consecutive
+
+
+def test_a_plan_amfi_leaves_blank_is_read_from_the_asset_file():
+    """Rows as published: AMFI's scheme list of 24-Sep-2026 has no plan for these codes, its Jan-Mar 2026 asset file names
+    the plan. Edelweiss Plan B is neither regular nor direct, so it is counted and left out, not guessed."""
+    rows = pd.DataFrame([
+        (152352, "", "Motilal Oswal Large Cap Regular Plan Growth"), (152353, "", "Motilal Oswal Large Cap Regular Plan IDCW"),
+        (152354, "", "Motilal Oswal Large Cap Direct Plan Growth"), (119527, None, "Aditya Birla Sun Life Large Cap Fund-DIRECT - IDCW"),
+        (111935, "", "Edelweiss Large Cap Fund -Plan B - Growth option"), (138309, "", None),
+        (100218, "Regular Plan", "JM Large Cap Fund (Regular) - IDCW"), (120123, "Direct Plan", None)],
+        columns=["scheme_code", "plan", "asset_name"])
+    assert compute.plan_of(rows).tolist() == ["regular", "regular", "direct", "direct", "", "", "regular", "direct"]

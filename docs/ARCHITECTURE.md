@@ -23,7 +23,7 @@ flowchart LR
 
 | Part | Runs on | Why there |
 |---|---|---|
-| Downloads, build, release gates | The maintainer's computer | The raw files are not redistributed and the index levels are licensed (D-095, D-098) |
+| Downloads, build, release gates | The maintainer's computer | The raw files are other people's and the index levels are licensed (D-095, D-098, D-111) |
 | Tests, publishing | GitHub Actions | They need only what is in the repository (D-103) |
 | Website and API | Static files on GitHub Pages | The data changes once a month, so there is nothing for a server to do (D-095) |
 
@@ -49,8 +49,10 @@ UTI Large Cap Fund, share of the portfolio that is the same as the Nifty 100:
 | Parser | A layout that changed; a total that does not match the holdings; a sheet dated another month |
 | SQL checks, `sql/tests/` | Duplicate rows; weights that do not add up to 1; a portfolio used before its disclosure date |
 | Two measurements | An error in either calculation. It found four (D-107) |
-| Release gates, `python run_pipeline.py gates` | A missing fund-month, stale prices, an input changed after the build, a label that flipped |
-| Bundle check, `python -m src.publish.verify` | Files that disagree with each other; licensed data in a published file |
+| Build record, `data/ops/` | A raw file replaced while the build ran; a table or the code edited afterwards (D-110) |
+| Release gates, `python run_pipeline.py gates` | A missing fund-month, stale prices, a label that flipped, an older month about to replace a newer one |
+| Bundle check, `python -m src.publish.verify` | Files that disagree with each other; licensed data in a published file; data made by older code |
+| Checks on the prose, `check_wording` in `src/report/numbers.py` | A sentence whose figures would refill correctly but which is no longer true (D-108) |
 | GitHub | A change that breaks a test, on Linux or Windows; a deployment that did not arrive |
 
 ## When something fails

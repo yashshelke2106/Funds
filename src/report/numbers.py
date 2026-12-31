@@ -103,8 +103,9 @@ def fund_frame(f: dict[str, pd.DataFrame]) -> pd.DataFrame:
     reg = reg[reg.plan == "regular"][["fund_id", "n_obs", "tracking_error"]].rename(
         columns={"tracking_error": "te_regular_24m", "n_obs": "n_obs_regular_24m"})
     inf = f["inference"]
-    inf = inf[(inf.plan == "regular") & (inf.window == "24m")][["fund_id", "t_nw", "p_nw", "q_bh"]].rename(
-        columns={"t_nw": "t_regular_24m", "p_nw": "p_regular_24m", "q_bh": "q_regular_24m"})
+    inf = inf[(inf.plan == "regular") & (inf.window == "24m")][["fund_id", "t_nw", "p_nw", "q_bh", "excess_ann_arith"]].rename(
+        columns={"t_nw": "t_regular_24m", "p_nw": "p_regular_24m", "q_bh": "q_regular_24m",
+                 "excess_ann_arith": "excess_arith_regular_24m"})
     reg = reg.merge(inf, on="fund_id", how="left", validate="one_to_one")
     d = f["cls"].merge(f["funds"][["fund_id", "scheme_name", "regular_aaum_lakh", "fund_ter_regular_mean"]], on="fund_id",
                        how="left", validate="one_to_one").merge(reg, on="fund_id", how="left", validate="one_to_one")
@@ -164,7 +165,8 @@ def key_numbers(f: dict[str, pd.DataFrame]) -> dict[str, str]:
     idx_xs_reg = float(idx.loc["regular", "excess_ann"])
     below_idx = known[known.excess_regular_24m < idx_xs_reg].sort_values("excess_regular_24m")
     # one test of significance for every document: Newey-West, corrected for the number of funds tested (inference.py)
-    tested = f["inference"][(f["inference"].plan == "regular") & (f["inference"].window == "24m") & f["inference"].t_nw.notna()]
+    both = f["inference"][(f["inference"].window == "24m") & f["inference"].t_nw.notna()]
+    tested, direct = both[both.plan == "regular"], both[both.plan == "direct"]
     tested = tested.assign(label=tested.fund_id.map(d.set_index("fund_id").label))
     sig, raw = tested[is_true(tested.significant_5pct_bh)], tested[tested.p_nw < ALPHA]
     uni = f["universe"]
@@ -214,7 +216,7 @@ def key_numbers(f: dict[str, pd.DataFrame]) -> dict[str, str]:
         "closet_xs_min": spct(summ.loc[CLOSET, "regular_excess_24m_min"]), "closet_xs_max": spct(summ.loc[CLOSET, "regular_excess_24m_max"]),
         "closet_xs_max_fund": closet.loc[closet.excess_regular_24m.idxmax(), "label"],
         "closet_neg12": str(int((closet.excess_regular_12m < 0).sum())),
-        "low_neg12": str(int((low.excess_regular_12m < 0).sum())),
+        "low_neg12": str(int((low.excess_regular_12m < 0).sum())), "low_ahead12": str(int((low.excess_regular_12m > 0).sum())),
         "active_xs_min": spct(summ.loc[ACTIVE, "regular_excess_24m_min"]), "active_xs_max": spct(summ.loc[ACTIVE, "regular_excess_24m_max"]),
         "active_neg24": str(int((active.excess_regular_24m < 0).sum())), "active_neg24_funds": names(active[active.excess_regular_24m < 0].label),
         "active_neg12": str(int((active.excess_regular_12m < 0).sum())),
@@ -232,6 +234,7 @@ def key_numbers(f: dict[str, pd.DataFrame]) -> dict[str, str]:
         # significance
         "n_tested": str(len(tested)), "n_significant": str(len(sig)), "significant_funds": names(sig.label) or "none",
         "n_significant_raw": str(len(raw)), "raw_significant_funds": names(raw.label),
+        "n_significant_raw_direct": str(int((direct.p_nw < ALPHA).sum())),
         "raw_significant_t": names(signed(t) for t in raw.t_nw),
         # robustness
         "sens_040_24m": sens_row(0.40, "regular_excess_24m"), "sens_040_12m": sens_row(0.40, "regular_excess_12m"),
@@ -243,7 +246,7 @@ def key_numbers(f: dict[str, pd.DataFrame]) -> dict[str, str]:
         "n_agree_main_threshold": str(int((known.agreement_at_main_threshold == known.n_variants_at_main_threshold).sum())),
         "n_variants_main_threshold": str(int(known.n_variants_at_main_threshold.iloc[0])),
         # funds without holdings
-        "nc_neg24": str(int((nc.excess_regular_24m < 0).sum())), "nc_fee_mean": num(nc.gap_pp_regular_vs_bandhan.mean()),
+        "known_neg24": str(int((known.excess_regular_24m < 0).sum())), "nc_neg24": str(int((nc.excess_regular_24m < 0).sum())), "nc_fee_mean": num(nc.gap_pp_regular_vs_bandhan.mean()),
         "nc_cr": indian(nc.annual_cost_rs_crore_at_q4fy26_aaum.sum()),
         # survivorship
         "surv_present": str(int(surv_n["present_at_start_and_now"])), "surv_new": str(int(surv_n["not_large_cap_at_window_start"])),
@@ -251,13 +254,33 @@ def key_numbers(f: dict[str, pd.DataFrame]) -> dict[str, str]:
         "fund_table": fund_table(d), "sensitivity_table": sensitivity_table(sens),
     }
     if len(under) == 1:
-        v |= flagged_fund(under.iloc[0], known, idx_xs_reg)
+        v |= flagged_fund(under.iloc[0], known, nc, idx_xs_reg)
     return v
 
 
-def flagged_fund(u, known: pd.DataFrame, idx_xs_reg: float) -> dict[str, str]:
-    """The figures about the one fund that is below the threshold and behind the index."""
+def gaps(active_share: pd.Series, threshold: float) -> tuple[float, list[tuple[float, float]]]:
+    """(width of the gap between two funds that holds the threshold, the other gaps at least as wide as (low, high))."""
+    v = sorted(active_share)
+    pairs = list(zip(v, v[1:]))
+    own = next(b - a for a, b in pairs if a < threshold <= b)
+    return own, [(a, b) for a, b in pairs if b - a >= own and not a < threshold <= b]
+
+
+def pause_rule(d: pd.DataFrame) -> pd.DataFrame:
+    """The memo's rule, applied to every fund: below the threshold, and behind the index after fees over 24 and 12 months."""
+    return d[d.class_main.isin([CLOSET, UNDER]) & (d.excess_regular_24m < 0) & (d.excess_regular_12m < 0)]
+
+
+def flagged_fund(u, known: pd.DataFrame, nc: pd.DataFrame, idx_xs_reg: float) -> dict[str, str]:
+    """The figures about the one fund that is below the threshold and behind the index, and what speaks against singling it out."""
+    behind = known.assign(n=(known.neg_share_12m_regular * known.n_12m_windows).round().astype(int))
+    often = behind[behind.n > int(round(u.neg_share_12m_regular * u.n_12m_windows))].sort_values("n", ascending=False)
+    worse = nc[nc.excess_regular_24m < u.excess_regular_24m]
     return {
+        "often_behind": names(f"{r.label} in {r.n}" for r in often.itertuples()), "nc_worse": str(len(worse)),
+        "nc_worse_min": spct(worse.excess_regular_24m.max()), "nc_worse_max": spct(worse.excess_regular_24m.min()),
+        "flag_plan_cost": num((u.excess_direct_24m - u.excess_regular_24m) * 100),
+        "flag_before_ter": num(u.excess_regular_24m * 100 + u.fund_ter_regular_mean, 1),
         "flag_fund": u.label, "flag_as": num(u.active_share_main_mean), "flag_overlap": pct(1 - u.active_share_main_mean, 0),
         "flag_xs_reg_24": spct(u.excess_regular_24m), "flag_xs_dir_24": spct(u.excess_direct_24m),
         "flag_alpha_reg": spct(u.alpha_ann_regular_24m), "flag_beta": num(u.beta_regular_24m),
@@ -283,10 +306,36 @@ def check_memo_facts(f: dict[str, pd.DataFrame], v: dict[str, str], five_year: s
     if (v["n_significant"], v["n_significant_raw"]) != ("0", "1"):
         raise ReportError("the templates say that no excess return is significant after correcting for the number of funds, and "
                           f"one before; the pipeline now gives {v['n_significant']} and {v['n_significant_raw']}. Rewrite them.")
+    check_wording(fund_frame(f))
     low = set(f["cls"].fund_id[f["cls"].class_main.isin([CLOSET, UNDER])])
     if len(five_year) != 1 or not five_year <= low:
         raise ReportError("the templates say that one fund, itself below the threshold, is significantly ahead of the index fund "
                           f"over five years; the pipeline now gives {sorted(five_year)}. Rewrite them.")
+
+
+def check_wording(d: pd.DataFrame) -> None:
+    """Statements a reviewer found wrong in the first version of the memo (D-108). Each now has a test on the data."""
+    known = d[d.class_main != NOT_CLASSIFIED]
+    u = known[known.class_main == UNDER].iloc[0]
+    own, wider = gaps(known.active_share_main_mean, float(known.threshold_main.iloc[0]))
+    wrong = []
+    if len(wider) != 2 or any(low < known.threshold_main.iloc[0] for low, _ in wider):
+        wrong.append(f"two gaps as wide as the threshold's own ({own:.3f}) lie above it")
+    if not u.fund_ter_regular_mean > -u.excess_regular_24m * 100 > 0:
+        wrong.append("the flagged fund's expense ratio is larger than its shortfall")
+    if abs(u.alpha_ann_regular_24m - u.excess_arith_regular_24m) > 0.0005:
+        wrong.append("adjusting the flagged fund for beta changes nothing")
+    if pause_rule(d).fund_id.tolist() != [u.fund_id]:
+        wrong.append("the flagged fund is the only one that meets the pause rule")
+    low, nc = d[d.class_main.isin([CLOSET, UNDER])], d[d.class_main == NOT_CLASSIFIED]
+    if low.neg_share_12m_regular.max() > u.neg_share_12m_regular or (known.neg_share_12m_regular > u.neg_share_12m_regular).sum() != 2:
+        wrong.append("two funds trailed in more rolling windows, both above the threshold")
+    if not (low.excess_regular_24m > 0).mean() > 0.5 > (low.excess_regular_12m > 0).mean():
+        wrong.append("most index-like funds were ahead over 24 months and behind over 12")
+    if not (nc.excess_regular_24m < 0).mean() > (known.excess_regular_24m < 0).mean():
+        wrong.append("the funds left out trailed more often than the funds measured")
+    if wrong:
+        raise ReportError(f"the templates say that {'; that '.join(wrong)}. That is no longer so: rewrite them.")
 
 
 def category_table(pub: pd.DataFrame, benchmark: pd.DataFrame) -> str:
@@ -304,22 +353,40 @@ def five_year_results(analysis: Path = ANALYSIS) -> tuple[pd.DataFrame, pd.DataF
     return five, five[is_true(five.significant_5pct_bh)]
 
 
+def comparator_lag(analysis: Path = ANALYSIS) -> float:
+    """How far the five-year comparator's regular plan trailed the TRI, over the months for which the TRI is held."""
+    c = pd.read_csv(analysis / "long_window_comparator.csv")
+    return -float(c[c.plan == "regular"].comparator_excess_ann.iloc[0])
+
+
+def not_covered(universe: pd.DataFrame, fund: pd.DataFrame) -> dict[str, int]:
+    """Live funds in the covered categories that the collected files do not hold, and how many of them belong to a fund house
+    of which other funds are here."""
+    missing = universe[is_true(universe.in_universe) & ~universe.fund_key.isin(fund.fund_key)]
+    here = missing.amc.isin(set(fund.amc))
+    return {"funds": len(missing), "other_houses": int((~here).sum()), "same_houses": int(here.sum()),
+            "part_houses": int(missing.amc[here].nunique())}
+
+
 def coverage_numbers(coverage: Path = COVERAGE, analysis: Path = ANALYSIS, reference: Path = config.REFERENCE) -> dict[str, str]:
     """Figures from the coverage and five-year steps, for the README and the market comparison."""
     fund, bench, proxy = (pd.read_csv(coverage / f"{n}.csv") for n in ("fund", "benchmark", "proxy_check"))
     uni, (five, sig) = pd.read_csv(reference / "coverage_universe.csv"), five_year_results(analysis)
-    live = int(is_true(uni.in_universe).sum())          # index funds and closed schemes are listed there too, not counted
+    out, lag = not_covered(uni, fund), comparator_lag(analysis)
     pub = fund[is_true(fund.publishable)]
     name = pd.read_csv(reference / "universe.csv").set_index("fund_id").scheme_name
     return {
         "cov_found": str(len(fund)), "cov_publishable": str(len(pub)), "cov_categories": str(pub.category.nunique()),
         "cov_houses": str(pub.amc.nunique()), "cov_ok_months": indian(fund.months_ok.sum()),
         "cov_latest_month": pd.Period(pub.latest_month.max(), "M").strftime("%B %Y"),
-        "cov_live": str(live), "cov_not_covered": str(live - len(fund)), "category_table": category_table(pub, bench),
+        "cov_not_covered": str(out["funds"]), "cov_missing_other": str(out["other_houses"]), "cov_missing_same": str(out["same_houses"]),
+        "cov_part_houses": str(out["part_houses"]), "cov_houses_beyond": str(pub[pub.category != "Large Cap"].amc.nunique()),
+        "category_table": category_table(pub, bench),
         "proxy_gap_max": pct(proxy.active_share_between.max()),
         "long_n": str(len(five)), "long_pos": str(int((five.excess_ann > 0).sum())), "long_sig": str(len(sig)),
         "long_sig_funds": names(fund_label(name[i]).removesuffix(" Fund") for i in sig.fund_id) or "none",
         "long_sig_xs": names(spct(x) for x in sig.excess_ann), "long_comparator": five.comparator_label.iloc[0],
+        "long_lag": pct(lag), "long_pos_after_lag": str(int((five.excess_ann > lag).sum())),
     }
 
 

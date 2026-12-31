@@ -22,7 +22,7 @@ I did not find these in the sources below.
 - **What the difference costs, fund by fund.** Daily expense ratios give each large-cap fund's gap above an index fund, in percentage points and in rupees, not a category average.
 - **Futures counted as holdings.** A fund that holds index or stock futures owns that exposure. Leaving index futures out makes a fund look more active than it is.
 - **Every figure can be traced.** Each fund-month is reconciled to the totals printed in the fund house's own file, and the site names the file. A fund-month that does not add up is left out and listed with the reason. So far all {{cov_ok_months}} add up.
-- **A threshold with a reason.** The usual 60% line would label {{n_as_under_060}} of {{n_classified}} large-cap funds, because SEBI makes them hold 80% in the top 100 stocks. The line used here comes from that rule and from the data.
+- **A threshold with a reason.** The usual 60% line would label {{n_as_under_060}} of {{n_classified}} large-cap funds, so it separates almost nothing. The line used here is twice what a passive portfolio scores under SEBI's rule for large-cap funds, and lies in a gap in the data.
 - **The size of the main assumption.** Index weights come from an index fund's portfolio. Independent index funds tracking the same index differ from each other by at most {{proxy_gap_max}} percentage points of active share.
 - **Open code, tests and a decision log.** Anyone can check a figure or disagree with a choice.
 
@@ -30,13 +30,13 @@ I did not find these in the sources below.
 
 1. **Fees and returns outside large cap.** The same public sources have the price and expense-ratio history, but the pipeline does not fetch it yet.
 2. **Hand downloads.** AMFI lists every fund house's disclosure page but does not host the files, so there is no single place to collect them from.
-3. **{{cov_not_covered}} diversified equity funds** in the same categories, from fund houses whose files have not been collected.
+3. **{{cov_not_covered}} diversified equity funds** in the same categories: {{cov_missing_other}} from fund houses of which no file has been collected, and {{cov_missing_same}} from {{cov_part_houses}} houses of which only the large-cap fund's file has.
 4. **A forecast.** Nothing here shows that active share predicts returns. That needs at least 18 to 24 months of portfolios.
 5. **Index weights from NSE.** The exact weights are licensed data.
 
 ## If this became a public service
 
-This is a portfolio project that reports measurements. Two rules would need professional advice before turning it into a service that recommends funds:
+This is a portfolio project. The website reports measurements and recommends nothing. The memo does recommend what a platform's product team could do about named funds; it is an exercise, not advice to investors. Two rules would need professional advice before turning it into a service that recommends funds:
 
 - **Registration.** SEBI requires registration for people who publish research or recommendations on securities, with some exemptions.
 - **Index data.** NSE Indices requires a licence to use or distribute its index data. This project publishes derived figures only, never index levels.

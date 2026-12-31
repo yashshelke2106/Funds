@@ -1,11 +1,12 @@
 """P7 report step: formatting helpers and the template renderer on small hand examples; the key numbers against
 figures worked by hand from verbatim copies of the pipeline's output (tests/fixtures/report, D-008)."""
+import hashlib
 from pathlib import Path
 
 import pytest
 
 from src import config
-from src.report import numbers, render
+from src.report import numbers, overview, render
 from src.report.numbers import MINUS, ReportError
 
 FX = Path(__file__).parent / "fixtures" / "report"
@@ -18,7 +19,8 @@ def frames():
 
 @pytest.fixture(scope="module")
 def values(frames):
-    return numbers.key_numbers(frames) | numbers.coverage_numbers(FX / "coverage", FX / "analysis", FX / "reference")
+    v = numbers.key_numbers(frames) | numbers.coverage_numbers(FX / "coverage", FX / "analysis", FX / "reference")
+    return v | overview.figures(numbers.fund_frame(frames), float(v["floor_sleeve"]))
 
 
 FIVE_YEAR = {"nippon_india_lc"}         # the one fund significantly ahead of the index fund over five years
@@ -101,10 +103,20 @@ def test_flagged_fund_figures(values):
     assert values["flag_rank_phrase"] == "the lowest of the 17"
 
 
+def test_what_speaks_against_singling_out_the_flagged_fund(values):
+    # rolling 12-month windows behind the TRI: Sundaram 24, HDFC 22, UTI 18; four funds without portfolios below -1.5712%
+    assert values["often_behind"] == "Sundaram Large Cap in 24 and HDFC Large Cap in 22"
+    assert (values["nc_worse"], values["nc_worse_min"], values["nc_worse_max"]) == ("4", MINUS + "1.93", MINUS + "2.51")
+    assert values["flag_plan_cost"] == "0.79"                      # -0.7802 - (-1.5712)
+    assert (values["flag_ter"], values["flag_before_ter"]) == ("1.78", "0.2")      # 1.7754 - 1.5712
+    assert (values["known_neg24"], values["nc_neg24"]) == ("4", "8")
+    assert (values["low_neg12"], values["active_neg12"], values["active_neg24"]) == ("8", "2", "3")
+
+
 def test_asset_and_fee_totals(values):
-    # regular AAUM, Rs lakh: 10 funds below 0.40 sum to 1,84,49,340.42; 7 above to 86,23,969.68
-    assert values["low_aaum_cr"] == "1,84,493" and values["classified_aaum_cr"] == "2,70,733"
-    assert values["low_aaum_share"] == "68"                        # 18449340.42 / 27073310.10 = 68.1%
+    # regular AAUM, Rs lakh: 10 funds below 0.40 sum to 1,84,50,061.46; 7 above to 86,23,969.68
+    assert values["low_aaum_cr"] == "1,84,501" and values["classified_aaum_cr"] == "2,70,740"
+    assert values["low_aaum_share"] == "68"                        # 18450061.46 / 27074031.14 = 68.1%
     assert values["low_cr"] == "1,783"                             # 1654.80 + 128.04
     assert values["classified_cr"] == "2,664"                      # + 880.91
     assert (values["low_fee_min"], values["low_fee_max"]) == ("0.83", "1.47")
@@ -121,11 +133,15 @@ def test_significance_uses_the_corrected_test(values):
     assert values["n_tested"] == "32" and values["n_significant_raw"] == "1" and values["n_significant"] == "0"
     assert values["raw_significant_funds"] == "Motilal Oswal Large Cap" and values["raw_significant_t"] == "+1.98"
     assert values["significant_funds"] == "none"
+    assert values["n_significant_raw_direct"] == "2"               # Motilal Oswal t 2.485, WhiteOak Capital t 2.276
 
 
 def test_coverage_figures(values):
     # coverage_universe.csv: 331 schemes, 328 live; fund.csv: 95 rows, 94 publishable, 11 categories, 17 fund houses
-    assert (values["cov_live"], values["cov_found"], values["cov_publishable"], values["cov_not_covered"]) == ("328", "95", "94", "233")
+    assert (values["cov_found"], values["cov_publishable"], values["cov_not_covered"]) == ("95", "94", "233")
+    # of the 233, 67 belong to eight houses of which only the large-cap fund is held; 77 of the 94 are not large cap, from 9 houses
+    assert (values["cov_missing_other"], values["cov_missing_same"], values["cov_part_houses"], values["cov_houses_beyond"]) == (
+        "166", "67", "8", "9")
     assert (values["cov_categories"], values["cov_houses"], values["cov_latest_month"]) == ("11", "17", "August 2026")
     assert values["cov_ok_months"] == "1,123" and values["proxy_gap_max"] == "1.16"        # 0.011558
     assert "| Small Cap | Nifty Smallcap 250 | 9 | 0.70 | 0.84 | 0.94 |" in values["category_table"]
@@ -137,6 +153,25 @@ def test_five_year_figures(values):
     assert (values["long_n"], values["long_pos"], values["long_sig"]) == ("27", "19", "1")
     assert values["long_sig_funds"] == "Nippon India Large Cap" and values["long_sig_xs"] == "+5.39"
     assert values["long_comparator"] == "Axis Nifty 100 Index Fund"
+    # long_window_comparator.csv: that fund's regular plan trailed the TRI by 0.9133 points; 14 of the 27 were ahead by more
+    assert (values["long_lag"], values["long_pos_after_lag"]) == ("0.91", "14")
+
+
+def test_the_overview_draws_every_fund_in_every_chart(values):
+    k = values
+    assert k["chart_active_share"].count("<rect") == k["chart_fees"].count("<rect") == 17 and k["chart_returns"].count("<rect") == 34
+    assert k["overview_table"].count("<tr>") == 18
+    assert f">{MINUS}1.57</text>" in k["chart_returns"] and f">{MINUS}3.15</text>" in k["chart_returns"]      # UTI, both windows
+    assert k["chart_active_share"].count(overview.INDIGO) == 10 and k["chart_active_share"].count(overview.MARIGOLD) == 7
+
+
+def test_the_overview_pdf_was_printed_from_the_page_beside_it():
+    page, pdf = (config.ROOT / "reports" / n for n in ("overview.html", "Closet_Indexing_Project_Overview.pdf"))
+    if not pdf.exists():
+        pytest.skip("no PDF in this checkout")
+    made_from = hashlib.sha256(page.read_bytes().replace(b"\r\n", b"\n")).hexdigest().encode()
+    assert pdf.read_bytes().rstrip().endswith(b"% overview.html sha256 " + made_from), (
+        "the PDF is older than reports/overview.html. Print it again: cd site; npm ci; npm run overview (needs Chrome). Or delete it")
 
 
 def test_threshold_and_sensitivity(values):
@@ -160,6 +195,21 @@ def test_stops_if_flagged_fund_count_changes(frames):
     assert v["n_under"] == "2" and v["n_low"] == "11" and "flag_fund" not in v
     with pytest.raises(ReportError, match="exactly one"):          # ... but the memo is not refilled
         numbers.check_memo_facts(f, v, FIVE_YEAR)
+
+
+@pytest.mark.parametrize("fund, column, value, message", [
+    ("tata_lc", "active_share_main_mean", 0.40, "two gaps as wide"),               # the gap at the threshold is now the narrowest
+    ("uti_lc", "excess_regular_24m", -0.02, "expense ratio is larger"),
+    ("uti_lc", "alpha_ann_regular_24m", -0.03, "changes nothing"),
+    ("nippon_india_lc", "excess_regular_24m", -0.01, "only one that meets the pause rule"),
+    ("axis_lc", "neg_share_12m_regular", 1.0, "both above the threshold"),
+])
+def test_a_sentence_of_the_memo_that_is_no_longer_true_stops_the_report(frames, fund, column, value, message):
+    """Each of these was once written wrongly or left out (D-108). The figures would refill; the sentence would be false."""
+    c = frames["cls"].copy()
+    c.loc[c.fund_id == fund, column] = value
+    with pytest.raises(ReportError, match=message):
+        numbers.check_wording(numbers.fund_frame(frames | {"cls": c}))
 
 
 def test_the_facts_behind_the_memo_hold_for_its_own_release(frames):
@@ -231,7 +281,7 @@ def test_private_notes_are_optional(tmp_path):
 @pytest.mark.parametrize("name", sorted(render.TARGETS))
 def test_every_template_renders_with_pipeline_numbers(name, values):
     text = render.render((render.TEMPLATES / name).read_text(encoding="utf-8"), values)
-    assert "{{" not in text and text.startswith("# ")
+    assert "{{" not in text and text.startswith("<!doctype html>\n" if name.endswith(".html") else "# ")
 
 
 @pytest.mark.parametrize("name", sorted(render.TARGETS))
