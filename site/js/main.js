@@ -17,8 +17,8 @@ const headerSearch = document.getElementById("find");
 let turn = 0;
 let quiet = null; // a hash set by a control on the page itself: the address changes, the page stays
 
-function notice(meta) {
-  const n = staleNotice(meta.release, monthsOverdue(meta.release, new Date()));
+function notice(meta, shown = meta.release) {
+  const n = staleNotice(shown, monthsOverdue(shown, new Date()), shown === meta.release ? "figures" : "portfolio");
   return n && h("aside", { class: "stale", "aria-label": "Age of the data" },
     h("p", null, h("b", null, n.title), ` ${n.short} `, h("a", { href: methodHash("status") }, "Data status")));
 }
@@ -47,7 +47,7 @@ const finder = (funds) => searchBox({ funds, label: "Find a fund or fund house",
 // keeps its height either way, so nothing moves when the box arrives.
 function place(view, ctx, withSearch) {
   headerSearch.replaceChildren(...(withSearch ? [finder(ctx.funds)] : []));
-  main.replaceChildren(h("div", { class: "band" }, h("div", { class: "wrap" }, withSearch && h("div", { class: "find-narrow" }, finder(ctx.funds)), ctx && notice(ctx.meta), ...view.band)),
+  main.replaceChildren(h("div", { class: "band" }, h("div", { class: "wrap" }, withSearch && h("div", { class: "find-narrow" }, finder(ctx.funds)), ctx && notice(ctx.meta, view.month), ...view.band)),
     h("div", { class: "wrap body" }, ...view.body));
   drawNow();
   document.title = view.title === SITE ? SITE : `${view.title} | ${SITE}`;

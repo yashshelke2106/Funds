@@ -114,7 +114,17 @@ export function step(rows, at, key) {
 const plain = (s) => s.toLowerCase().replaceAll("&", " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 const initials = (s) => plain(s).split(" ").map((w) => w[0]).join("");
 
-// Every word typed must appear in the fund's name, house or category. "midcap" finds "Mid Cap", "absl" Aditya Birla Sun Life.
+const has = (text, words) => words.every((w) => text.replaceAll(" ", "").includes(w));
+
+// The former name a search refers to, when the name of today does not explain the match: "bluechip" finds Axis Large Cap.
+export function formerMatch(fund, query) {
+  const words = plain(query).split(" ").filter(Boolean);
+  if (!words.length || has(`${plain(fund.name)} ${plain(fund.amc)} ${plain(fund.category)}`, words)) return null;
+  return fund.former_names.find((n) => has(`${plain(n)} ${plain(fund.amc)}`, words)) ?? null;
+}
+
+// Every word typed must appear in the fund's name, house or category, or in a name it had before. "midcap" finds "Mid Cap",
+// "absl" Aditya Birla Sun Life.
 export function search(funds, query, limit = Infinity) {
   const q = plain(query);
   if (!q) return [];
@@ -126,7 +136,7 @@ export function search(funds, query, limit = Infinity) {
     const all = `${name} ${plain(f.amc)} ${plain(f.category)}`;
     const squeezed = all.replaceAll(" ", "");
     const short = initials(house).length > 2 ? initials(house) : "";
-    if (!words.every((w) => squeezed.includes(w) || w === short)) continue;
+    if (!words.every((w) => squeezed.includes(w) || w === short) && !formerMatch(f, query)) continue;
     const score = name.startsWith(q) ? 0 : words.every((w) => ` ${name}`.includes(` ${w}`)) ? 1 : 2;
     scored.push({ f, score });
   }

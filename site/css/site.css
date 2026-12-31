@@ -77,6 +77,7 @@ h1 { font-size: clamp(30px, 5.1vw, 54px); line-height: 1.06; font-weight: 650; f
 .find-more { display: block; color: var(--ink-2); font-size: 15px; line-height: 1.35; }
 .find-none { font-size: 15px; color: var(--on-band-2); }
 .find-none:not(:empty) { padding-top: 6px; }
+.find-none a { color: inherit; }
 .find-big { width: min(620px, 100%); margin-top: 26px; }
 .find-big label { display: block; margin-bottom: 6px; font-weight: 600; }
 .find-big input { padding: 13px 16px; font-size: 19px; background: #fff; color: #000; border-color: #fff; }
@@ -207,6 +208,7 @@ details table { margin-top: 10px; }
 .rupee:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
 .fee-heads { display: flex; justify-content: space-between; gap: 20px; font-size: 19px; line-height: 1.25; }
 .fee-heads p:last-child { text-align: right; }
+.money.unknown { visibility: hidden; }
 .fee-bar { display: flex; gap: 3px; height: 30px; margin: 7px 0 9px; }
 .fee-bar i { flex: 1 1 0; }
 .fee-bar .same { background: var(--same); }
@@ -294,11 +296,14 @@ details table { margin-top: 10px; }
 
 /* method */
 .contents { columns: 2; max-width: 40em; margin-top: 22px; column-gap: 40px; }
-.contents li { padding: 4px 0; }
+.contents li a { display: inline-block; padding: 5px 0; min-height: 24px; }
 .content > p { max-width: 43em; }
 .limits { max-width: 43em; list-style: disc; padding-left: 1.1em; }
 .limits li + li { margin-top: 8px; }
 .files li { padding: 3px 0; }
+.unit { display: none; }
+.keys { visibility: hidden; margin-top: 6px; color: var(--on-band-2); font-size: 15px; }
+.picture:has(.swarm a:focus-visible) .keys { visibility: visible; }
 pre { margin: 0; padding: 14px 16px; background: var(--wash); overflow-x: auto; font: 15px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .state.pass { color: var(--good); }
 .state.fail { color: var(--bad); }
@@ -333,6 +338,8 @@ footer a { color: inherit; display: inline-block; margin-right: 26px; padding: 3
   .funds .c-same .mini { flex: 1; height: 14px; }
   .funds td:not(.c-same):not(.c-category):not(.c-label)::before { content: attr(data-title); display: block; font-size: 14px; line-height: 1.2; color: var(--ink-2); }
   .funds td .under { font-size: 14px; }
+  .funds .unit { display: inline; color: var(--ink-2); font-size: 14px; }
+  .funds tbody th a { display: inline-block; padding: 4px 0; }
   .funds td:has(> .none) { display: none; }
   .versus thead { display: none; }
   .versus tr { padding: 10px 0; }

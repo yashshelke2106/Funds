@@ -34,8 +34,8 @@ def summary(d: dict) -> dict:
     page cannot disagree."""
     p, fee, ret = d["portfolio"], d["fees"], d["returns"]
     regular = ret["regular"] if ret else {}
-    return dict(slug=d["slug"], name=d["name"], amc=d["amc"], category=d["category"], benchmark_id=d["benchmark_id"],
-                label=d["label"], portfolio={k: p[k] for k in SUMMARY_FIELDS} if p else None,
+    return dict(slug=d["slug"], name=d["name"], former_names=d["former_names"], amc=d["amc"], category=d["category"],
+                benchmark_id=d["benchmark_id"], label=d["label"], portfolio={k: p[k] for k in SUMMARY_FIELDS} if p else None,
                 fees=dict(gap_regular=fee["regular"]["gap"], gap_direct=fee["direct"]["gap"]) if fee else None,
                 returns=dict(excess_12m_regular=regular["12m"]["excess"], excess_24m_regular=regular["24m"]["excess"],
                              excess_24m_direct=ret["direct"]["24m"]["excess"],

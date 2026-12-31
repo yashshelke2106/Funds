@@ -25,6 +25,7 @@
         "required": [
           "slug",
           "name",
+          "former_names",
           "amc",
           "category",
           "benchmark_id",
@@ -45,6 +46,15 @@
           "name": {
             "type": "string",
             "minLength": 1
+          },
+          "former_names": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Names the fund had earlier in the returns window, oldest first, from AMFI's expense-ratio files. Large-cap funds only."
           },
           "amc": {
             "type": "string",

@@ -67,6 +67,8 @@ test("stale notice names the months", () => {
   assert.equal(w.staleNotice("2026-08", ["2026-09"]).short, "One newer month is due but not here yet.");
   assert.equal(w.staleNotice("2026-08", ["2026-09", "2026-10", "2026-11"]).short, "Three newer months are due but not here yet.");
   assert.equal(w.staleNotice("2026-08", []), null);
+  assert.equal(w.staleNotice("2026-08", ["2026-09"]).title, "These figures are for August\u00a02026.");
+  assert.equal(w.staleNotice("2026-07", ["2026-08"], "portfolio").title, "This fund's portfolio is for July\u00a02026.");
   assert.equal(w.staleNotice("2026-08", ["2026-09"]).text, "September\u00a02026 is due but not here yet, so what a fund holds may have changed since.");
   assert.match(w.staleNotice("2026-08", ["2026-09", "2026-10", "2026-11"]).text, /^September, October and November\u00a02026 are due/);
   assert.match(w.staleNotice("2026-11", ["2026-12", "2027-01"]).text, /^December\u00a02026 and January\u00a02027 are due/);
@@ -174,4 +176,27 @@ test("index.html preloads every module, so the page needs one round trip and not
   const files = readdirSync(new URL("js/", root), { recursive: true }).filter((p) => p.endsWith(".js") && p !== "main.js").map((p) => `js/${p.replaceAll("\\", "/")}`);
   const listed = [...readFileSync(new URL("index.html", root), "utf8").matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(listed.sort(), files.sort());
+});
+
+test("a fund is found by the name it had before, and says so", () => {
+  const funds = [{ name: "HDFC Large Cap Fund", amc: "HDFC Mutual Fund", category: "Large Cap", former_names: ["HDFC Top 100 Fund"] },
+    { name: "Axis Large Cap Fund", amc: "Axis Mutual Fund", category: "Large Cap", former_names: ["Axis Bluechip Fund"] },
+    { name: "Axis Small Cap Fund", amc: "Axis Mutual Fund", category: "Small Cap", former_names: [] }];
+  const names = (q) => calc.search(funds, q).map((f) => f.name);
+  assert.deepEqual(names("hdfc top 100"), ["HDFC Large Cap Fund"]);
+  assert.deepEqual(names("bluechip"), ["Axis Large Cap Fund"]);
+  assert.deepEqual(names("axis blue chip"), ["Axis Large Cap Fund"]);
+  assert.deepEqual(names("axis"), ["Axis Large Cap Fund", "Axis Small Cap Fund"]);
+  assert.deepEqual(names("parag parikh"), []);
+  assert.equal(calc.formerMatch(funds[0], "top 100"), "HDFC Top 100 Fund");
+  assert.equal(calc.formerMatch(funds[0], "hdfc large"), null); // today's name explains the match, so nothing to say
+  assert.equal(calc.formerMatch(funds[0], " "), null);
+});
+
+test("a line that misses level is still called luck when many funds were tested, with the reason", () => {
+  const at = (excess, distinguishable, tests = 32) => w.windowVerdict({ status: "ok", excess, tracking_error: 0.04, years: 4, distinguishable, tests }).sure;
+  assert.equal(at(0.01, false), "Could be luck"); //                          range: 1 point, plus or minus 3.92
+  assert.match(at(0.05, false), /^Could be luck: with 32 funds tested, some lines miss “level” by chance$/);
+  assert.equal(at(0.05, true), "More than luck is likely to explain");
+  assert.equal(at(0.05, false, null), "Could be luck");
 });

@@ -128,6 +128,14 @@ def _last_dates(data: Path) -> dict[str, str]:
             "amfi": config.NAVALL_SNAPSHOT_DATE.isoformat()}
 
 
+def _former_names(data: Path, universe: pd.DataFrame) -> dict[str, list[str]]:
+    """{fund_id: names the fund had earlier in the window}. Only large-cap funds have expense-ratio files."""
+    ter = pd.read_parquet(_need(data / "interim" / "ter_daily.parquet", "ter"), columns=["fund_id", "scheme_name", "ter_date"])
+    last = ter.groupby(["fund_id", "scheme_name"]).ter_date.max().reset_index()
+    now = dict(zip(universe.fund_id, universe.scheme_name))
+    return {f: names.former_names(zip(g.scheme_name, g.ter_date), now[f]) for f, g in last.groupby("fund_id") if f in now}
+
+
 def _ops(data: Path, strict: bool) -> dict:
     """gates.json and inputs_manifest.json from the ops step. Strict mode needs both, for this release, and a pass."""
     release, out = config.WINDOW_END.strftime("%Y-%m"), {}
@@ -166,6 +174,7 @@ def load_inputs(data: Path = config.DATA, strict: bool = True) -> dict:
         inp[k] = pd.read_csv(p) if p.exists() else None
     inp["ter"] = _ter_means(data / "warehouse.duckdb")
     inp["last_dates"] = _last_dates(data)
+    inp["former_names"] = _former_names(data, inp["universe"])
     try:
         inp["key_numbers"] = numbers.key_numbers(numbers.load(ana, met, data / "reference"))
     except numbers.ReportError as e:
@@ -339,8 +348,9 @@ def fund_docs(inp: dict) -> list[dict]:
     months = month_range(config.HOLDINGS_START.strftime("%Y-%m"), config.WINDOW_END.strftime("%Y-%m"))
     release, docs = config.WINDOW_END.strftime("%Y-%m"), []
 
-    def doc(slug, printed, amc, category, benchmark_id, **rest) -> dict:
-        return dict(schema_version=SCHEMA_VERSION, release=release, slug=slug, name=names.fund_name(printed), amc=amc,
+    def doc(slug, printed, fund_id, amc, category, benchmark_id, **rest) -> dict:
+        return dict(schema_version=SCHEMA_VERSION, release=release, slug=slug, name=names.fund_name(printed),
+                    former_names=inp["former_names"].get(fund_id, []), amc=amc,
                     category=category, benchmark_id=benchmark_id, benchmark=benchmarks[benchmark_id], **rest)
 
     for f in pub.itertuples():
@@ -352,14 +362,14 @@ def fund_docs(inp: dict) -> list[dict]:
         if v1 and label != label_for(f.active_share_mean, f.category):
             raise PublishError(f"{f.fund_key}: the coverage and V1 averages fall on different sides of the label cut-off")
         held = p[p.w_fund_main != 0].sort_values(["w_fund_main", "sec_key"], ascending=[False, True])
-        docs.append(doc(slugs[f.fund_key], f.label, f.amc, f.category, f.benchmark_id, label=label,
+        docs.append(doc(slugs[f.fund_key], f.label, v1, f.amc, f.category, f.benchmark_id, label=label,
                         portfolio=portfolio_block(f, monthly, p, latest), monthly=monthly, difference=difference_block(p),
                         holdings=[_stock(r) for r in held.itertuples()],
                         fees=fees_block(v1, inp) if v1 else None, returns=returns_block(v1, inp) if v1 else None,
                         provenance=dict(month=f.latest_month, file=str(latest.source_file), sheet=text(latest.source_sheet),
                                         gap_to_stated_total_lakh=r6(latest.recon_gap_lakh))))
     for fid, u in v1_only.iterrows():
-        docs.append(doc(slugs[fid], fund_label(u.scheme_name), u.amc, LABEL_CATEGORY, "nifty100", label=None, portfolio=None,
+        docs.append(doc(slugs[fid], fund_label(u.scheme_name), fid, u.amc, LABEL_CATEGORY, "nifty100", label=None, portfolio=None,
                         monthly=[], difference=None, holdings=[], fees=fees_block(fid, inp), returns=returns_block(fid, inp),
                         provenance=None))
     return sorted(docs, key=lambda d: d["slug"])

@@ -19,8 +19,9 @@ export function home({ meta, funds }) {
   return {
     title: "How much of your fund is just the index?",
     band: [h("div", { class: "hero" }, h("div", null, h("h1", null, "How much of your fund is just the index?"), find),
-      h("div", { class: "findings" }, homeFindings(meta, funds).map((t) => h("p", null, t)), h("p", { class: "when" }, `Portfolios of ${month(meta.release)}${older.length ? `; ${older.length} funds of ${list([...new Set(older)].map(month))}` : ""}`))),
-      h("figure", { class: "picture" }, h("figcaption", null, "Each dot is one fund, placed by how much of it is the same as its index. The short line marks the middle fund of a category."), chart.root)],
+      h("div", { class: "findings" }, homeFindings(meta, funds).map((t) => h("p", null, t)), h("p", { class: "when" }, `Portfolios of ${month(meta.release)}${older.length ? `; ${older.length} funds of ${list([...new Set(older)].map(month))}` : ""}. Fees and returns: large-cap funds only.`))),
+      h("figure", { class: "picture" }, h("figcaption", null, "Each dot is one fund, placed by how much of it is the same as its index. The short line marks the middle fund of a category."), chart.root,
+        h("p", { class: "keys", "aria-hidden": "true" }, "Arrow keys move between funds. Enter opens one."))],
     body: [h("section", { class: "part" }, h("div", { class: "margin" }, h("h2", null, "How to read this")),
       h("div", { class: "content prose" },
         h("p", null, "A fund and its index hold many of the same stocks. For every stock, the smaller of the two weights is money the fund invests exactly as an "

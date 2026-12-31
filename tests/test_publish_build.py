@@ -27,7 +27,8 @@ def inp():
                 floor=pd.read_csv(REP / "analysis" / "passive_reference.csv"),
                 universe=uni[uni.fund_id.isin(["uti_lc", "hsbc_lc", "samco_lc"])], inference=None, long_window=None,
                 key_numbers=numbers.key_numbers(numbers.load(REP / "analysis", REP / "metrics", REP / "reference")),
-                last_dates=dict(tri="2026-08-31", ter="2026-08-31", nav="2026-09-24", amfi="2026-09-24"), gates=None, inputs=None)
+                last_dates=dict(tri="2026-08-31", ter="2026-08-31", nav="2026-09-24", amfi="2026-09-24"), gates=None, inputs=None,
+                former_names={"uti_lc": ["UTI Old Name Fund"]})
 
 
 @pytest.fixture()
@@ -54,6 +55,19 @@ def test_dumps_puts_one_row_on_one_line_and_refuses_nan():
 
 
 # ---------- names and slugs
+
+def test_former_names_come_from_the_expense_ratio_files_once_each_and_oldest_first():
+    rows = [("SBI BLUE CHIP FUND", "2025-06-29"), ("SBI Blue Chip Fund", "2025-06-30"), ("SBI Large Cap Fund", "2026-08-31"),
+            ("SBI Magnum Equity Fund", "2024-01-01"), ("SBI LARGE CAP FUND (erstwhile Blue Chip Fund)", "2025-07-01")]
+    assert names.former_names(rows, "SBI LARGE CAP FUND") == ["SBI Magnum Equity Fund", "SBI Blue Chip Fund"]
+    assert names.former_names(rows[2:3], "SBI LARGE CAP FUND") == []
+
+
+def test_former_names_are_published_for_the_fund_page_and_the_search(docs):
+    assert docs["uti-large-cap"]["former_names"] == ["UTI Old Name Fund"]
+    assert verify.summary(docs["uti-large-cap"])["former_names"] == ["UTI Old Name Fund"]
+    assert all(d["former_names"] == [] for s, d in docs.items() if s != "uti-large-cap")
+
 
 def test_company_names_are_cleaned_and_one_per_key():
     rows = [("A", "HDFC BANK LTD"), ("A", "HDFC Bank Limited"), ("A", "HDFC Bank Ltd ! ~~"), ("B", "SJVN LTD."),

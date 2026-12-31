@@ -1,6 +1,6 @@
 // Sentences built from the data. Every sentence on the site that contains a result comes from here, so it can be tested.
 import { fixed, list, lowerCategory, month, monthName, points, pointsText, rupees, samePct, plural } from "./format.js";
-import { yearlyCost } from "./calc.js";
+import { likelyRange, yearlyCost } from "./calc.js";
 
 const YEARS = { 1: "one year", 2: "two years", 3: "three years", 4: "four years", 5: "five years" };
 export const yearsText = (y) => YEARS[y] || `${fixed(y, 1)} years`;
@@ -25,20 +25,21 @@ export function homeFindings(meta, funds) {
 
 const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
-// Shown on every page while a newer month is due: one short line there, the months by name on the status page.
-export function staleNotice(release, overdue) {
+// Shown on every page while a newer month is due: one short line there, the months by name on the status page. `what` is
+// "portfolio" on the page of a fund whose latest file is older than the release.
+export function staleNotice(release, overdue, what = "figures") {
   if (!overdue.length) return null;
   const n = overdue.length;
   const names = overdue.map((m, i) => (i === n - 1 || m.slice(0, 4) !== overdue[i + 1].slice(0, 4) ? month(m) : monthName(m)));
   const which = n > 4 ? `The ${n} months from ${month(overdue[0])} to ${month(overdue.at(-1))}` : list(names);
-  return { title: `These figures are for ${month(release)}.`,
+  return { title: what === "figures" ? `These figures are for ${month(release)}.` : `This fund's portfolio is for ${month(release)}.`,
     short: `${COUNT[n] ?? n} newer ${n === 1 ? "month is" : "months are"} due but not here yet.`,
     text: `${which} ${n === 1 ? "is" : "are"} due but not here yet, so what a fund holds may have changed since.` };
 }
 
 export function costSentence(gap, amount, plan) {
-  const cost = rupees(Math.abs(yearlyCost(amount, gap)));
   if (Math.abs(gap) < 0.00005) return `The same as an index fund, in the ${PLAN[plan]}.`;
+  const cost = rupees(Math.abs(yearlyCost(amount, gap)));
   return gap > 0
     ? `${pointsText(gap)} a year more than an index fund. On ${rupees(amount)} that is ${cost} a year.`
     : `${pointsText(gap)} a year less than an index fund. On ${rupees(amount)} that is ${cost} a year less.`;
@@ -71,7 +72,9 @@ export function windowVerdict(w) {
   if (w.status !== "ok") return null;
   const gap = Math.abs(w.excess) < 0.00005 ? "Level with it" : `${points(Math.abs(w.excess))} points a year ${w.excess > 0 ? "ahead" : "behind"}`;
   if (w.distinguishable === null) return { gap, sure: "Not tested in this release" };
-  return { gap, sure: w.distinguishable ? "More than luck is likely to explain" : "Could be luck" };
+  const range = likelyRange(w);
+  const misses = range && (range[0] > 0 || range[1] < 0);
+  return { gap, sure: w.distinguishable ? "More than luck is likely to explain" : misses && w.tests ? `Could be luck: with ${w.tests} funds tested, some lines miss “level” by chance` : "Could be luck" };
 }
 
 export function labelReason(label, p, meta) {

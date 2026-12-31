@@ -65,6 +65,17 @@ def fund_name(label: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"\s+-\s+", " ", str(label))).strip(" .")
 
 
+def former_names(rows: Iterable[tuple[str, str]], now: str) -> list[str]:
+    """(name in AMFI's expense-ratio files, last day it was used) pairs of one fund and its name today -> the names it had
+    before, oldest first. Readers look for the name they bought. Spellings of one name count once, the latest wins."""
+    key = lambda n: re.sub(r"(fund|scheme)$", "", re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", n.lower())))
+    last: dict[str, tuple[str, str]] = {}
+    for name, day in rows:
+        if key(name) != key(now):
+            last[key(name)] = max(last.get(key(name), ("", "")), (str(day), fund_name(name)))
+    return [name for _, name in sorted(last.values())]
+
+
 def slug_for(key_or_name: str) -> str:
     """'uti_large_cap_fund' or 'UTI Large Cap Fund' -> 'uti-large-cap'. Raises if the result cannot be used in a hash."""
     s = re.sub(r"-fund$", "", slugify(str(key_or_name)).replace("_", "-"))

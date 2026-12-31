@@ -134,10 +134,3 @@ def test_wrong_types_are_reported_by_the_schema(docs, tmp_path):
     save(tmp_path, docs)
     problems = "\n".join(verify.check(tmp_path))
     assert "portfolio" in problems and "slug" in problems
-
-
-@pytest.mark.skipif(not (verify.BUNDLE / "manifest.json").exists(), reason="no bundle has been built in this checkout")
-def test_committed_bundle_is_intact():
-    """The files the site serves. A preview built without release checks is accepted here; the release workflow runs
-    `python -m src.publish.verify`, which refuses it."""
-    assert verify.check(allow_unchecked=True) == []

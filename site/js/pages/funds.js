@@ -8,6 +8,7 @@ import { miniBar } from "../ui/bar.js";
 // Kept while the site is open, so a visit to a fund page and back does not lose the reader's place.
 const state = { house: "", label: "", sort: "same", down: true };
 const round = (x) => (x === null ? null : Number((x * 100).toFixed(2)));
+const unit = () => h("span", { class: "unit" }, " points a year"); // the column heading says it on a wide screen
 const none = () => h("span", { class: "none" }, h("span", { "aria-hidden": "true" }, "–"), h("span", { class: "sr" }, "not collected"));
 
 const COLUMNS = [
@@ -15,14 +16,14 @@ const COLUMNS = [
     cell: (f) => [h("a", { href: fundHash(f.slug) }, f.name), h("span", { class: "under" }, house(f.amc))] },
   { key: "category", title: "Category", value: (f) => f.category, csv: (f) => f.category, first: false, cell: (f) => f.category },
   { key: "same", title: "Same as its index", value: (f) => (f.portfolio ? 1 - f.portfolio.active_share : null), csv: (f) => (f.portfolio ? round(1 - f.portfolio.active_share) : null), unit: "%", first: true,
-    cell: (f, release) => (f.portfolio ? [miniBar(f.portfolio.active_share), h("span", { class: "figure" }, `${split(f.portfolio.active_share).same}%`),
+    cell: (f, release) => (f.portfolio ? [miniBar(f.portfolio.active_share), h("span", { class: "figure" }, `${split(f.portfolio.active_share).same}%`, h("span", { class: "unit" }, " the same")),
       f.portfolio.month === release ? null : h("span", { class: "under" }, monthShort(f.portfolio.month))] : none()) },
   { key: "mean", title: "Average of 12 months", value: (f) => (f.portfolio ? 1 - f.portfolio.active_share_mean : null), csv: (f) => (f.portfolio ? round(1 - f.portfolio.active_share_mean) : null), unit: "%", first: true,
     cell: (f) => (f.portfolio ? [pct(1 - f.portfolio.active_share_mean), f.portfolio.months === 12 ? null : h("span", { class: "under" }, `${f.portfolio.months} months`)] : none()) },
   { key: "fee", title: "Fee above an index fund", value: (f) => f.fees?.gap_regular ?? null, csv: (f) => round(f.fees?.gap_regular ?? null), unit: "points a year, regular plan", first: true,
-    cell: (f) => (f.fees ? signed(f.fees.gap_regular * 100) : none()) },
+    cell: (f) => (f.fees ? [signed(f.fees.gap_regular * 100), unit()] : none()) },
   { key: "gain", title: "Two years against the index", value: (f) => f.returns?.excess_24m_regular ?? null, csv: (f) => round(f.returns?.excess_24m_regular ?? null), unit: "points a year, regular plan", first: true,
-    cell: (f) => (f.returns && f.returns.excess_24m_regular !== null ? [signed(f.returns.excess_24m_regular * 100),
+    cell: (f) => (f.returns && f.returns.excess_24m_regular !== null ? [signed(f.returns.excess_24m_regular * 100), unit(),
       h("span", { class: "under" }, { true: "more than luck", false: "could be luck", null: "not tested" }[f.returns.distinguishable_24m_regular])] : none()) },
   { key: "label", title: "Label", value: (f) => (f.label ? LABEL[f.label] : null), csv: (f) => (f.label ? LABEL[f.label] : null), first: false, cell: (f) => (f.label ? LABEL[f.label] : "") },
 ];
@@ -80,7 +81,7 @@ export function fundsPage({ meta, funds, goQuietly }, wanted) {
   draw();
   return {
     title: category ? `${category} funds` : "All funds",
-    band: [h("h1", null, "All funds"), h("p", { class: "sub" }, `How much of each fund is the same as its index, on its latest portfolio: ${month(meta.release)} unless the row says otherwise.`)],
+    band: [h("h1", null, "All funds"), h("p", { class: "sub" }, `How much of each fund is the same as its index, on its latest portfolio: ${month(meta.release)} unless the row says otherwise. Compare funds within one category, because each has its own index. Less like the index does not mean better.`)],
     body: [h("div", { class: "filters" },
       choice("Category", "All categories", categories.map((c) => [c, c]), category, (v) => {
         category = v;

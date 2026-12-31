@@ -70,7 +70,6 @@ function fees(fund, plan, onamount) {
       h("div", { class: "fee-bar", role: "img", "aria-label": `Of ${rupees(mine)} a year, an index fund would charge ${rupees(theirs)}` },
         h("i", { class: "same", style: { "flex-grow": String(base) } }), h("i", { class: "extra", style: { "flex-grow": String(1 - base) } })),
       h("p", { class: "note" }, `This fund takes ${rupees(mine)} a year from ${rupees(amount)}, before any growth. It is deducted from the fund's value every day; no bill arrives.`));
-    onamount(amount);
   };
   const error = h("p", { class: "error", id: "amount-error", role: "alert" });
   const start = Number(recall("amount")) || 100000;
@@ -79,12 +78,14 @@ function fees(fund, plan, onamount) {
       const v = parseAmount(input.value);
       error.textContent = v ? "" : "Type an amount in rupees, such as 2,50,000 or 2.5 lakh.";
       input.setAttribute("aria-invalid", String(!v));
+      money.classList.toggle("unknown", !v); // a sum worked out from half an amount would look right and be wrong
+      if (v) draw(v);
+    }, onchange: () => { // done typing: now remember it and use it at the top of the page
+      const v = parseAmount(input.value);
       if (!v) return;
       remember("amount", v);
-      draw(v);
-    }, onblur: () => {
-      const v = parseAmount(input.value);
-      if (v) input.value = rupees(v).slice(1);
+      input.value = rupees(v).slice(1);
+      onamount(v);
     } });
   draw(start);
   const row = (name, ter) => h("tr", null, h("th", { scope: "row" }, name), h("td", null, pct(ter, 2)));
@@ -112,7 +113,7 @@ function returns(fund, plan) {
       rangePlot(w, limit, w === lastOk), h("p", { class: "verdict" }, h("b", null, v.gap), h("span", null, v.sure)));
   };
   const rolling = r.rolling_12m;
-  return part("Has the difference paid off?", h("p", null, `Returns after fees, up to ${day(fund.fees.end)}. The dot is what happened; the line shows how far the true yearly gap could plausibly lie from it. When the line crosses “level”, chance alone could explain the result.`),
+  return part("Has the difference paid off?", h("p", null, `Returns after fees, up to ${day(fund.fees.end)}. The dot is what happened; the line shows how far the true yearly gap could plausibly lie from it. When the line crosses “level”, chance alone could explain the result. When it only just misses, chance still can, because many funds were tested.`),
     h("div", { class: "windows", role: "group", "aria-label": "Points a year ahead of or behind the comparison" }, windows.map(line)),
     h("p", null, `Of the ${rolling.windows} 12-month periods that ended at a month-end in this time, the fund was behind the index in ${rolling.behind}.`),
     tests.length ? h("p", { class: "note" }, `“Could be luck” allows for the fact that ${Math.max(...tests)} funds were tested at once: with that many, some will look good or bad by chance. `, h("a", { href: methodHash("sure") }, "How this is tested")) : null,
@@ -171,9 +172,9 @@ export function fundPage({ meta }, fund) {
     : h("p", { class: "missing" }, "We have not collected this fund's portfolio, so we cannot say how much of it is the same as its index.");
   const none = part("Fees and returns", null, h("p", { class: "missing" }, "Fees and returns are not collected yet for funds outside large cap, so this page cannot say what the difference costs or whether it has paid off."));
   return {
-    title: fund.name,
+    title: fund.name, month: p?.month,
     band: [h("h1", { tabindex: -1 }, fund.name),
-      h("p", { class: "sub" }, `${fund.amc}. ${fund.category} fund, compared with the ${fund.benchmark}.`), top,
+      h("p", { class: "sub" }, `${fund.amc}. ${fund.category} fund, compared with the ${fund.benchmark}.${fund.former_names.length ? ` Formerly ${list(fund.former_names)}.` : ""}`), top,
       fund.fees ? [planSwitch(plan, (v) => {
         plan = v;
         remember("plan", v);

@@ -118,7 +118,8 @@ test("the home page can be searched with the keyboard alone", async () => {
   await page.waitForFunction(() => /just the index/.test(document.querySelector("h1").textContent));
   await page.focus(".find input");
   await page.keyboard.type("zzzz");
-  assert.match(await text(page, ".find-none"), /No fund matches/);
+  assert.match(await text(page, ".find-none"), new RegExp(`This site covers ${FUNDS.length} funds`));
+  assert.equal(await page.$eval(".find-none a", (a) => a.getAttribute("href")), "#funds");
   await page.close();
 });
 
@@ -212,10 +213,19 @@ test("the fee calculator multiplies the published gap by the amount typed", asyn
   };
   await type("2.5 lakh");
   assert.ok((await text(page, ".money")).includes(`${inr(2.5e5 * (regular.ter - regular.comparator_ter))} is extra`));
+  assert.ok((await text(page, ".answers")).includes("On ₹1,00,000"), "the sentence at the top waits until the reader is done");
+  await page.keyboard.press("Enter");
   assert.ok((await text(page, ".answers")).includes(`On ₹2,50,000 that is ${inr(2.5e5 * regular.gap)} a year`));
-  await type("lots");
-  assert.match(await text(page, ".error"), /Type an amount in rupees/);
-  assert.equal(await page.$eval("#amount", (i) => i.getAttribute("aria-invalid")), "true");
+  for (const wrong of ["lots", "1e9", "0", "-500", "999999999999999"]) { // several of these start with a readable number
+    await type(wrong);
+    await page.keyboard.press("Enter");
+    assert.match(await text(page, ".error"), /Type an amount in rupees/, wrong);
+    assert.equal(await page.$eval("#amount", (i) => i.getAttribute("aria-invalid")), "true");
+    assert.equal(await page.$eval(".money", (m) => getComputedStyle(m).visibility), "hidden", wrong);
+    assert.ok((await text(page, ".answers")).includes("On ₹2,50,000"), wrong);
+  }
+  await page.reload({ waitUntil: "networkidle0" });
+  assert.equal(await page.$eval("#amount", (i) => i.value), "2,50,000"); // the last good amount, never a half-typed one
   await type("1,00,000");
   await page.focus("input[value=regular]");
   await page.keyboard.press("ArrowRight");
