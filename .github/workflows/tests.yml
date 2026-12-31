@@ -1,4 +1,8 @@
 name: tests
+
+# Runs on every pull request and every push to main. deploy.yml publishes a commit only after all of these jobs have passed.
+# A checkout has no raw data, so tests that need the pipeline's own outputs skip here (D-068).
+
 on:
   push:
     branches: [main]
@@ -7,14 +11,96 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # A new push to a pull request replaces its older run. A run on main is never cancelled: deploy.yml needs its result.
+  group: tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  lint:
+    name: lint and types
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
-      - run: python -m pytest -q
+          cache-dependency-path: requirements-dev.lock
+      - run: pip install --require-hashes -r requirements-dev.lock
+      # With no index pip can only succeed if nothing is left to install: a lock that is out of date fails here.
+      - name: Both locks agree, and they satisfy requirements.txt
+        run: |
+          pip install --no-index --require-hashes -r requirements.lock
+          pip install --no-index -r requirements.txt -r requirements-dev.txt
+      - run: ruff check .
+      - run: mypy
+      - name: No licensed index data or raw downloads in the repository
+        run: python scripts/guard_licensed_data.py
+
+  test:
+    name: tests on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]    # the pipeline is run on Windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.lock
+      - run: pip install --require-hashes -r requirements-dev.lock
+      # Fails below the coverage floor in pyproject.toml.
+      - run: python -m pytest -q --cov
+
+  web:
+    name: website and published data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # Both checks are tied to the site itself, so neither can go missing quietly while there is a site to check.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        if: ${{ hashFiles('site/index.html') != '' }}
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Published data
+        if: ${{ hashFiles('site/index.html') != '' }}
+        run: |
+          pip install --require-hashes -r requirements.lock
+          python -m src.publish.verify site/data/v1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: ${{ hashFiles('site/index.html') != '' }}
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Website
+        if: ${{ hashFiles('site/index.html') != '' }}
+        working-directory: site
+        run: npm ci && npm test
+
+  container:
+    name: container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --tag funds .
+      - name: Tests inside the image, without a network
+        run: docker run --rm --network none funds python -m pytest -q

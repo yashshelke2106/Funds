@@ -1,0 +1,115 @@
+name: deploy
+
+# Publishes site/ to GitHub Pages. It starts by itself when the tests workflow finishes on main, and can be started by hand.
+# Either way it publishes only the newest commit on main, only if every job of the tests workflow passed for that commit, and
+# only after the published data has been verified once more. Then it asks the live site which release it serves.
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false        # never stop halfway through a deployment
+
+jobs:
+  build:
+    name: verify and package
+    # "push" keeps out pull requests, including one from a fork whose branch is also called main.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read                # the result of the tests workflow, for a run started by hand
+      contents: read
+    outputs:
+      commit: ${{ steps.commit.outputs.sha }}
+      release: ${{ steps.bundle.outputs.release }}
+      meta_sha256: ${{ steps.bundle.outputs.meta_sha256 }}
+    steps:
+      # The commit to publish is read from the main branch. The event's own commit is only compared with it, never checked out.
+      - name: Newest commit on main, if its tests passed
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            query="head_sha=$sha&event=push&status=success"
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?$query" --jq .total_count)
+            if [ "$passed" -eq 0 ]; then
+              echo "::error::Nothing was published: the tests have not passed for $sha, the newest commit on main."
+              exit 1
+            fi
+          elif [ "$TESTED" != "$sha" ]; then
+            echo "::notice::main has moved on to $sha, which is published when its own tests pass."
+            exit 0
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: steps.commit.outputs.sha
+        with:
+          ref: ${{ steps.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        if: steps.commit.outputs.sha
+        with:
+          python-version: "3.12"
+      - name: Verify the published data
+        id: bundle
+        if: steps.commit.outputs.sha
+        run: |
+          pip install --require-hashes -r requirements.lock
+          python -m src.publish.verify site/data/v1
+          echo "release=$(jq -r .release site/data/v1/meta.json)" >> "$GITHUB_OUTPUT"
+          echo "meta_sha256=$(sha256sum site/data/v1/meta.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Leave out the development files
+        if: steps.commit.outputs.sha
+        run: |
+          cp -R site _site
+          rm -rf _site/test _site/node_modules _site/package.json _site/package-lock.json
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
+        if: steps.commit.outputs.sha
+        with:
+          path: _site
+
+  deploy:
+    name: publish and check
+    needs: build
+    if: needs.build.outputs.commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      pages: write                 # creates the deployment
+      id-token: write              # proves to GitHub Pages which workflow is deploying
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
+        id: pages
+      # The copies near the reader can lag a few minutes behind a deployment, so ask for up to five.
+      - name: The live site serves this release
+        env:
+          URL: ${{ steps.pages.outputs.page_url }}
+          RELEASE: ${{ needs.build.outputs.release }}
+          META_SHA256: ${{ needs.build.outputs.meta_sha256 }}
+        run: |
+          for attempt in $(seq 20); do
+            curl -fsS --max-time 20 -o live.json "${URL%/}/data/v1/meta.json?run=$GITHUB_RUN_ID-$attempt" || true
+            if echo "$META_SHA256  live.json" | sha256sum --check --status && curl -fsS --max-time 20 -o /dev/null "$URL"; then
+              echo "$URL serves release $RELEASE."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::$URL does not serve release $RELEASE. It answers: $(jq -c '{release, built_at}' live.json || echo nothing readable)"
+          exit 1

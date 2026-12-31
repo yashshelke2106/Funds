@@ -1,0 +1,49 @@
+# One pull request a month for each place where versions are pinned. A release has to be a week old: most releases that turn
+# out to be malicious or broken are withdrawn within days.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Dependabot reads requirements.txt and requirements-dev.txt but not the .lock files. It therefore proposes something only
+  # when a release falls outside a range, and canary.yml tests that release on the pull request. Rebuild the locks by hand
+  # with the commands printed at the top of each.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    versioning-strategy: increase-if-necessary   # the default would raise every lower limit every month
+    groups:
+      python:
+        patterns: ["*"]
+
+  # Newer builds of the same Python. Another Python version needs new locks first.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # The website's test tools. Nothing from npm reaches a reader's browser.
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      site-tests:
+        patterns: ["*"]

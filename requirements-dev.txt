@@ -1,0 +1,8 @@
+# Tools for changing the project. Running the pipeline needs only requirements.lock; to develop, install
+# requirements-dev.lock instead, which holds the same versions plus these.
+hypothesis>=6.150,<7   # tests/test_properties.py
+mypy>=2,<3
+pre-commit>=4,<5
+pytest-cov>=7,<8
+ruff>=0.17,<0.18       # a new minor version adds and changes rules, so moving is a decision
+uv>=0.11,<1            # rebuilds the locks
