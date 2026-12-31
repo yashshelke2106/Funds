@@ -1,9 +1,10 @@
-"""Check a finished bundle (site/data/v1) using only the bundle and schemas/. No raw data is needed, so CI can run it on
-the committed files:  python -m src.publish.verify [folder] [--allow-unchecked]
+"""Check a finished bundle (site/data/v1) using only the bundle, schemas/ and the code. No raw data is needed, so CI can run
+it on the committed files:  python -m src.publish.verify [folder] [--allow-unchecked]
 
 Exit code 0 and one line when everything holds, 1 and one line per problem otherwise. It checks the JSON schemas, every
 hash, that the files agree with each other, that the arithmetic can be redone from the published holdings, that the release
-dates are consistent, that nothing licensed is in the files, and that the release checks passed.
+dates are consistent, that nothing licensed is in the files, that all nine release checks passed, and that the calculation
+code is still the code that made the files.
 """
 from __future__ import annotations
 
@@ -16,10 +17,16 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from src.codehash import code_sha256
+
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLE = ROOT / "site" / "data" / "v1"
 SCHEMAS = ROOT / "schemas"
 EPS = 1e-6                           # every published float is rounded to 6 decimals
+# Written here a second time on purpose: the bundle may not decide by itself what it is measured against.
+CUT_OFF = 0.40                       # D-057
+CHECKS = [f"G{i}" for i in range(1, 10)]
+MIN_MONTHS = 9                       # a published fund has at least this many measured months, the last at most one month old
 # Index levels, index returns and daily series are licensed or can rebuild licensed data. The schemas already refuse unknown
 # keys; this second list keeps working if somebody loosens a schema.
 FORBIDDEN_KEY = re.compile(r"(^|_)(tri|navs?|levels?|daily|prices?|close|series|(index|bench|benchmark)_returns?)(_|$)")
@@ -114,6 +121,11 @@ def _month_after(month: str) -> str:
     return f"{y + m // 12}-{m % 12 + 1:02d}"
 
 
+def _month_before(month: str) -> str:
+    y, m = map(int, month.split("-"))
+    return f"{y - (m == 1)}-{(m - 2) % 12 + 1:02d}"
+
+
 def release_problems(meta: dict, man: dict, allow_unchecked: bool) -> list[str]:
     out, rel = [], meta["release"]
     y, m = map(int, rel.split("-"))
@@ -124,15 +136,22 @@ def release_problems(meta: dict, man: dict, allow_unchecked: bool) -> list[str]:
         out.append(f"meta.json: next_release {nxt} should be the month after {rel}, due on the 12th of the month after that")
     if meta["windows"]["holdings"]["last"] != rel or meta["windows"]["returns"]["end"] != meta["as_of"]:
         out.append("meta.json: the holdings and returns windows do not end at the release month")
+    if meta["label"]["cut_off"] != CUT_OFF:
+        out.append(f"meta.json: the label cut-off is {meta['label']['cut_off']}, not {CUT_OFF} (D-057)")
+    if man["code_sha256"] != code_sha256():
+        out.append("manifest.json: the calculation code has changed since these files were made. "
+                   "Run the full build, then publish")
     checks = meta["checks"]
     if any(c["status"] == "fail" for c in checks["checks"]) or checks["status"] == "fail":
         out.append("meta.json: a release check failed: "
                    + ", ".join(c["label"] for c in checks["checks"] if c["status"] == "fail"))
     if not allow_unchecked:
         if checks["status"] == "not_run" or not checks["checks"]:
-            out.append("meta.json: the release checks were not run. Run the gates step and rebuild without --allow-unchecked")
+            out.append("meta.json: the release checks were not run. Publish with `python run_pipeline.py publish`")
+        elif [c["id"] for c in checks["checks"]] != CHECKS:
+            out.append(f"meta.json: the release checks listed are {[c['id'] for c in checks['checks']]}, not G1 to G9")
         if man.get("inputs") is None:
-            out.append("manifest.json: the hash of the raw inputs is missing. Rebuild without --allow-unchecked")
+            out.append("manifest.json: the hash of the raw inputs is missing. Publish with `python run_pipeline.py publish`")
     return out
 
 
@@ -241,6 +260,7 @@ def cross_problems(meta: dict, funds: dict, details: dict[str, dict]) -> list[st
     c, n = meta["counts"], lambda k: sum(r[k] is not None for r in rows)
     expect = dict(funds=len(rows), with_portfolio=n("portfolio"), with_fees_and_returns=n("fees"),
                   fund_houses=len({r["amc"] for r in rows}),
+                  fund_months_used=sum(r["portfolio"]["months"] for r in rows if r["portfolio"]),
                   fund_months_excluded=sum(len(x["months"]) for x in meta["exclusions"]["fund_months"]))
     out += [f"meta.json: counts/{k} is {c[k]}, the files hold {v}" for k, v in expect.items() if c[k] != v]
     by_cat = {x["category"]: x for x in meta["categories"]}
@@ -281,8 +301,13 @@ def check(folder: Path = BUNDLE, allow_unchecked: bool = False, schemas: Path = 
                  for p, d in {"manifest.json": man, **docs}.items() if d["release"] != meta["release"]]
     problems += release_problems(meta, man, allow_unchecked)
     size = {b["benchmark_id"]: b["constituents"] for b in meta["benchmarks"]}
+    earliest = _month_before(meta["release"])
     for d in details.values():
         problems += fund_problems(d, meta["label"]["cut_off"], size)
+        p = d["portfolio"]
+        if p and (p["month"] < earliest or p["months"] < MIN_MONTHS):
+            problems.append(f"funds/{d['slug']}.json: {p['months']} months up to {p['month']} are too few or too old for "
+                            f"release {meta['release']}")
     return problems + cross_problems(meta, funds, details)
 
 

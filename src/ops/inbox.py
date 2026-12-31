@@ -44,6 +44,9 @@ READS_AS = {".xlsx": (".xlsx", ".xlsm", ".xls"), ".xls": (".xls",), ".csv": (".c
 MARKUP = (b"<!doctype", b"<html", b"<table", b"<?xml", b"<head", b"<style")
 
 
+UNRESOLVED = {"conflict", "failed_validation", "not_finished"}     # a build would leave out what these files say
+
+
 class Rejected(Exception):
     """This file is not filed. Carries the outcome and a reason a person can act on."""
     def __init__(self, outcome: str, reason: str):
@@ -235,8 +238,27 @@ def archive(old: Path) -> str:
     stamp = f"replaced_{datetime.now().astimezone():%Y%m%d-%H%M%S}"
     dst = config.RAW_ARCHIVE / old.parent.relative_to(config.RAW) / stamp / old.name
     copy_checked(old, dst, sha256(old))
-    old.unlink()
+    try:
+        old.unlink()
+    except OSError:
+        dst.unlink()
+        raise
     return rel(dst)
+
+
+def archive_all(clashes: list[Path], new: Path) -> list[tuple[Path, str]]:
+    """Archive every file that `new` replaces, or none: Windows does not let go of a workbook that is open in Excel, and with
+    the old and the new file both in place the next build would find two portfolios for one month."""
+    done: list[tuple[Path, str]] = []
+    try:
+        for p in clashes:
+            done.append((p, archive(p)))
+    except OSError:
+        new.unlink(missing_ok=True)
+        for p, where in done:
+            copy_checked(config.ROOT / where, p, sha256(config.ROOT / where))
+        raise
+    return done
 
 
 # ---- one file at a time -------------------------------------------------------------------------------------------
@@ -278,10 +300,10 @@ def handle(path: Path, *, dry_run: bool = False, replace: bool = False, batch: d
             batch |= {rec["sha256"]: target} | dict.fromkeys(claims, target)
         else:
             copy_checked(path, target, rec["sha256"])
+            if clashes:
+                rec["reason"] += "; replaced " + ", ".join(f"{rel(p)} (now {a})" for p, a in archive_all(clashes, target))
             if "contents" in plan:
                 filed.save_cache(filed.load_cache() | {f"{target.parent.name}/{rec['sha256']}": plan["contents"]})
-            if clashes:
-                rec["reason"] += "; replaced " + ", ".join(f"{rel(p)} (now {archive(p)})" for p in clashes)
     except Rejected as e:
         rec.update(outcome=e.outcome, reason=str(e))
     if not dry_run:
@@ -315,15 +337,21 @@ def named(name: str) -> list[Path]:
 
 def run(dry_run: bool = False, replace: str | None = None) -> int:
     """Returns 1 if any file still needs a decision from you."""
-    todo = named(replace) if replace else waiting()
-    if replace and not todo:
+    if replace and not named(replace):
         print(f"there is no file {replace!r} waiting in data/inbox")
         return 1
+    return 0 if set(process(dry_run, replace)) <= {"filed", "duplicate"} else 1
+
+
+def process(dry_run: bool = False, replace: str | None = None) -> Counter:
+    """Handle every waiting file and count the outcomes."""
+    todo = named(replace) if replace else waiting()
     if not todo:
         print("data/inbox is empty")
-        return 0
+        return Counter()
     print(f"inbox: {len(todo)} file(s), release {config.RELEASE}" + (" (dry run: nothing is changed)" if dry_run else ""))
-    batch, counts = {}, Counter()
+    batch: dict = {}
+    counts: Counter = Counter()
     for p in todo:
         try:
             r = handle(p, dry_run=dry_run, replace=bool(replace), batch=batch)
@@ -334,4 +362,4 @@ def run(dry_run: bool = False, replace: str | None = None) -> int:
         to = f" -> {r['filed_path']}" if r["outcome"] == "filed" else ""
         print(f"  {r['outcome']:<17} {r['original_name']}{to}\n{'':20}{r['reason']}", flush=True)
     print("inbox: " + ", ".join(f"{n} {k}" for k, n in sorted(counts.items())))
-    return 0 if set(counts) <= {"filed", "duplicate"} else 1
+    return counts

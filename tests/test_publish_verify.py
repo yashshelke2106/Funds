@@ -8,7 +8,8 @@ import pytest
 from src.publish import build, verify
 from tests.test_publish_build import STAMP, inp  # noqa: F401  (fixture)
 
-GATES = dict(status="pass", gates=[dict(id="G1", label="Funds covered", status="pass", detail="2 of 2", value=2, limit=2)])
+GATES = dict(status="pass", gates=[dict(id=f"G{i}", label="Funds covered", status="pass", detail="2 of 2", value=2, limit=2)
+                                   for i in range(1, 10)])
 INPUTS = dict(n_files=3, combined_sha256="0" * 64)
 UTI, SBI, HSBC = "funds/uti-large-cap.json", "funds/sbi-midcap.json", "funds/hsbc-large-cap.json"
 
@@ -82,6 +83,10 @@ def set_in(path, *keys_value):
     damage("active_share_mean does not match funds.json",
            set_in("meta.json", "categories", 0, "active_share_mean", "median", 0.2)),
     damage("headline label counts", set_in("meta.json", "headline", "index_like", 2)),
+    damage("the label cut-off is 0.33, not 0.4", set_in("meta.json", "label", "cut_off", 0.33)),
+    damage("the release checks listed are ['G1'], not G1 to G9", set_in("meta.json", "checks", "checks", lambda c: c[:1])),
+    damage("too few or too old", set_in(SBI, "portfolio", "month", "2026-02")),
+    damage("counts/fund_months_used is 24", set_in("meta.json", "counts", "fund_months_used", 24)),
     damage("path from the build machine", set_in(UTI, "provenance", "file", "/home/me/raw/uti.xlsx")),
 ])
 def test_damage_is_reported(docs, tmp_path, change, message):
@@ -90,6 +95,13 @@ def test_damage_is_reported(docs, tmp_path, change, message):
     problems = verify.check(tmp_path)
     assert any(message in p for p in problems), problems
     assert verify.main([str(tmp_path)]) == 1
+
+
+def test_data_made_by_older_code_is_refused(docs, tmp_path, monkeypatch):
+    save(tmp_path, docs)
+    monkeypatch.setattr(verify, "code_sha256", lambda: "f" * 64)                 # as after an edit in src/metrics
+    assert verify.check(tmp_path) == ["manifest.json: the calculation code has changed since these files were made. "
+                                      "Run the full build, then publish"]
 
 
 @pytest.mark.parametrize("path, key, value", [

@@ -139,6 +139,26 @@ def test_conflict_changes_nothing_until_the_printed_command_is_used(box):
     assert len(kept) == 1 and kept[0].read_bytes() == SBI.read_bytes()                     # archived, not lost
 
 
+def test_a_replacement_is_undone_when_the_old_workbook_is_open(box, monkeypatch):
+    """With the old and the new file both filed, the next build would find two portfolios for one month."""
+    drop(SBI, "old.csv")
+    go()
+    drop(SBI.read_bytes() + b"\r\n", "new.csv")
+    real = Path.unlink
+
+    def locked(self, missing_ok=False):
+        if self.name == "2026-08__old.csv" and config.RAW_ARCHIVE not in self.parents:
+            raise PermissionError(13, "in use by another process")
+        return real(self, missing_ok=missing_ok)
+    monkeypatch.setattr(Path, "unlink", locked)
+    assert inbox.run(replace="new.csv") == 1
+    assert [p.name for p in (config.RAW_PORTFOLIOS / "sbi").iterdir()] == ["2026-08__old.csv"]
+    assert (config.INBOX / "new.csv").exists() and list(config.RAW_ARCHIVE.rglob("*.csv")) == []
+    monkeypatch.setattr(Path, "unlink", real)
+    assert inbox.run(replace="new.csv") == 0                       # closed in Excel: the same command now works
+    assert [p.name for p in (config.RAW_PORTFOLIOS / "sbi").iterdir()] == ["2026-08__new.csv"]
+
+
 def test_the_file_to_replace_can_be_given_by_name_or_by_path(box):
     p = drop(SBI, "sub/x.csv")
     assert inbox.named("sub/x.csv") == inbox.named(str(p)) == [p]

@@ -75,10 +75,70 @@ def test_gates_and_publish_never_overwrite_the_build_log(ops, monkeypatch):
 
 
 def test_publish_is_refused_when_a_gate_fails(ops, monkeypatch, capsys):
-    monkeypatch.setattr(run_pipeline, "step_gates", lambda offline: 1)
-    monkeypatch.setattr(run_pipeline, "load", lambda *a: pytest.fail("publish must not be reached"))
+    """Both ways to publish judge the files again, whatever an older gates.json says."""
+    from src.ops import gates
+    from src.publish import build
+    (ops / "gates.json").write_text(json.dumps({"release": config.RELEASE, "status": "pass", "gates": []}))
+    monkeypatch.setattr(gates, "run", lambda: 1)
+    monkeypatch.setattr(build, "load_inputs", lambda *a: pytest.fail("publish must not be reached"))
     assert run_pipeline.run_steps(["publish"], offline=True) == 1
-    assert "publish refused" in capsys.readouterr().out
+    assert build.main([]) == 1 and "nothing was published" in capsys.readouterr().out
+
+
+@pytest.fixture
+def whole_build(tmp_path, monkeypatch):
+    """A complete build of steps that do nothing, over one raw file and one output table."""
+    monkeypatch.setattr(runlog, "git", lambda *a: "")
+    for name, path in dict(ROOT=tmp_path, DATA=tmp_path / "data", OPS=tmp_path / "data" / "ops", RAW=tmp_path / "data" / "raw",
+                           RAW_ARCHIVE=tmp_path / "data" / "raw" / "_archive").items():
+        monkeypatch.setattr(config, name, path)
+    raw, out = tmp_path / "data" / "raw" / "nav" / "1.json", tmp_path / "data" / "metrics" / "m.csv"
+    for p in (raw, out):
+        p.parent.mkdir(parents=True)
+        p.write_text("1")
+    monkeypatch.setattr(inputs, "input_files", lambda: [("nav", raw)])
+
+    def go(during=lambda: None, offline=True):
+        for name in run_pipeline.STEPS:
+            monkeypatch.setattr(run_pipeline, f"step_{name}", lambda offline, n=name: during() if n == "metrics" else 0)
+        return run_pipeline.run_steps(list(run_pipeline.STEPS), offline=offline)
+    go.raw, go.root = raw, tmp_path
+    return go
+
+
+def test_a_whole_build_records_inputs_outputs_and_code(whole_build):
+    assert whole_build() == 0
+    m = json.loads((config.OPS / "inputs_manifest.json").read_text(encoding="utf-8"))
+    one = hashlib.sha256(b"1").hexdigest()
+    assert m["outputs"] == {"data/metrics/m.csv": one} and m["files"][0]["sha256"] == one and len(m["code_sha256"]) == 64
+    assert inputs.changes_since_build() == []
+
+
+def test_a_raw_file_replaced_while_the_build_runs_fails_the_build(whole_build, capsys):
+    def swap():
+        whole_build.raw.write_text("2")
+        return 0
+    assert whole_build(swap) == 1
+    assert "changed while the build was running: data/raw/nav/1.json" in capsys.readouterr().out
+    assert _log(config.OPS)["steps"][-1] == {**_log(config.OPS)["steps"][-1], "step": "nothing changed while it ran", "status": "fail"}
+    assert whole_build() == 0                                     # the next build reads the new file from start to end
+    assert whole_build(swap, offline=False) == 0                  # an online build downloads NAVs itself
+
+
+def test_the_code_hash_ignores_line_endings_and_nothing_else(tmp_path):
+    from src.codehash import code_sha256
+    f = tmp_path / "sql" / "a.sql"
+    f.parent.mkdir()
+    f.write_bytes(b"SELECT 1\n-- note\n")
+    first = code_sha256(tmp_path)
+    f.write_bytes(b"SELECT 1\r\n-- note\r\n")
+    assert code_sha256(tmp_path) == first
+    f.write_bytes(b"SELECT 2\n-- note\n")
+    assert code_sha256(tmp_path) != first
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "x.py").write_text("not calculation code")
+    f.write_bytes(b"SELECT 1\n-- note\n")
+    assert code_sha256(tmp_path) == first
 
 
 def test_missing_module_and_missing_package_say_which_is_which(tmp_path, monkeypatch):
@@ -98,6 +158,7 @@ def test_unknown_release_ends_with_a_sentence_not_a_traceback():
 
 def test_inputs_manifest_hashes_real_bytes_and_its_total_changes_with_any_file(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "DATA", tmp_path / "data")
     monkeypatch.setattr(config, "OPS", tmp_path / "ops")
     (tmp_path / "raw").mkdir()
     b, a = tmp_path / "raw" / "b.csv", tmp_path / "raw" / "a.csv"

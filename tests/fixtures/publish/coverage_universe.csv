@@ -1,0 +1,8 @@
+fund_key,v1_fund_id,amc,amc_slug,scheme_name,label,category,benchmark_id,in_universe,reason
+360_one_flexi_cap_fund,,360 ONE Mutual Fund,360_one,360 ONE Flexicap Fund,360 ONE Flexicap Fund,Flexi Cap,nifty500,True,
+abakkus_flexi_cap_fund,,Abakkus Mutual Fund,abakkus,Abakkus Flexi Cap Fund,Abakkus Flexi Cap Fund,Flexi Cap,nifty500,True,
+hdfc_long_term_advantage_plan,,HDFC Mutual Fund,hdfc,HDFC Long Term Advantage Plan,HDFC Long Term Advantage Plan,ELSS,nifty500,False,no NAV since 2022-01-14: merged or wound up
+tata_small_cap_fund,,Tata Mutual Fund,tata,Tata Small Cap Fund,Tata Small Cap Fund,Small Cap,nifty_smallcap250,True,
+uti_large_cap_fund,uti_lc,UTI Mutual Fund,uti,UTI - Large Cap Fund,UTI - Large Cap Fund,Large Cap,nifty100,True,
+uti_mid_cap_fund,,UTI Mutual Fund,uti,UTI - Mid Cap Fund,UTI - Mid Cap Fund,Mid Cap,nifty_midcap150,True,
+uti_small_cap_fund,,UTI Mutual Fund,uti,UTI Small Cap Fund,UTI Small Cap Fund,Small Cap,nifty_smallcap250,True,

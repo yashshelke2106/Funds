@@ -110,13 +110,14 @@ def ter_pages() -> None:
         raise RuntimeError("some TER pages could not be fetched; run the same command again")
 
 
-def attempt(what: str, fn: Callable[[], object]) -> None:
+def attempt[T](what: str, fn: Callable[[], T]) -> T | None:
     """One part of the refresh. Its failure is shown and the rest goes on; status then lists what is still missing."""
     print(f"\n=== {what} ===", flush=True)
     try:
-        fn()
+        return fn()
     except (RuntimeError, OSError, ValueError) as e:
         print(f"{what} did not finish: {e}")
+        return None
 
 
 def run(build: Callable[[], int]) -> int:
@@ -124,11 +125,15 @@ def run(build: Callable[[], int]) -> int:
     attempt("fund list", fund_list)
     attempt("NAV history", nav.run)
     attempt("TER", ter_pages)
-    attempt("inbox", inbox.run)
+    left = set(attempt("inbox", inbox.process) or {}) & inbox.UNRESOLVED
     attempt("benchmark fund", benchmark.run)    # the new window can choose another index fund, whose files are then needed
     print("\n=== status ===", flush=True)
     if status.run():
         print(f"\nNot built: data is missing. When you have it, run the same command again: {status.REFRESH}")
+        return 1
+    if left:
+        print("\nNot built: data/inbox holds a file that would change the result (see === inbox === above). Follow its line, or "
+              f"move the file out of data/inbox. Then run the same command again: {status.REFRESH}")
         return 1
     rc = build()
     if rc == 0:

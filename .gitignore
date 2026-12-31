@@ -24,3 +24,5 @@ private/
 
 # Coverage outputs, rebuilt every run
 data/coverage/
+# a publish in progress, or one that was interrupted
+site/data/.*

@@ -103,9 +103,11 @@ def content_problem(path: Path) -> str | None:
         return hit and f"its column {hit!r} holds index data"
     if zipfile.is_zipfile(path):
         # Whole cells only: fund houses' workbooks name index variants inside longer texts.
-        return "a workbook with a 'Total Returns Index' column" if "total returns index" in _workbook_strings(path) else None
+        cells = sorted(_workbook_strings(path) & INDEX_COLUMNS)
+        return f"a workbook with a cell {cells[0]!r}, the name of a column of index data" if cells else None
     try:
-        text = raw.decode("utf-8-sig")
+        # Windows PowerShell 5.1 writes UTF-16 when a command is redirected with ">"
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
     except UnicodeDecodeError:
         return None                                # images, PDF, old .xls
     # Not in Python: tests there build such rows by hand from made-up numbers (D-008).

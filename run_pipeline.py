@@ -23,7 +23,6 @@ from pathlib import Path
 from src.ops.steps import AFTER_BUILD, COMMANDS
 from src.ops.steps import BUILD_STEPS as STEPS
 
-READ_RAW = {"universe", "nav", "benchmark", "portfolios", "ter"}
 TESTS_RELEASE = "2026-08"                       # the release the test expectations were written for
 
 
@@ -209,11 +208,8 @@ def step_gates(offline: bool) -> int:
 
 
 def step_publish(offline: bool) -> int:
-    """Nothing is published unless the gates pass on the files as they are now."""
-    if step_gates(offline):
-        print("publish refused: a gate failed")
-        return 1
-    return exit_code(load("src.publish.build", "publish").run())
+    """The publish step runs the gates itself: nothing is published unless they pass on the files as they are now."""
+    return exit_code(load("src.publish.build", "publish").main([]))
 
 
 def run_one(step: str, offline: bool) -> int:
@@ -231,19 +227,22 @@ def run_one(step: str, offline: bool) -> int:
 def run_steps(todo: list[str], offline: bool) -> int:
     """Run the named steps in pipeline order and stop at the first failure. Build steps are logged."""
     from src import config
+    from src.codehash import code_sha256
     from src.ops import inputs, runlog
     build = [s for s in STEPS if s in todo]
     if build:
+        whole = set(STEPS) <= set(build)            # only a whole build leaves outputs that can be published
+        before, code = (inputs.raw_hashes(), code_sha256(config.ROOT)) if whole else ({}, "")
         log = runlog.RunLog(config.RELEASE)
         try:
             for s in build:
                 rc = log.run(s, lambda: run_one(s, offline))
                 if rc:
                     return rc
+            if whole and log.run("nothing changed while it ran", lambda: inputs.finish(before, code, offline)):
+                return 1
         finally:
             log.finish()
-        if READ_RAW <= set(build):
-            inputs.write()
     for s in AFTER_BUILD:
         if s in todo and run_one(s, offline):
             return 1

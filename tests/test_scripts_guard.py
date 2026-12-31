@@ -65,7 +65,19 @@ def test_the_same_levels_in_other_formats_are_refused(put, rows, tmp_path):
     for r in [("IndexName", "Date", "Total Returns Index"), *(("NIFTY 100", *r) for r in rows)]:
         wb.active.append(r)
     wb.save(tmp_path / "c.xlsx")
-    assert "Total Returns Index" in g.problem("c.xlsx", tmp_path)
+    assert "'total returns index'" in g.problem("c.xlsx", tmp_path)
+    wb = openpyxl.Workbook()                                      # this project's own export, saved from Excel
+    for r in [("nav_date", "bench_ret"), *rows]:
+        wb.active.append(r)
+    wb.save(tmp_path / "d.xlsx")
+    assert "'bench_ret'" in g.problem("d.xlsx", tmp_path)
+
+
+def test_a_table_redirected_by_windows_powershell_is_read(put, rows):
+    table = "date,tri\n" + "".join(f"{d},{v}\n" for d, v in rows)
+    for encoding in ("utf-16", "utf-8-sig"):                      # PowerShell 5.1 writes UTF-16 with ">"
+        assert "'tri'" in put("levels.txt", table.encode(encoding))
+    assert "total returns index" in put("nse.csv", TRI.read_bytes().decode("utf-8-sig").encode("utf-16"))
 
 
 def test_an_accepted_excerpt_must_stay_exactly_as_it_is(put):

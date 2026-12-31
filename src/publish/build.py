@@ -32,6 +32,7 @@ import pandas as pd
 
 from src import config
 from src.analysis.run import THRESHOLD_MAIN
+from src.codehash import code_sha256
 from src.export.powerbi import fund_label
 from src.publish import names, verify
 from src.report import numbers
@@ -167,8 +168,9 @@ def load_inputs(data: Path = config.DATA, strict: bool = True) -> dict:
     inp["cls"] = pd.read_csv(_need(ana / "fund_classification.csv", "analysis"))
     inp["floor"] = pd.read_csv(_need(ana / "passive_reference.csv", "analysis"))
     inp["universe"] = pd.read_csv(_need(data / "reference" / "universe.csv", "universe"))
-    for k in ("inference", "long_window"):
-        p = ana / f"{k}.csv"
+    inp["coverage_universe"] = pd.read_csv(_need(data / "reference" / "coverage_universe.csv", "coverage"))
+    for k, name in (("inference", "inference"), ("long_window", "long_window"), ("long_comparator", "long_window_comparator")):
+        p = ana / f"{name}.csv"
         if strict:
             _need(p, "inference")
         inp[k] = pd.read_csv(p) if p.exists() else None
@@ -478,24 +480,38 @@ def headline(inp: dict, docs: list[dict]) -> dict:
                 index_fund=k["index_fund"], index_fund_ter_regular=frac("index_ter_reg"))
 
 
-def limitations(benchmarks: list[dict], docs: list[dict]) -> list[str]:
+def limitations(benchmarks: list[dict], docs: list[dict], inp: dict) -> list[str]:
     worst = max(b["check"]["largest"] for b in benchmarks if b["check"])
     houses = len({d["amc"] for d in docs if d["portfolio"]})
     windows = [d["returns"]["regular"] for d in docs if d["returns"]]
     long = max((w["long"]["years"] for w in windows if w["long"] and w["long"]["status"] == "ok"), default=None)
     longer = f", and {long:g} where fund and index fund have existed for long enough" if long else ""
+    out = numbers.not_covered(inp["coverage_universe"], inp["fund"])
+    lag: dict[str, Any] = {} if inp["long_comparator"] is None else {r.plan: r for r in inp["long_comparator"].itertuples()}
+    own_costs = []
+    if long and lag and max(r.comparator_excess_ann for r in lag.values()) < 0:
+        behind = {plan: numbers.num(-r.comparator_excess_ann * 100) for plan, r in lag.items()}
+        own_costs = [
+            f"The {long:g}-year comparison is with the {lag['regular'].comparator_label}, not with the index. That fund "
+            f"itself finished {behind['regular']} percentage points a year behind the index in its regular plan and "
+            f"{behind['direct']} in its direct plan over the last {lag['regular'].years:g} years. A fund ahead of it by less "
+            "than that was probably not ahead of the index."]
     return [
         "Index weights come from the published portfolios of index funds, not from the index provider. Two index funds that "
         f"track the same index differ by at most {numbers.pct(worst, 2)} percentage points of active share in any month held.",
         "Portfolios are month-end snapshots. Trades inside a month cannot be seen.",
         "Every fund in a category is compared with the same index, even when the fund itself names a different benchmark.",
-        f"Portfolios come from {houses} fund houses. Funds of other houses are missing because their files have not been "
-        "collected.",
+        f"Portfolios come from {houses} fund houses. {out['funds']} equity funds in these categories are missing: "
+        f"{out['other_houses']} because no file of their fund house has been collected, and {out['same_houses']} because only "
+        f"the large-cap fund's file has ({out['part_houses']} house{'' if out['part_houses'] == 1 else 's'}).",
+        "The large-cap funds with portfolios are the largest ones, chosen by their assets inside the period measured. That "
+        "favours funds that had done well, so their returns do not describe the whole category.",
         "Fees and returns have been collected for large-cap funds only.",
         "The index-like label exists for large-cap funds only, because its cut-off was found in their data.",
         "Futures count as the stock behind them. Options are left out, because a month-end file does not show their exposure.",
         f"Returns cover {max(w['24m']['years'] for w in windows):g} years{longer}. That is short: most differences of the size "
         "seen here cannot be told apart from chance.",
+        *own_costs,
         "The figures describe the past. Nothing here shows that a fund close to its index will do better or worse than one far "
         "from it.",
     ]
@@ -539,13 +555,15 @@ def meta_doc(inp: dict, docs: list[dict], built_at: str) -> dict:
                                   + config.WINDOW_END.month - config.WINDOW_START.month + 1)),
         counts=dict(funds=len(docs), with_portfolio=sum(d["portfolio"] is not None for d in docs),
                     with_fees_and_returns=sum(d["fees"] is not None for d in docs), fund_houses=len({d["amc"] for d in docs}),
-                    fund_months_used=int((fm.status == "ok").sum()), fund_months_excluded=int((fm.status != "ok").sum())),
+                    fund_months_used=sum(d["portfolio"]["months"] for d in docs if d["portfolio"]),
+                    fund_months_of_funds_not_published=int(((fm.status == "ok") & ~fm.fund_key.isin(list(slugs))).sum()),
+                    fund_months_excluded=int((fm.status != "ok").sum())),
         label=dict(category=LABEL_CATEGORY, cut_off=r6(cls.threshold_main.iloc[0]),
                    same_groups_from=r6(cls.stable_band_low.iloc[0]), same_groups_to=r6(cls.stable_band_high.iloc[0]),
                    nifty50_etf_active_share=r6(inp["floor"].nifty50_etf_as.mean()),
                    rule_only_active_share=r6(inp["floor"].index_plus_sleeve_as.mean())),
         headline=headline(inp, docs), categories=category_table(docs), benchmarks=bench, sources=sources(inp),
-        checks=gates_block(inp["gates"]), measured_twice=v1_check(inp), limitations=limitations(bench, docs),
+        checks=gates_block(inp["gates"]), measured_twice=v1_check(inp), limitations=limitations(bench, docs, inp),
         exclusions=exclusions(inp, slugs))
 
 
@@ -563,7 +581,8 @@ def manifest(files: dict[str, str], inputs: dict | None) -> str:
     rows = [dict(path=p, sha256=hashlib.sha256(t.encode("utf-8")).hexdigest(), bytes=len(t.encode("utf-8")))
             for p, t in sorted(files.items())]
     raw = dict(files=inputs["n_files"], combined_sha256=inputs["combined_sha256"]) if inputs else None
-    return dumps(dict(schema_version=SCHEMA_VERSION, release=config.WINDOW_END.strftime("%Y-%m"), inputs=raw, files=rows))
+    return dumps(dict(schema_version=SCHEMA_VERSION, release=config.WINDOW_END.strftime("%Y-%m"), code_sha256=code_sha256(),
+                      inputs=raw, files=rows))
 
 
 def _kept_timestamp(files: dict[str, str], out: Path) -> str | None:
@@ -578,8 +597,10 @@ def _kept_timestamp(files: dict[str, str], out: Path) -> str | None:
 
 
 def write(files: dict[str, str], out: Path) -> None:
-    """Replace the bundle in one move, so a failed build never leaves a half-written one."""
+    """Replace the bundle in one move, so a failed build never leaves a half-written one. The old folder is moved aside, not
+    emptied: Windows refuses that move as a whole while a file in it is open, and the old bundle then stays complete."""
     out.parent.mkdir(parents=True, exist_ok=True)
+    aside = out.with_name(f".{out.name}-old")
     tmp = Path(tempfile.mkdtemp(prefix=".publish-", dir=out.parent))
     try:
         for p, t in files.items():
@@ -589,14 +610,29 @@ def write(files: dict[str, str], out: Path) -> None:
         if problems:
             raise PublishError("the new bundle failed its own checks:\n  " + "\n  ".join(problems[:20]))
         tmp.chmod(0o755)
+        shutil.rmtree(aside, ignore_errors=True)
         if out.exists():
-            shutil.rmtree(out)
-        tmp.replace(out)
+            try:
+                out.replace(aside)
+            except OSError as e:
+                raise PublishError(f"{out} is in use by another program ({e}). Close it and publish again; the published "
+                                   "files are unchanged") from e
+        try:
+            tmp.replace(out)
+        except OSError:
+            if aside.exists():
+                aside.replace(out)
+            raise
+        shutil.rmtree(aside, ignore_errors=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 def run(out: Path = OUT, data: Path = config.DATA, strict: bool = True) -> Path:
+    if strict:                          # judged now: an older gates.json says nothing about the files on disk today
+        from src.ops import gates
+        if gates.run():
+            raise PublishError("a release check failed, so nothing was published")
     inp = load_inputs(data, strict)
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     files = bundle(inp, stamp)

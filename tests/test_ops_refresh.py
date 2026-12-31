@@ -1,5 +1,6 @@
 """The monthly refresh with the network replaced: AMFI's answers are the verbatim excerpts in tests/fixtures. Nothing here
 was run against the live sites."""
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -74,14 +75,14 @@ def test_a_pinned_amfi_file_is_never_replaced_by_a_later_download_of_the_same_da
 def parts(monkeypatch):
     """Every part of the refresh replaced by one that notes it ran."""
     ran = []
-    for owner, name in ((refresh, "fund_list"), (refresh.nav, "run"), (refresh, "ter_pages"), (refresh.inbox, "run"),
+    for owner, name in ((refresh, "fund_list"), (refresh.nav, "run"), (refresh, "ter_pages"), (refresh.inbox, "process"),
                         (refresh.benchmark, "run"), (refresh.status, "run")):
         what = f"{owner.__name__.split('.')[-1]}.{name}"
         monkeypatch.setattr(owner, name, lambda what=what: ran.append(what) or 0)
     return ran
 
 
-ORDER = ["refresh.fund_list", "nav.run", "refresh.ter_pages", "inbox.run", "benchmark.run", "status.run"]
+ORDER = ["refresh.fund_list", "nav.run", "refresh.ter_pages", "inbox.process", "benchmark.run", "status.run"]
 
 
 def test_builds_only_when_nothing_is_missing(parts, monkeypatch, capsys):
@@ -90,6 +91,15 @@ def test_builds_only_when_nothing_is_missing(parts, monkeypatch, capsys):
     monkeypatch.setattr(refresh.status, "run", lambda: 1)
     assert refresh.run(build=lambda: pytest.fail("must not build")) == 1
     assert "run the same command again" in capsys.readouterr().out
+
+
+def test_an_unsettled_file_in_the_inbox_stops_the_build(parts, monkeypatch, capsys):
+    """A re-issued workbook waits as a conflict: building without it would publish the figures it corrects."""
+    monkeypatch.setattr(refresh.inbox, "process", lambda: Counter(filed=3, conflict=1))
+    assert refresh.run(build=lambda: pytest.fail("must not build")) == 1
+    assert "Not built: data/inbox holds a file that would change the result" in capsys.readouterr().out
+    monkeypatch.setattr(refresh.inbox, "process", lambda: Counter(filed=3, out_of_window=1, not_recognised=2))
+    assert refresh.run(build=lambda: 0) == 0                      # next month's file, or a stray one, changes nothing here
 
 
 def test_a_failed_gate_is_passed_on(parts, capsys):

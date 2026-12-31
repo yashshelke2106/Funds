@@ -26,6 +26,7 @@ def inp():
                 cls=pd.read_csv(REP / "analysis" / "fund_classification.csv"),
                 floor=pd.read_csv(REP / "analysis" / "passive_reference.csv"),
                 universe=uni[uni.fund_id.isin(["uti_lc", "hsbc_lc", "samco_lc"])], inference=None, long_window=None,
+                long_comparator=pd.read_csv(REP / "analysis" / "long_window_comparator.csv"), coverage_universe=csv("coverage_universe"),
                 key_numbers=numbers.key_numbers(numbers.load(REP / "analysis", REP / "metrics", REP / "reference")),
                 last_dates=dict(tri="2026-08-31", ter="2026-08-31", nav="2026-09-24", amfi="2026-09-24"), gates=None, inputs=None,
                 former_names={"uti_lc": ["UTI Old Name Fund"]})
@@ -194,6 +195,21 @@ def test_meta_figures(inp):
     assert m["checks"] == {"status": "not_run", "checks": []} and m["measured_twice"]["fund_months"] == 12
     assert {f["name"] for f in m["exclusions"]["funds"]} == {"Tata Small Cap Fund", "Samco Large Cap Fund"}
     assert "0.63 percentage points" in m["limitations"][0]
+    # one published fund has 12 measured months and one 11; the third fund's 3 months are not shown on the site
+    assert (m["counts"]["fund_months_used"], m["counts"]["fund_months_of_funds_not_published"]) == (23, 3)
+
+
+def test_limits_say_which_funds_are_missing_and_what_the_long_comparison_is_against(inp):
+    """coverage_universe.csv (excerpt): 6 live funds, 2 of them held. The other 4 are two of UTI, of which one fund is here, and
+    two of houses that are not here; the wound-up scheme does not count. long_window_comparator.csv: the index fund trailed the
+    index by 0.9133 and 0.2190 points."""
+    inp["long_window"] = pd.read_csv(REP / "analysis" / "long_window.csv")
+    text = " ".join(build.limitations(build.benchmark_table(inp), build.fund_docs(inp), inp))
+    assert "4 equity funds in these categories are missing: 2 because no file of their fund house has been collected, and 2 " in text
+    assert "(1 house)" in text and "chosen by their assets inside the period measured" in text
+    assert "0.91 percentage points a year behind the index in its regular plan and 0.22 in its direct plan" in text
+    inp["long_comparator"] = None
+    assert "comparison is with" not in " ".join(build.limitations(build.benchmark_table(inp), build.fund_docs(inp), inp))
 
 
 def test_bundle_passes_its_own_verifier_and_repeats_byte_for_byte(inp, tmp_path):

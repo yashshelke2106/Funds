@@ -16,7 +16,7 @@ import pandas as pd
 
 from src import config
 from src.ops import filed, inputs, scope
-from src.ops.runlog import git, now, write_json
+from src.ops.runlog import now, write_json
 from src.ops.scope import is_true
 from src.ops.steps import BUILD_STEPS
 from src.quality.holdings_checks import RECON_TOL_LAKH
@@ -79,11 +79,8 @@ def g1_build() -> Result:
     passed = sum(st == "pass" for s, st in done.items() if s in BUILD_STEPS)
     if problems:
         return Result("fail", "; ".join(problems) + f"; {FULL_BUILD}", passed, len(BUILD_STEPS))
-    head = git("rev-parse", "HEAD")
-    notes = (["code had uncommitted changes when it ran"] if run["git_dirty"] else []) + (
-        [f"built on commit {str(run['git_sha'])[:7]}, now at {str(head)[:7]}"] if run["git_sha"] != head else [])
-    return verdict(True, "; ".join(["all build steps passed and the inputs are unchanged"] + notes), passed,
-                   len(BUILD_STEPS), warn=bool(notes))
+    return Result("pass", "all build steps passed; the inputs, the code and the outputs are unchanged since", passed,
+                  len(BUILD_STEPS))
 
 
 def g2_quality() -> Result:
@@ -209,15 +206,15 @@ def g8_coverage() -> Result:
 
 
 def g9_moves() -> Result:
-    """Against the release now on the site: which funds changed label, or moved more than 0.05 in mean active share."""
+    """Against what is on the site now, the same release included: which funds changed label, moved more than 0.05 in mean
+    active share, or would disappear."""
     path = config.ROOT / "site" / "data" / "v1" / "funds.json"
     if not path.exists():
         return Result("pass", "nothing published yet, so there is no earlier release to compare with", 0, MAX_MOVED_SHARE)
     old = json.loads(path.read_text(encoding="utf-8"))
-    if old["release"] >= config.RELEASE:
-        newer = old["release"] > config.RELEASE
-        return Result("warn" if newer else "pass", f"the site holds {old['release']}" + (
-            ", which is newer: publishing would take it back" if newer else ", this same release"), 0, MAX_MOVED_SHARE)
+    if old["release"] > config.RELEASE:
+        return Result("fail", f"the site holds {old['release']}, which is newer: publishing would take it back. To go back on "
+                      "purpose, revert the commit that published it", None, MAX_MOVED_SHARE)
     from src.publish.names import slug_for      # the site knows a fund only by this name (src/publish)
     cov = table("coverage/fund.csv")
     cls = table("analysis/fund_classification.csv").set_index("fund_id").class_main.map(LABELS)
@@ -237,7 +234,7 @@ def g9_moves() -> Result:
     return verdict(share <= MAX_MOVED_SHARE, detail, share, MAX_MOVED_SHARE, warn=bool(moved or gone))
 
 
-GATES = [("G1", "Every build step passed, on this release and these inputs", g1_build),
+GATES = [("G1", "Every build step passed, and nothing it read or wrote has changed", g1_build),
          ("G2", "No failed data-quality check", g2_quality),
          ("G3", "Every needed fund-month is present and adds up to its file", g3_holdings),
          ("G4", "Funds with holdings cover the category's assets", g4_assets),

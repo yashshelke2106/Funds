@@ -44,7 +44,6 @@ def tree(tmp_path, monkeypatch):
     for name, path in dict(ROOT=tmp_path, DATA=d, OPS=d / "ops", REFERENCE=d / "reference", RELEASE="2026-08",
                            RAW_PORTFOLIOS=d / "raw" / "portfolios").items():
         monkeypatch.setattr(config, name, path)
-    monkeypatch.setattr(gates, "git", lambda *a: "abc")
     (tmp_path / "raw.txt").write_text("raw")
     config.RAW_PORTFOLIOS.mkdir(parents=True)
     monkeypatch.setattr(filed, "table", lambda: pd.DataFrame({"path": [], "month": []}))
@@ -175,9 +174,22 @@ def test_g1_fails_when_a_portfolio_of_the_window_is_filed_after_the_build(tree, 
     assert r.status == "fail" and "2026-08__revised.csv" in r.detail and "2026-09" not in r.detail
 
 
-def test_g1_warns_when_the_code_moved_on(tree):
-    tree.edit_json("data/ops/run.json", git_sha="def", git_dirty=True)
-    assert status("G1").status == "warn"
+def test_g1_fails_when_the_calculation_code_was_edited_after_the_build(tree):
+    code = tree.root / "sql" / "marts" / "x.sql"
+    code.parent.mkdir(parents=True)
+    code.write_text("SELECT 1")
+    r = status("G1")
+    assert r.status == "fail" and "the calculation code changed since the build" in r.detail
+
+
+@pytest.mark.parametrize("change,message", [
+    (lambda t: t.edit("coverage/fund.csv", lambda d: d.iloc[:-1]), "output changed since the build: data/coverage/fund.csv"),
+    (lambda t: (t.root / "data" / "quality" / "nav_issues.csv").unlink(), "output gone since the build: data/quality/nav_issues.csv"),
+    (lambda t: t.write("analysis/extra.csv", pd.DataFrame({"a": [1]})), "output added since the build: data/analysis/extra.csv"),
+])
+def test_g1_fails_when_an_output_table_is_touched_after_the_build(tree, change, message):
+    change(tree)
+    assert status("G1").status == "fail" and message in status("G1").detail
 
 
 def test_g5_ignores_the_year_end_nav_of_31_march(tree, monkeypatch):
@@ -210,11 +222,13 @@ def test_g9_only_warns_when_few_funds_moved(tree):
     assert r.status == "warn" and "1 of 12 funds moved" in r.detail
 
 
-def test_g9_warns_before_replacing_a_newer_release_and_is_quiet_about_the_same_one(tree):
+def test_g9_refuses_to_replace_a_newer_release_and_compares_the_same_one(tree):
     tree.publish("2026-09", PUBLISHED)
-    assert status("G9").status == "warn" and "take it back" in status("G9").detail
+    assert status("G9").status == "fail" and "take it back" in status("G9").detail
     tree.publish("2026-08", PUBLISHED)
     assert status("G9").status == "pass"
+    tree.edit("coverage/fund.csv", lambda d: d[d.fund_key != "sbi_mid_cap"])
+    assert status("G9").status == "warn" and "no longer published: sbi-mid-cap" in status("G9").detail
 
 
 @pytest.mark.parametrize("gate,rel", [

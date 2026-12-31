@@ -117,6 +117,7 @@
         "with_fees_and_returns",
         "fund_houses",
         "fund_months_used",
+        "fund_months_of_funds_not_published",
         "fund_months_excluded"
       ],
       "properties": {
@@ -133,6 +134,9 @@
           "$ref": "#/$defs/count"
         },
         "fund_months_used": {
+          "$ref": "#/$defs/count"
+        },
+        "fund_months_of_funds_not_published": {
           "$ref": "#/$defs/count"
         },
         "fund_months_excluded": {
