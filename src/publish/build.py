@@ -389,6 +389,11 @@ def index_fund_name(printed: str) -> str:
     return fund_label(printed.strip()).replace("NIFTY", "Nifty")
 
 
+def plain_rule(text: str) -> str:
+    """The coverage step's rule text without this project's own shorthand."""
+    return text.replace("on disk", "in the files held").replace("The version 1 proxy: the", "The")
+
+
 def benchmark_table(inp: dict) -> list[dict]:
     """How each index's weights were built, and how far apart real index funds of that index are: the measurement error
     that comes from using a fund's portfolio instead of the index provider's file."""
@@ -404,7 +409,7 @@ def benchmark_table(inp: dict) -> list[dict]:
                          funds=[index_fund_name(top.index_fund_a), index_fund_name(top.index_fund_b)])
         out.append(dict(benchmark_id=b.benchmark_id, label=b.label, categories=[c.strip() for c in b.categories.split(";")],
                         built_from=[index_fund_name(s) for s in b.built_from.split(";")],
-                        rule=b.rule.replace("on disk", "in the files held"),
+                        rule=plain_rule(b.rule),
                         months=int(b.months), constituents=int(b.n_constituents_latest), check=check))
     return out
 

@@ -32,7 +32,7 @@ function status(meta) {
     p(h("b", null, `This release holds portfolios up to ${month(meta.release)}.`), " ", notice ? notice.text : "No newer month is due yet."),
     p(`The next month, ${month(next.month)}, ${late.length ? "was" : "is"} due on ${day(next.due)}. Fund houses have to publish a month's portfolio within ten days of its end, and a new month is added here from the 12th.`),
     p(`It covers ${number(c.funds)} funds from ${number(c.fund_houses)} fund houses: ${number(c.with_portfolio)} with portfolios and ${number(c.with_fees_and_returns)} with fees and returns. `
-      + `Returns run from ${day(meta.windows.returns.start)} to ${day(meta.windows.returns.end)}. The files were built on ${day(meta.built_at)}.`));
+      + `Returns run from ${day(meta.windows.returns.start)} to ${day(meta.windows.returns.end)}. The files were built on ${day(new Date(Date.parse(meta.built_at) + 330 * 60000).toISOString())}.`));
 }
 
 function coverage(meta) {
@@ -50,7 +50,7 @@ function coverage(meta) {
 }
 
 function indexes(meta) {
-  return section("indexes", "Index weights", p("The index provider's own weights are not free to publish. An index fund has to copy them and has to publish its portfolio every month, so its portfolio stands in for the index. Where several index funds follow the same index, we compare every pair in every month. The last column is the largest gap found: the most this method was wrong, in points of active share."),
+  return section("indexes", "Index weights", p("The index provider's own weights are licensed and cannot be published here. An index fund has to copy them and has to publish its portfolio every month, so its portfolio stands in for the index. To see how good a stand-in it is, we compare every pair of index funds that follow the same index, in every month held. The last column is the largest gap found, in points of active share."),
     table("How each index was built", ["Index", "Stocks", "Built from", "Largest gap"], meta.benchmarks.map((b) => [b.label, b.constituents, [list(b.built_from), h("span", { class: "under" }, b.rule)],
       b.check ? `${points(b.check.largest)} points, ${monthShort(b.check.month)}` : "not measured"])));
 }
@@ -73,7 +73,7 @@ export function methodPage({ meta, funds }) {
   const tested = hd.distinguishable_24m === null ? "" : ` Over the two years here, ${hd.distinguishable_24m === 0 ? "none" : number(hd.distinguishable_24m)} of the ${hd.funds} large-cap funds with portfolios passes it.`;
   const parts = [
     section("measure", "What is measured",
-      p("Take every stock a fund holds. If the fund has 6% in it and the index 4%, then 4% is the same as the index and 2% is different. Add up the first number over all stocks and you have the share of the fund that is the same as its index. Whatever is left is different. Professionals call that second number active share."),
+      p("Take every stock a fund holds. If the fund has 6% in it and the index 4%, then 4% is the same as the index and 2% is different. Add up the first number over all stocks and you have the share of the fund that is the same as its index. Whatever is left is different. Professionals call that part active share."),
       p("The percentages are shares of the fund's stock portfolio. Cash, bonds and options are left out. Futures count as the stock, or the index, behind them."),
       p(`Fees are the average yearly expense ratio over ${meta.windows.returns.months} months, minus that of an index fund in the same plan. Returns are after fees.`)),
     section("label", `Why ${cut} for large-cap funds`,

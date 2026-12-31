@@ -1,5 +1,6 @@
 // Pure functions: hand-worked examples and edge cases. Numbers here are inputs to formulas, not results shown anywhere.
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as calc from "../../js/lib/calc.js";
 import * as f from "../../js/lib/format.js";
@@ -166,4 +167,11 @@ test("CSV quotes commas and defuses formulas", () => {
   const cols = [{ title: "Name", csv: (x) => x.name }, { title: "Gap, points", csv: (x) => x.v }];
   assert.equal(calc.toCsv(cols, [{ name: 'A "B", Ltd', v: -1.5 }, { name: "=SUM(A1)", v: null }]),
     'Name,"Gap, points"\r\n"A ""B"", Ltd",-1.5\r\n\'=SUM(A1),\r\n');
+});
+
+test("index.html preloads every module, so the page needs one round trip and not four", () => {
+  const root = new URL("../../", import.meta.url);
+  const files = readdirSync(new URL("js/", root), { recursive: true }).filter((p) => p.endsWith(".js") && p !== "main.js").map((p) => `js/${p.replaceAll("\\", "/")}`);
+  const listed = [...readFileSync(new URL("index.html", root), "utf8").matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(listed.sort(), files.sort());
 });
