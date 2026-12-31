@@ -1,0 +1,3 @@
+benchmark_id,label,categories,built_from,rule,months,n_constituents_latest
+nifty100,Nifty 100,Large Cap,BANDHAN NIFTY 100 INDEX FUND,the index fund's own equity weights,12,100
+nifty_midcap150,Nifty Midcap 150,Mid Cap,Motilal Oswal Nifty Midcap 150 Index Fund,the index fund's own equity weights,12,150
