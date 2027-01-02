@@ -218,7 +218,7 @@ def test_bundle_passes_its_own_verifier_and_repeats_byte_for_byte(inp, tmp_path)
     files["manifest.json"] = build.manifest(files, None)
     for p, t in files.items():
         (tmp_path / p).parent.mkdir(exist_ok=True)
-        (tmp_path / p).write_text(t, encoding="utf-8")
+        (tmp_path / p).write_text(t, encoding="utf-8", newline="\n")
     assert verify.check(tmp_path, allow_unchecked=True) == ["meta.json: the headline label counts do not match funds.json"]
     assert build.bundle(inp, STAMP)["funds.json"] == files["funds.json"]
     assert build._kept_timestamp(build.bundle(inp, "2027-01-01T00:00:00Z"), tmp_path) == STAMP      # nothing changed: stamp kept

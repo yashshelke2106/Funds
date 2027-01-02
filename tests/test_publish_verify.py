@@ -18,9 +18,9 @@ def save(folder, docs, manifest=True):
     files = {p: d if isinstance(d, str) else build.dumps(d) for p, d in docs.items()}
     for p, t in files.items():
         (folder / p).parent.mkdir(parents=True, exist_ok=True)
-        (folder / p).write_text(t, encoding="utf-8")
+        (folder / p).write_text(t, encoding="utf-8", newline="\n")          # the hashes are of these bytes, on Windows too
     if manifest:
-        (folder / "manifest.json").write_text(build.manifest(files, INPUTS), encoding="utf-8")
+        (folder / "manifest.json").write_text(build.manifest(files, INPUTS), encoding="utf-8", newline="\n")
 
 
 @pytest.fixture()
