@@ -5,6 +5,10 @@ data/quality/
 *.duckdb.wal
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
 .venv/
 *.pyc
 .DS_Store
@@ -17,3 +21,8 @@ data/powerbi/
 
 # Interview notes and resume bullets: kept on the PC, not published (D-067)
 private/
+
+# Coverage outputs, rebuilt every run
+data/coverage/
+# a publish in progress, or one that was interrupted
+site/data/.*

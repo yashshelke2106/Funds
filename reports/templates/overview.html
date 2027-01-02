@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Closet indexing in Indian large-cap funds: project overview</title>
+<style>
+@font-face { font-family: Anek; src: url("../site/fonts/anek-latin.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 125%; }
+@font-face { font-family: Anek; src: url("../site/fonts/anek-latin-rupee.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 125%; unicode-range: U+20B9; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 400 19px/1.45 Anek, system-ui, sans-serif; color: #10131f; background: #fff; -webkit-print-color-adjust: exact; }
+section { position: relative; width: 1280px; height: 720px; padding: 52px 72px 60px; overflow: hidden; break-after: page; }
+h1 { font-size: 62px; line-height: 1.05; font-weight: 650; font-stretch: 112%; letter-spacing: -0.01em; max-width: 1000px; }
+h2 { font-size: 33px; line-height: 1.15; font-weight: 650; font-stretch: 108%; max-width: 1110px; margin-bottom: 26px; }
+h3 { font-size: 20px; font-weight: 650; margin-bottom: 6px; }
+p + p, li + li { margin-top: 12px; }
+ul, ol { padding-left: 1.1em; }
+.foot { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; color: #4d5470; font-size: 13.5px; }
+.cover { background: #1b2a57; color: #fff; padding-top: 150px; }
+.cover p { color: #c9d3f0; font-size: 24px; margin-top: 26px; max-width: 900px; }
+.cover .foot { color: #c9d3f0; }
+.cols { display: grid; gap: 44px; }
+.two { grid-template-columns: 1fr 1fr; }
+.three { grid-template-columns: 1fr 1fr 1fr; }
+.chart { grid-template-columns: auto 1fr; gap: 40px; align-items: start; }
+.wide { font-size: 23.5px; line-height: 1.42; }
+.wide li + li { margin-top: 20px; }
+.large { font-size: 22px; } .large h3 { font-size: 24px; }
+.n { white-space: nowrap; }
+.rule { margin-top: 30px; padding-top: 18px; border-top: 2px solid #1b2a57; }
+.quiet { color: #4d5470; }
+.key { display: flex; gap: 22px; margin-top: 10px; color: #4d5470; font-size: 15px; }
+.key i { display: inline-block; width: 13px; height: 13px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+.low { background: #3c55a5; } .more-active { background: #bd7a00; }
+.big { font-size: 40px; line-height: 1.1; font-weight: 650; font-stretch: 108%; margin-top: 0; }
+.side > div + div { margin-top: 24px; }
+svg { font-family: Anek, system-ui, sans-serif; font-size: 15.5px; display: block; }
+svg text { fill: #10131f; } svg .more, svg .note { fill: #4d5470; } svg .head { font-weight: 650; } svg .flagged { font-weight: 700; }
+svg .value { paint-order: stroke; stroke: #fff; stroke-width: 5px; } svg .axis { stroke: #8a90a8; } svg .mark { stroke: #10131f; stroke-dasharray: 4 4; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.25; }
+th { text-align: right; font-weight: 650; vertical-align: bottom; padding: 0 0 8px 14px; border-bottom: 2px solid #1b2a57; }
+td { text-align: right; padding: 5.2px 0 5.2px 14px; border-bottom: 1px solid #d5daea; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; } th:last-child, td:last-child { text-align: left; padding-left: 34px; }
+img { display: block; width: 100%; border: 1px solid #d5daea; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+<h1>Are investors paying active fees for index exposure?</h1>
+<p>Closet indexing in Indian large-cap mutual funds: what public data shows, and what a wealth platform could do about it</p>
+<p style="font-size:19px">{{n_classified}} funds with {{classified_aaum_share}}% of the category's regular-plan assets. <span class="n">Portfolios {{holdings_start}} to {{window_end}},</span> <span class="n">returns and fees {{window_start}} to {{window_end}}.</span></p>
+<div class="foot"><span>A portfolio project, not investment advice</span><span>github.com/yashshelke2106/Funds</span></div>
+</section>
+
+<section>
+<h2>Flag {{n_low}} funds, drop none, and pause one for new money</h2>
+<ol class="wide">
+<li><b>The exposure.</b> {{n_low}} of {{n_classified}} large-cap funds hold portfolios that are about two-thirds the same as the Nifty 100. They manage {{low_aaum_share}}% of the group's regular-plan assets.</li>
+<li><b>The fee is certain.</b> Their regular plans cost {{low_fee_min}} to {{low_fee_max}} percentage points a year more than an index fund: about ₹{{low_rs_lakh}} per ₹1&nbsp;lakh over two years, ₹{{low_cr}}&nbsp;crore a year in total.</li>
+<li><b>The returns do not settle it.</b> After fees, {{n_closet}} of the {{n_low}} beat the index over 24 months, but {{low_neg12}} of the {{n_low}} trailed it over the latest 12. No result is statistically significant once the number of funds tested is allowed for.</li>
+<li><b>Recommendation.</b> Show the index-fund alternative and the fee gap on the {{n_low}} fund pages. Take {{flag_fund}}, the only one behind in both windows, off the default list for new regular-plan money until a review in six months. This is not a sell call.</li>
+</ol>
+<div class="foot"><span>Every figure here is filled in by the pipeline. Full text: reports/memo.md</span><span>2</span></div>
+</section>
+
+<section>
+<h2>Three measurements for every fund: how different it is, what it costs, what it earned</h2>
+<div class="cols three">
+<div><h3>Active share</h3><p>How much of the portfolio differs from the Nifty 100. Zero is a copy of the index, one is no overlap at all.</p><p class="quiet">Half the sum of all weight differences, stock by stock, from the monthly portfolios. Futures count as the stock behind them. Index weights come from an index fund's own portfolio.</p></div>
+<div><h3>Fee gap</h3><p>What an investor pays above a Nifty 100 index fund, regular plan against regular plan.</p><p class="quiet">Daily expense ratios of both funds, from AMFI. The index fund is the {{index_fund}}, whose regular plan costs {{index_ter_reg}}% a year.</p></div>
+<div><h3>Return after fees</h3><p>The fund's yearly return minus that of the Nifty 100 with dividends.</p><p class="quiet">Tested with standard errors that allow for days that are related, and corrected for testing {{n_tested}} funds at once.</p></div>
+</div>
+<div class="rule"><p><b>The dividing line is {{threshold}}.</b> A passive portfolio that used all the room SEBI gives large-cap funds would score {{floor_sleeve}}, so {{threshold}} is twice the passive level. No fund scores between {{band_low}} and {{band_high}}, so any line in that gap gives the same two groups. The textbook 0.60 would put {{n_as_under_060}} of {{n_classified}} funds on one side.</p></div>
+<div class="foot"><span>Definitions: README.md. Every judgement call, with the alternatives: DECISIONS.md</span><span>3</span></div>
+</section>
+
+<section>
+<h2>{{n_low}} of {{n_classified}} funds are about two-thirds index, and they hold {{low_aaum_share}}% of the group's assets</h2>
+<div class="cols chart">
+<div>{{chart_active_share}}
+<div class="key"><span><i class="low"></i>Index-like, below {{threshold}}</span><span><i class="more-active"></i>More active</span><span>Bold: paused in the recommendation</span></div></div>
+<div class="side">
+<div><p class="big">{{n_low}} of {{n_classified}}</p><p>funds are below {{threshold}}</p></div>
+<div><p class="big">₹{{low_aaum_cr}} cr</p><p>regular-plan assets in those {{n_low}}</p></div>
+<div><p class="big">{{floor_n50}}</p><p>is what a Nifty 50 ETF scores on the same scale</p></div>
+</div>
+</div>
+<div class="foot"><span>Active share against the Nifty 100, average of 12 months</span><span>4</span></div>
+</section>
+
+<section>
+<h2>The extra fee is certain: {{low_fee_min}} to {{low_fee_max}} points a year for the index-like funds</h2>
+<div class="cols chart">
+<div>{{chart_fees}}
+<div class="key"><span><i class="low"></i>Index-like</span><span><i class="more-active"></i>More active</span></div></div>
+<div class="side">
+<div><p class="big">₹{{low_rs_lakh}}</p><p>extra fees on ₹1&nbsp;lakh over two years, average of the {{n_low}} index-like funds</p></div>
+<div><p class="big">₹{{low_cr}} cr</p><p>a year across their investors</p></div>
+<div><p class="quiet">These are fees paid above an index fund, not money lost. The total uses one quarter's assets, January to March 2026.</p></div>
+</div>
+</div>
+<div class="foot"><span>Regular plan minus the {{index_fund}}'s regular plan, percentage points a year</span><span>5</span></div>
+</section>
+
+<section>
+<h2>Returns do not settle it: most index-like funds were ahead over 24 months and behind over the latest 12</h2>
+<div class="cols chart">
+<div>{{chart_returns}}
+<div class="key"><span><i class="low"></i>Index-like</span><span><i class="more-active"></i>More active</span></div></div>
+<div class="side">
+<div><p class="big">{{n_closet}} → {{low_ahead12}}</p><p>of the {{n_low}} index-like funds ahead of the index, 24 months and latest 12</p></div>
+<div><p class="big">0 of {{n_tested}}</p><p>funds have a 24-month result that chance could not explain</p></div>
+</div>
+</div>
+<div class="foot"><span>Regular plans, percentage points a year against the Nifty 100 with dividends. Same funds, same order in both panels</span><span>6</span></div>
+</section>
+
+<section>
+<h2>Why {{flag_fund}} is the one to pause, and what speaks against it</h2>
+<div class="cols two">
+<div><h3>For</h3><ul>
+<li>One rule for every fund: below {{threshold}}, and behind the index after fees over both 24 and 12 months. Only this fund meets it.</li>
+<li>{{flag_xs_reg_24}}% a year over 24 months, {{flag_rank_phrase}}, and {{flag_xs_reg_12}}% over 12.</li>
+<li>The label holds in all {{n_variants}} combinations of threshold, weights and performance measure.</li>
+<li>Investors pay {{flag_fee_gap}} points a year above an index fund for a portfolio that overlaps the index by {{flag_overlap}}%.</li>
+</ul></div>
+<div><h3>Against</h3><ul>
+<li>The shortfall is not statistically significant (t = {{flag_t}}).</li>
+<li>Costs explain it. The regular plan charges {{flag_ter}}% a year; before that the fund was {{flag_before_ter}} points ahead.</li>
+<li>Others trail more often: {{flag_neg12_windows}} of {{flag_n_windows}} rolling 12-month windows here, {{often_behind}}. Both are above {{threshold}}.</li>
+<li>{{nc_worse}} funds whose portfolios were not collected did worse over 24 months.</li>
+</ul></div>
+</div>
+<div class="rule"><p>The case is an asymmetry. The fee is certain, the fund lagged in both windows, and pausing a recommendation for new money is cheap to reverse. Proof is not the test, because no fund here passes it.</p></div>
+<div class="foot"><span>Regular plans unless stated</span><span>7</span></div>
+</section>
+
+<section>
+<h2>What a platform could do now, and what it should not</h2>
+<div class="cols three large">
+<div><h3>Do now</h3><p>Show the fee gap and the index alternative on the {{n_low}} fund pages.</p><p>Pause {{flag_fund}} for new regular-plan money.</p></div>
+<div><h3>Do not</h3><p>Drop funds for low active share alone. The evidence points both ways.</p><p>Tell existing investors to leave. Exit loads and tax were not measured.</p><p>Flag the {{n_not_classified}} funds whose portfolios were not collected.</p></div>
+<div><h3>Review in March 2027</h3><p>Run the study again with 18 months of portfolios and 30 of returns.</p><p>Reinstate {{flag_fund}} if its 24-month regular-plan return is ahead of the index fund's.</p></div>
+</div>
+<div class="foot"><span>Written for a product team as an exercise. Not investment advice</span><span>8</span></div>
+</section>
+
+<section>
+<h2>What this does not tell you</h2>
+<ul class="wide">
+<li><b>It describes, it does not forecast.</b> Nothing here shows that low active share predicts worse returns.</li>
+<li><b>The {{n_classified}} funds were picked by size</b> inside the return window, which favours funds that had done well: {{known_neg24}} of them trailed the index over 24 months, against {{nc_neg24}} of the {{n_not_classified}} left out.</li>
+<li><b>The index weights are a stand-in.</b> They come from an index fund's portfolio, not from NSE. Index funds that follow one index differ by at most {{proxy_gap_max}} points of active share.</li>
+<li><b>Portfolios are month-end snapshots.</b> Trades inside a month cannot be seen.</li>
+<li><b>Others cover more.</b> S&amp;P's SPIVA scorecard counts closed funds and finds 85% of large-cap funds behind a broader index over five years. Zerodha Varsity has active share for more funds. This adds the fee gap fund by fund, futures counted as holdings, and a trail from every figure to its source file.</li>
+</ul>
+<div class="foot"><span>All limitations: README.md. What already exists: docs/MARKET_COMPARISON.md</span><span>9</span></div>
+</section>
+
+<section>
+<h2>Behind it: a pipeline that refuses to publish what it cannot check, and a website</h2>
+<div class="cols" style="grid-template-columns: 1fr 640px">
+<div><ul>
+<li>{{cov_publishable}} equity funds in {{cov_categories}} categories, from the monthly files of {{cov_houses}} fund houses.</li>
+<li>All {{cov_ok_months}} fund-months add up to the total printed in the fund house's own file.</li>
+<li>The large-cap funds are measured twice, by separate code. The build stops if the two differ.</li>
+<li>Nine checks decide whether a build may be published. A check that cannot be evaluated fails.</li>
+<li>One command rebuilds the tables, the documents and the Power BI report, and runs the tests. A second one checks the build and publishes the site's data.</li>
+<li>Python, DuckDB and SQL, Power BI, plain JavaScript, GitHub Actions. Built with Claude; every decision is logged.</li>
+</ul></div>
+<div><img src="../docs/images/website.png" alt="The website's home page: every fund as a dot, placed by how much of it is the same as its index"></div>
+</div>
+<div class="foot"><span>How the parts fit together: docs/ARCHITECTURE.md. The monthly routine: docs/RUNBOOK.md</span><span>10</span></div>
+</section>
+
+<section>
+<h2 style="margin-bottom:16px">All {{n_classified}} funds</h2>
+{{overview_table}}
+<div class="foot"><span>Regular plans, percentage points a year. Return is minus the Nifty 100 with dividends. t: Newey-West, on {{n_obs}} daily returns</span><span>11</span></div>
+</section>
+
+</body>
+</html>

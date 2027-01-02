@@ -1,0 +1,671 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yashshelke2106/Funds/schemas/meta.schema.json",
+  "title": "Release",
+  "description": "meta.json: what the release covers, how the index weights were built, sources, checks, headline figures and limitations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "release",
+    "as_of",
+    "built_at",
+    "next_release",
+    "windows",
+    "counts",
+    "label",
+    "headline",
+    "categories",
+    "benchmarks",
+    "sources",
+    "checks",
+    "measured_twice",
+    "limitations",
+    "exclusions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "name": {
+      "$ref": "#/$defs/text"
+    },
+    "release": {
+      "$ref": "#/$defs/month"
+    },
+    "as_of": {
+      "$ref": "#/$defs/day"
+    },
+    "built_at": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$",
+      "description": "The only timestamp in the bundle"
+    },
+    "next_release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "month",
+        "due"
+      ],
+      "properties": {
+        "month": {
+          "$ref": "#/$defs/month"
+        },
+        "due": {
+          "$ref": "#/$defs/day"
+        }
+      }
+    },
+    "windows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "holdings",
+        "returns"
+      ],
+      "properties": {
+        "holdings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "last",
+            "months"
+          ],
+          "properties": {
+            "first": {
+              "$ref": "#/$defs/month"
+            },
+            "last": {
+              "$ref": "#/$defs/month"
+            },
+            "months": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "returns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end",
+            "months"
+          ],
+          "properties": {
+            "start": {
+              "$ref": "#/$defs/day"
+            },
+            "end": {
+              "$ref": "#/$defs/day"
+            },
+            "months": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "funds",
+        "with_portfolio",
+        "with_fees_and_returns",
+        "fund_houses",
+        "fund_months_used",
+        "fund_months_of_funds_not_published",
+        "fund_months_excluded"
+      ],
+      "properties": {
+        "funds": {
+          "$ref": "#/$defs/count"
+        },
+        "with_portfolio": {
+          "$ref": "#/$defs/count"
+        },
+        "with_fees_and_returns": {
+          "$ref": "#/$defs/count"
+        },
+        "fund_houses": {
+          "$ref": "#/$defs/count"
+        },
+        "fund_months_used": {
+          "$ref": "#/$defs/count"
+        },
+        "fund_months_of_funds_not_published": {
+          "$ref": "#/$defs/count"
+        },
+        "fund_months_excluded": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "cut_off",
+        "same_groups_from",
+        "same_groups_to",
+        "nifty50_etf_active_share",
+        "rule_only_active_share"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "cut_off": {
+          "$ref": "#/$defs/share"
+        },
+        "same_groups_from": {
+          "$ref": "#/$defs/share"
+        },
+        "same_groups_to": {
+          "$ref": "#/$defs/share"
+        },
+        "nifty50_etf_active_share": {
+          "$ref": "#/$defs/share"
+        },
+        "rule_only_active_share": {
+          "$ref": "#/$defs/share"
+        }
+      }
+    },
+    "headline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "funds",
+        "index_like",
+        "more_active",
+        "category_assets_covered",
+        "index_like_share_of_assets",
+        "index_like_fee_gap_min",
+        "index_like_fee_gap_max",
+        "index_like_fee_gap_mean",
+        "index_like_fee_gap_crore_per_year",
+        "index_like_ahead_24m",
+        "index_like_behind_12m",
+        "distinguishable_24m",
+        "index_fund",
+        "index_fund_ter_regular"
+      ],
+      "properties": {
+        "funds": {
+          "$ref": "#/$defs/count"
+        },
+        "index_like": {
+          "$ref": "#/$defs/count"
+        },
+        "more_active": {
+          "$ref": "#/$defs/count"
+        },
+        "category_assets_covered": {
+          "$ref": "#/$defs/share"
+        },
+        "index_like_share_of_assets": {
+          "$ref": "#/$defs/share"
+        },
+        "index_like_fee_gap_min": {
+          "type": "number"
+        },
+        "index_like_fee_gap_max": {
+          "type": "number"
+        },
+        "index_like_fee_gap_mean": {
+          "type": "number"
+        },
+        "index_like_fee_gap_crore_per_year": {
+          "type": "number"
+        },
+        "index_like_ahead_24m": {
+          "$ref": "#/$defs/count"
+        },
+        "index_like_behind_12m": {
+          "$ref": "#/$defs/count"
+        },
+        "distinguishable_24m": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "index_fund": {
+          "$ref": "#/$defs/text"
+        },
+        "index_fund_ter_regular": {
+          "$ref": "#/$defs/share"
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "benchmark_id",
+          "funds",
+          "funds_without_portfolio",
+          "active_share_latest",
+          "active_share_mean"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/$defs/category"
+          },
+          "benchmark_id": {
+            "$ref": "#/$defs/index"
+          },
+          "funds": {
+            "$ref": "#/$defs/count"
+          },
+          "funds_without_portfolio": {
+            "$ref": "#/$defs/count"
+          },
+          "active_share_latest": {
+            "$ref": "#/$defs/stats"
+          },
+          "active_share_mean": {
+            "$ref": "#/$defs/stats"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "benchmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "benchmark_id",
+          "label",
+          "categories",
+          "built_from",
+          "rule",
+          "months",
+          "constituents",
+          "check"
+        ],
+        "properties": {
+          "benchmark_id": {
+            "$ref": "#/$defs/index"
+          },
+          "label": {
+            "$ref": "#/$defs/text"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/category"
+            },
+            "minItems": 1
+          },
+          "built_from": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            },
+            "minItems": 1
+          },
+          "rule": {
+            "$ref": "#/$defs/text"
+          },
+          "months": {
+            "$ref": "#/$defs/count"
+          },
+          "constituents": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "check": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "pairs",
+                  "months",
+                  "largest",
+                  "month",
+                  "funds"
+                ],
+                "properties": {
+                  "pairs": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "months": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "largest": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "month": {
+                    "$ref": "#/$defs/month"
+                  },
+                  "funds": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "used_for",
+          "last",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "used_for": {
+            "$ref": "#/$defs/text"
+          },
+          "last": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-[0-9]{2}(-[0-9]{2})?$"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^https://"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checks"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_run"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "status",
+              "detail",
+              "value",
+              "limit"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/text"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "status": {
+                "enum": [
+                  "pass",
+                  "warn",
+                  "fail"
+                ]
+              },
+              "detail": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "limit": {
+                "type": [
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "measured_twice": {
+      "description": "Large-cap funds measured by two separate programs",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "funds",
+        "fund_months",
+        "largest_difference"
+      ],
+      "properties": {
+        "funds": {
+          "$ref": "#/$defs/count"
+        },
+        "fund_months": {
+          "$ref": "#/$defs/count"
+        },
+        "largest_difference": {
+          "$ref": "#/$defs/share"
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 1
+    },
+    "exclusions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fund_months",
+        "funds"
+      ],
+      "properties": {
+        "fund_months": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "slug",
+              "category",
+              "reason",
+              "months"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "slug": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "maxLength": 80,
+                    "not": {
+                      "pattern": "(^|-)vs(-|$)"
+                    }
+                  }
+                ]
+              },
+              "category": {
+                "$ref": "#/$defs/category"
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              },
+              "months": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/month"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "funds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "amc",
+              "category",
+              "reason"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "amc": {
+                "$ref": "#/$defs/text"
+              },
+              "category": {
+                "$ref": "#/$defs/category"
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "median",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "median": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "month": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+    },
+    "day": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+    },
+    "share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "category": {
+      "enum": [
+        "Large Cap",
+        "Large & Mid Cap",
+        "Mid Cap",
+        "Small Cap",
+        "Flexi Cap",
+        "Multi Cap",
+        "Focused",
+        "Value",
+        "Contra",
+        "Dividend Yield",
+        "ELSS"
+      ]
+    },
+    "index": {
+      "enum": [
+        "nifty100",
+        "nifty_largemidcap250",
+        "nifty_midcap150",
+        "nifty_smallcap250",
+        "nifty500",
+        "nifty500_multicap_50_25_25"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

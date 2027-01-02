@@ -1,0 +1,39 @@
+{
+ "schema_version":"1.0.0",
+ "release":"2026-08",
+ "slug":"pgim-india-large-cap",
+ "name":"PGIM India Large Cap Fund",
+ "former_names":[],
+ "amc":"PGIM India Mutual Fund",
+ "category":"Large Cap",
+ "benchmark_id":"nifty100",
+ "benchmark":"Nifty 100",
+ "label":null,
+ "portfolio":null,
+ "monthly":[],
+ "difference":null,
+ "holdings":[],
+ "fees":{
+  "comparator":"Bandhan Nifty 100 Index Fund",
+  "start":"2024-09-01",
+  "end":"2026-08-31",
+  "regular":{"ter":0.024282,"comparator_ter":0.00617,"gap":0.018112,"rs_per_lakh":3622.36,"days":730},
+  "direct":{"ter":0.008964,"comparator_ter":0.001073,"gap":0.007891,"rs_per_lakh":1578.25,"days":730},
+  "all_regular_investors":{"assets_first":"2026-01","assets_last":"2026-03","assets_crore":519.68,"gap_crore_per_year":9.41}
+ },
+ "returns":{
+  "regular":{
+   "12m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2025-08-31","end":"2026-08-31","years":1.0,"n_obs":245,"excess":-0.02065,"tracking_error":0.01982,"fund_return":null,"comparator_return":null,"t":-1.069586,"p":0.284806,"q":0.734366,"tests":32,"distinguishable":false},
+   "24m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2024-08-31","end":"2026-08-31","years":2.0,"n_obs":491,"excess":-0.006363,"tracking_error":0.025457,"fund_return":null,"comparator_return":null,"t":-0.388224,"p":0.69785,"q":0.947753,"tests":32,"distinguishable":false},
+   "long":{"status":"ok","reason":null,"comparator":"Axis Nifty 100 Index Fund","start":"2021-08-31","end":"2026-08-31","years":5.0,"n_obs":1228,"excess":-0.01784,"tracking_error":0.028869,"fund_return":0.061442,"comparator_return":0.079282,"t":-1.357276,"p":0.174693,"q":0.522544,"tests":27,"distinguishable":false},
+   "rolling_12m":{"windows":24,"behind":21}
+  },
+  "direct":{
+   "12m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2025-08-31","end":"2026-08-31","years":1.0,"n_obs":245,"excess":-0.005098,"tracking_error":0.01971,"fund_return":null,"comparator_return":null,"t":-0.268565,"p":0.788265,"q":0.916133,"tests":32,"distinguishable":false},
+   "24m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2024-08-31","end":"2026-08-31","years":2.0,"n_obs":491,"excess":0.00883,"tracking_error":0.025395,"fund_return":null,"comparator_return":null,"t":0.472196,"p":0.636787,"q":0.850039,"tests":32,"distinguishable":false},
+   "long":{"status":"ok","reason":null,"comparator":"Axis Nifty 100 Index Fund","start":"2021-08-31","end":"2026-08-31","years":5.0,"n_obs":1228,"excess":-0.009624,"tracking_error":0.028861,"fund_return":0.077645,"comparator_return":0.08727,"t":-0.756957,"p":0.449075,"q":0.583699,"tests":27,"distinguishable":false},
+   "rolling_12m":{"windows":24,"behind":16}
+  }
+ },
+ "provenance":null
+}

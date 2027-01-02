@@ -9,7 +9,8 @@ import pytest
 
 from src import config
 from src.ingest.portfolio_common import PortfolioFormatError, isin_valid, to_number
-from src.ingest.portfolios import map_derivative_underlyings, name_key, parse_file, scheme_index
+from src.ingest import portfolios
+from src.ingest.portfolios import identify_scheme, map_derivative_underlyings, name_key, parse_file, scheme_index
 from src.quality.holdings_checks import check_holdings
 
 FX = Path(__file__).parent / "fixtures" / "portfolios"
@@ -533,3 +534,38 @@ def test_resolve_equity_total(totals, header, expected):
 def test_name_key_strips_month_name_expiry():
     assert name_key("Amber Enterprises India Limited October 2025 Future") == "amber enterprises india"
     assert name_key("NIFTY April 2026 Future") == "nifty"
+
+
+# ---------------------------------------------------------------- options that look like futures (D-107)
+def test_a_future_at_an_option_price_is_an_option():
+    """Tata's NTPC row of Feb-2026: -150,000 at Rs 10.88 lakh is Rs 7 each. The Reliance future trades near its share."""
+    cols = ["section", "derivative_kind", "isin", "instrument_name", "quantity", "market_value_lakh"]
+    h = pd.DataFrame([("equity", None, "INE733E01010", "NTPC Ltd.", 100_000, 370.0),
+                      ("equity", None, "INE002A01018", "Reliance Industries Ltd.", 1_000, 15.0),
+                      ("derivative", "stock_future", "INE733E01010", "NTPC Ltd.", -150_000, -10.88),
+                      ("derivative", "stock_future", None, "Reliance Industries Ltd.", -500, -7.6)], columns=cols)
+    h = h.assign(month="2026-02", source_file="x", underlying_isin=None, name_key=h.instrument_name.map(name_key))
+    log = []
+    h = portfolios.mark_options(map_derivative_underlyings(h)[0], log)
+    assert list(h.derivative_kind[2:]) == ["option", "stock_future"]
+    assert len(log) == 1 and "NTPC Ltd.' is priced at 2% of its share" in log[0]
+
+
+# ---------------------------------------------------------------- renamed funds
+def test_a_renamed_fund_is_found_under_its_old_title(tmp_path, monkeypatch):
+    """HDFC Top 100 Fund became HDFC Large Cap Fund in 2025: one alias row is enough to read its older files."""
+    old = [["HDFC Top 100 Fund"], ["Monthly Portfolio Statement"]]
+    aliases = tmp_path / "title_aliases.csv"
+    monkeypatch.setattr(portfolios, "TITLE_ALIASES", aliases)
+    aliases.write_text("amc_slug,title,scheme_name,evidence\n", encoding="utf-8")
+    assert identify_scheme(old, portfolios.study_index()) == (None, None)
+    aliases.write_text("amc_slug,title,scheme_name,evidence\nhdfc,HDFC Top 100 Fund,HDFC Large Cap Fund,test\n", encoding="utf-8")
+    assert identify_scheme(old, portfolios.study_index())[0] == "hdfc_lc"
+
+
+def test_an_alias_cannot_point_one_title_at_two_funds(tmp_path, monkeypatch):
+    aliases = tmp_path / "title_aliases.csv"
+    monkeypatch.setattr(portfolios, "TITLE_ALIASES", aliases)
+    aliases.write_text("amc_slug,title,scheme_name,evidence\nhdfc,SBI LARGE CAP FUND,HDFC Large Cap Fund,test\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="collision"):
+        portfolios.study_index()

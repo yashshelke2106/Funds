@@ -27,6 +27,10 @@ HOLDING_COLS = ["fund_id", "amc_slug", "month", "as_of", "available_from", "sect
                 "source_sheet", "source_row"]
 
 
+TITLE_ALIASES = config.REFERENCE / "title_aliases.csv"
+FUTURE_PRICE_BAND = (0.75, 1.25)         # future price / share price; real futures in these files stay within 8%
+
+
 def norm_scheme(s: str) -> str:
     s = re.sub(r"\(.*?\)", " ", str(s))
     s = re.sub(r"[^a-z0-9]+", " ", s.lower())
@@ -55,6 +59,16 @@ def scheme_index(sm: pd.DataFrame) -> dict[str, str]:
             raise ValueError(f"scheme name collision: {k}")
         idx[k] = r.fund_id
     return idx
+
+
+def study_index() -> dict[str, str]:
+    """{sheet title: fund_id} for the study's funds and the reference ETFs. title_aliases.csv adds titles AMFI does not use,
+    such as the name a fund had before it was renamed (one row with evidence; the coverage step reads the same file)."""
+    sm = pd.read_csv(config.REFERENCE / "scheme_map.csv")
+    ref = pd.read_csv(config.REFERENCE / "reference_portfolios.csv")
+    t = pd.concat([sm[["fund_id", "scheme_name"]], ref[["fund_id", "scheme_name"]]])
+    alias = pd.read_csv(TITLE_ALIASES, dtype=str).merge(t, on="scheme_name")
+    return scheme_index(pd.concat([t, alias[["fund_id", "title"]].rename(columns={"title": "scheme_name"})]))
 
 
 def identify_scheme(grid: list[list], idx: dict[str, str], max_rows: int = 12) -> tuple[str | None, str | None]:
@@ -208,6 +222,21 @@ def map_derivative_underlyings(h: pd.DataFrame, overrides: pd.DataFrame | None =
     return h, master
 
 
+def mark_options(h: pd.DataFrame, log: list[str]) -> pd.DataFrame:
+    """A 'stock future' priced far from its share is an option: Tata's NTPC row of Feb-2026 shows Rs 7 for a Rs 370 share.
+    Labelled 'option', it stays out of the weights like every other one (D-041, D-107)."""
+    eq = h[(h.section == "equity") & h["isin"].notna() & (h.quantity != 0)]
+    share = (eq.market_value_lakh / eq.quantity).groupby([eq.month, eq["isin"]]).median()
+    for i in h.index[(h.derivative_kind == "stock_future") & h.quantity.notna() & (h.quantity != 0)]:
+        key = (h.at[i, "month"], h.at[i, "underlying_isin"])
+        ratio = h.at[i, "market_value_lakh"] / h.at[i, "quantity"] / share[key] if key in share.index else 1.0
+        if not FUTURE_PRICE_BAND[0] <= ratio <= FUTURE_PRICE_BAND[1]:
+            h.at[i, "derivative_kind"] = "option"
+            log.append(f"{h.at[i, 'source_file']}: {h.at[i, 'month']} '{h.at[i, 'instrument_name']}' is priced at {ratio:.0%} of "
+                       "its share: an option, not a future (D-107)")
+    return h
+
+
 def detect_isin_changes(h: pd.DataFrame) -> pd.DataFrame:
     """Corporate-action ISIN changes: same company name key, same issuer code (chars 3-7),
     never held under both ISINs in the same month. Written for review; used by turnover (P4)."""
@@ -230,9 +259,7 @@ def detect_isin_changes(h: pd.DataFrame) -> pd.DataFrame:
 
 
 def run() -> Path:
-    sm = pd.read_csv(config.REFERENCE / "scheme_map.csv")
-    ref = pd.read_csv(config.REFERENCE / "reference_portfolios.csv")
-    idx = scheme_index(pd.concat([sm[["fund_id", "scheme_name"]], ref[["fund_id", "scheme_name"]]]))
+    idx = study_index()
     frames, metas, log = [], [], []
     slugs = sorted(p for p in config.RAW_PORTFOLIOS.iterdir() if p.is_dir())
     for d in slugs:
@@ -260,6 +287,7 @@ def run() -> Path:
     ov_path = config.REFERENCE / "isin_name_overrides.csv"
     overrides = pd.read_csv(ov_path) if ov_path.exists() else None
     h, master = map_derivative_underlyings(h, overrides)
+    h = mark_options(h, log)
     h = h[HOLDING_COLS]
     h.to_parquet(config.INTERIM / "holdings.parquet", index=False)
     meta.to_parquet(config.INTERIM / "portfolio_meta.parquet", index=False)

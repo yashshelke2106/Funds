@@ -1,0 +1,28 @@
+index_id,scheme_name,amc_slug,months,mean_active_share_to_others,selected
+nifty100,BANDHAN NIFTY 100 INDEX FUND,bandhan,12,0.000925782,True
+nifty100,Motilal Oswal Nifty 100 ETF,motilal_oswal,11,0.001557369,False
+nifty100,Nippon India ETF Nifty 100,nippon_india,12,0.001197376,False
+nifty500,DSP Nifty 500 Index Fund,dsp,8,0.002003936,False
+nifty500,Motilal Oswal Nifty 500 ETF,motilal_oswal,12,0.000694507,False
+nifty500,Motilal Oswal Nifty 500 Index Fund,motilal_oswal,12,0.000673717,True
+nifty500,SBI Nifty 500 Index Fund,sbi,11,0.000569237,False
+nifty500,UTI Nifty 500 Exchange Traded Fund,uti,1,0.00399551,False
+nifty500,UTI Nifty 500 Index Fund,uti,1,0.001788235,False
+nifty_midcap150,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,aditya_birla_sun_life,12,0.001670516,False
+nifty_midcap150,DSP Nifty Midcap 150 ETF,dsp,9,0.002888221,False
+nifty_midcap150,DSP Nifty Midcap 150 Index Fund,dsp,9,0.002034273,False
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,motilal_oswal,12,0.001670466,True
+nifty_midcap150,Nippon India ETF Nifty Midcap 150,nippon_india,12,0.004219576,False
+nifty_midcap150,Nippon India Nifty Midcap 150 Index Fund,nippon_india,12,0.004222698,False
+nifty_midcap150,SBI Nifty Midcap 150 ETF,sbi,5,0.002066523,False
+nifty_midcap150,SBI Nifty Midcap 150 Index Fund,sbi,11,0.001537713,False
+nifty_midcap150,Tata Nifty Midcap 150 Index Fund,tata,12,0.003447394,False
+nifty_midcap150,UTI Nifty Midcap 150 Exchange Traded Fund,uti,12,0.002036866,False
+nifty_midcap150,UTI Nifty Midcap 150 Index Fund,uti,12,0.001704702,False
+nifty_smallcap250,DSP Nifty Smallcap 250 ETF,dsp,9,0.001925463,False
+nifty_smallcap250,DSP Nifty Smallcap 250 Index Fund,dsp,9,0.001239122,False
+nifty_smallcap250,Motilal Oswal Nifty Smallcap 250 ETF,motilal_oswal,12,0.000686493,False
+nifty_smallcap250,Motilal Oswal Nifty Smallcap 250 Index Fund,motilal_oswal,12,0.000643253,True
+nifty_smallcap250,Nippon India Nifty Smallcap 250 Index Fund,nippon_india,12,0.000648495,False
+nifty_smallcap250,SBI Nifty Smallcap 250 ETF,sbi,3,0.001060955,False
+nifty_smallcap250,SBI Nifty Smallcap 250 Index Fund,sbi,11,0.000712367,False

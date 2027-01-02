@@ -1,0 +1,22 @@
+# Checks before every commit. Once per clone, after installing requirements-dev.lock:  pre-commit install
+# CI repeats ruff and the licence guard over the whole repository, so skipping these hooks only delays the answer.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8, the version in requirements-dev.lock
+    hooks:
+      - id: ruff-check
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        exclude: ^(dashboard|data|reports|tests/fixtures)/   # generated files and verbatim excerpts keep their bytes
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+
+  - repo: local
+    hooks:
+      - id: licensed-data
+        name: no licensed index data or raw downloads
+        entry: python scripts/guard_licensed_data.py
+        language: python

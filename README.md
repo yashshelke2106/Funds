@@ -8,51 +8,84 @@
 
 **Audience.** The product and research team at an Indian wealth platform deciding which funds to flag or drop.
 
-**Answer.** [`reports/memo.md`](reports/memo.md): flag 10 funds, drop none, pause one for new regular-plan money.
+**Answer.** [`reports/memo.md`](reports/memo.md): flag 10 funds, drop none, pause one for new regular-plan money. It is an exercise for a product team, not investment advice.
 
 Everything here is built from public files (AMFI, AMC websites, niftyindices.com). No synthetic or simulated data is used anywhere.
+
+![The website: every fund placed by how much of it is the same as its index](docs/images/website.png)
+
+The website in [`site/`](site/) answers one question per fund: how much of it is just the index, what that costs above an index fund, and whether the difference has paid off. It covers 94 funds in 11 categories with portfolios, from 17 fund houses (9 of them outside large cap). To look at it: `python -m http.server 8000 --directory site`, then open http://localhost:8000.
 
 ## Result in five lines
 
 - 10 of 17 funds with portfolios in scope have an active share below 0.40 against the Nifty 100. They hold 68% of the group's regular-plan assets.
 - Their regular-plan investors pay 0.83 to 1.47 percentage points a year above a Nifty 100 index fund's regular plan: ₹1,783 cr a year at Q4 FY26 assets.
-- Low active share did not mean worse returns in this window: 9 of the 10 beat the Nifty 100 TRI after regular-plan fees over 24 months, and 3 of the 7 more active funds trailed it.
-- One fund, UTI Large Cap, is below the threshold and behind the index on all 30 test variants (−1.57% a year, regular plan). The shortfall is not statistically significant (t = −0.86).
-- The textbook 60% threshold would label 16 of 17 funds as closet indexers, because SEBI requires large-cap funds to hold 80% in the top 100 stocks. The threshold used here comes from the data and the regulation ([D-057](DECISIONS.md)).
+- Returns do not settle whether that is worth paying for. After regular-plan fees 9 of the 10 beat the Nifty 100 TRI over 24 months, but 8 of the 10 trailed it over the latest 12, the months the portfolios cover. Of the 7 more active funds, 3 trailed over 24 months and 2 over 12.
+- One fund, UTI Large Cap, is below the threshold and behind the index on all 30 test variants (−1.57% a year, regular plan). The shortfall is not statistically significant (t = −0.97), and neither is any other fund's result once the number of funds tested is allowed for.
+- The textbook 60% threshold would label 16 of 17 funds as closet indexers, which separates almost nothing. The threshold used here is twice what a passive portfolio scores and lies in a gap in the data ([D-057](DECISIONS.md), D-108).
+
+## Wider coverage
+
+The same measure for every diversified equity fund found in the collected files. Compare funds only within a row: the indexes differ in how concentrated they are, so levels do not compare across categories ([D-078](DECISIONS.md)). Figures are 12-month average active shares; fees, returns and labels exist for large-cap funds only.
+
+| Category | Compared with | Funds | Lowest | Median | Highest |
+|---|---|---:|---:|---:|---:|
+| Large Cap | Nifty 100 | 17 | 0.29 | 0.36 | 0.73 |
+| Contra | Nifty 500 | 1 | 0.58 | 0.58 | 0.58 |
+| ELSS | Nifty 500 | 9 | 0.55 | 0.60 | 0.95 |
+| Flexi Cap | Nifty 500 | 9 | 0.54 | 0.60 | 0.84 |
+| Mid Cap | Nifty Midcap 150 | 9 | 0.54 | 0.64 | 0.83 |
+| Dividend Yield | Nifty 500 | 6 | 0.56 | 0.65 | 0.77 |
+| Value | Nifty 500 | 7 | 0.58 | 0.66 | 0.75 |
+| Large & Mid Cap | Nifty LargeMidcap 250 | 9 | 0.55 | 0.70 | 0.91 |
+| Multi Cap | Nifty500 Multicap 50:25:25 | 9 | 0.64 | 0.72 | 0.88 |
+| Focused | Nifty 500 | 9 | 0.62 | 0.73 | 0.88 |
+| Small Cap | Nifty Smallcap 250 | 9 | 0.70 | 0.84 | 0.94 |
 
 ## Run
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python run_pipeline.py            # full build, including downloads from AMFI and mfapi
-python run_pipeline.py --offline  # rebuild from the cached raw files, no network
-python run_pipeline.py analysis report --offline   # any subset of steps
+pip install -r requirements.lock                       # exact versions, checked against their hashes
+python run_pipeline.py --offline                       # rebuild from the cached raw files, no network (about 3 minutes)
+python run_pipeline.py analysis report --offline       # any subset of steps
 ```
 
-Steps, in order: `universe` → `nav` → `benchmark` → `portfolios` → `ter` → `quality` → `warehouse` → `metrics` → `analysis` → `export` → `report` → `checklist` → `test`. A failing step stops the build.
+A new month:
 
-`data/raw/` is not in the repository (AMC files are not redistributed). `docs/download_checklist.md` lists every file to download and where it goes. Monthly portfolio files are downloaded by hand from each AMC's site; NAVs and expense ratios are fetched by the pipeline.
+```bash
+python run_pipeline.py --release 2026-11 refresh       # fetches what it can, lists every file still to download
+python run_pipeline.py --release 2026-11 inbox         # identifies, checks and files whatever is in data/inbox
+python run_pipeline.py --release 2026-11 publish       # only after all release gates pass
+```
+
+[`docs/RUNBOOK.md`](docs/RUNBOOK.md) has every step, what it prints and what to do when it stops. The container (`docker build -t funds .`) runs the same build without a network.
+
+`data/raw/` is not in the repository. `docs/download_checklist.md` lists every file and where it goes. A few of the downloaded workbooks are kept whole under `tests/fixtures/`, because the parsers are tested on files as published. Portfolio files are downloaded by hand from each AMC's site; NAVs and expense ratios are fetched by the pipeline.
 
 ## Layout
 
 ```
-data/raw/           gitignored: AMFI files, mfapi JSON, per-AMC portfolio files, TER API pages, TRI files
-data/reference/     universe, scheme map, ISIN master and changes, survivorship events, TER category IDs
+releases/           one small file per study month; every date in the project comes from it
+data/reference/     universe, scheme map, ISIN master and changes, survivorship events, title aliases
 src/ingest/         AMFI and mfapi readers, one portfolio parser per AMC, TER API fetch and parse
 src/quality/        NAV checks, cross-source NAV check, holdings checks
 src/warehouse/      builds data/warehouse.duckdb from sql/staging, sql/intermediate, sql/marts; runs sql/tests
 src/metrics/        active share, turnover, tracking error, rolling returns, information ratio, fee drag
-src/analysis/       threshold sensitivity, classification, passive floors, beta-adjusted alpha, survivorship
+src/analysis/       threshold sensitivity, classification, passive floors, significance tests, five-year comparison
+src/coverage/       active share for every other equity category, measured against that category's index
+src/ops/            release files, inbox, status, monthly refresh, release gates
+src/publish/        writes site/data/v1 and checks it without the raw data
 src/export/         star-schema CSVs for Power BI
 src/report/         fills reports/templates/ with the pipeline's numbers
-dashboard/          Power BI build spec, DAX measures, screenshots
-reports/memo.md     the business memo
-docs/               ROADMAP.md, download_checklist.md
+site/, schemas/     the website, its JSON files and their schemas
+dashboard/          Power BI project, DAX measures, screenshots
+docs/               ARCHITECTURE, RUNBOOK, MARKET_COMPARISON, ROADMAP, download checklist
+.github/workflows/  tests, deployment, data health check, weekly run on the newest versions
 DECISIONS.md        every judgement call, the alternatives considered, and why
 ```
 
-The memo and this README are generated: each number is a placeholder in `reports/templates/` filled by the `report` step, so the documents cannot quote a figure the pipeline did not produce.
+The memo, the project overview, the market comparison and this README are generated: each number is a placeholder in `reports/templates/` filled by the `report` step, so the documents cannot quote a figure the pipeline did not produce. The overview's PDF is printed from its page with `npm run overview` in `site/`; a test fails when the page has moved on and the PDF has not.
 
 ## Data
 
@@ -74,10 +107,12 @@ The memo and this README are generated: each number is a placeholder in `reports
 - **Active share** = 0.5 × Σ |w_fund − w_benchmark| over the union of holdings, on equity weights renormalised to 100% after removing cash, TREPS, debt and options. The main version adds net stock-futures exposure to the underlying stock and spreads index futures across index constituents; an equity-only version is kept for comparison. Reported as the 12-month mean.
 - **Tracking error** = standard deviation of daily excess returns over the Nifty 100 TRI × √252.
 - **Excess return** = annualised fund return minus annualised TRI return over full 12- and 24-month windows only. Information ratio = excess ÷ tracking error.
+- **Significance** = Newey-West t-statistic on daily excess returns, corrected with Benjamini-Hochberg for the 32 funds tested. Five-year returns are compared with the Axis Nifty 100 Index Fund, which has existed that long, because the index values held do not go back five years.
 - **Turnover proxy** = 0.5 × Σ |w_t − w_t−1| between consecutive months. It includes price drift.
 - **Fee drag** = daily TER of the active fund's regular plan minus the index fund's regular plan, accrued over the window; in ₹ per ₹1 lakh and in ₹ crore a year at Jan to Mar 2026 average assets.
+- **Other categories** use the same formula against the portfolio of an index fund that tracks the category's own index. Two indexes without such a fund are built from their parts.
 - **Classification.** Truly active: active share ≥ 0.40. Closet: below 0.40. Closet and underperforming: below 0.40 and regular-plan 24-month excess below zero.
-- **Why 0.40.** A Nifty 50 ETF scores 0.17 against the Nifty 100 and an 80% index + 20% other portfolio scores 0.20, so the regulation puts the passive floor near 0.20. The funds' active shares have their widest gap between 0.369 (Nippon India Large Cap) and 0.433 (Tata Large Cap); any threshold in that gap gives the same groups.
+- **Why 0.40.** SEBI lets a large-cap fund hold 20% outside the top 100 stocks. A passive portfolio that did so would score 0.20, and a Nifty 50 ETF scores 0.17 against the Nifty 100, so 0.40 is about twice the passive level. No fund scores between 0.369 (Nippon India Large Cap) and 0.433 (Tata Large Cap), so any threshold in that gap gives the same groups. Two wider gaps lie higher up, but they set apart only one or two funds.
 
 ## Robustness
 
@@ -112,21 +147,28 @@ Enforced in the build. Failures stop the pipeline; flags are written to `data/qu
 - No duplicate (fund, month, ISIN) rows.
 - NAVs: no gap over 5 weekdays, no non-positive values, daily moves over ±10% flagged; mfapi NAVs must equal AMFI's.
 - SQL tests in `sql/tests/` return violating rows; each has a test proving it can fail.
-- Metric functions are tested against examples worked by hand. Fixtures are verbatim excerpts of real files.
+- Metric functions are tested against examples worked by hand, and with generated inputs for the rules that must always hold. Fixtures are verbatim excerpts of real files.
+- The 17 large-cap funds are measured twice, by separate code. The build stops if the two differ.
+- Nine release gates decide whether a build may be published. They hash the raw files, the code and the outputs again, so an edit made after the build is noticed. A gate that cannot be evaluated fails.
 
 ## Limitations
 
-1. **Benchmark proxy.** Index weights come from an index fund's disclosed portfolio, not NSE's constituent file. Every fund is measured against the Nifty 100 even where it states the BSE 100 as its benchmark.
+1. **Benchmark proxy.** Index weights come from an index fund's disclosed portfolio, not NSE's constituent file. Independent index funds that track the same index differ by at most 1.16 percentage points of active share. Every large-cap fund is measured against the Nifty 100 even where it states the BSE 100 as its benchmark.
 2. **Disclosure lag and snapshots.** Portfolios are month-end snapshots published by the 10th of the next month. Month M's portfolio is treated as known only from the 11th of M+1. Trading inside a month, and any month-end window dressing, cannot be seen.
 3. **Survivorship.** 150 large-cap scheme codes existed at the start of the window and still exist; none closed or merged. 14 codes are new launches or legacy plan codes. A scheme launched and closed inside the window would be invisible.
-4. **Scope.** 12 months of portfolios and 24 months of returns. 15 smaller funds are unclassified, and smaller funds may be more active, so a count of closet indexers is biased upward; asset-weighted figures are the ones to quote.
-5. **Statistical power.** With 491 daily returns, only 1 of 17 funds has a 24-month excess return distinguishable from zero. Nothing here tests whether low active share predicts future returns.
+4. **Scope and selection.** 12 months of portfolios and 24 months of returns. 15 smaller funds are unclassified, and smaller funds may be more active, so a count of closet indexers is biased upward; asset-weighted figures are the ones to quote. The 17 were chosen by assets in January to March 2026, inside the return window, which favours funds that had done well: 4 of the 17 trailed the index over 24 months, against 8 of the 15 left out.
+5. **Statistical power.** With 491 daily returns, one of 32 regular plans passes a 5% test on its own (Motilal Oswal Large Cap, t = +1.98) and 2 direct plans do, which is about what chance alone would give, and none passes after correction. Over five years, 1 of 27 does (Nippon India Large Cap). The five-year comparison is with the Axis Nifty 100 Index Fund, whose regular plan itself trails the index by about 0.91 points a year, and funds that closed before the study are missing from it. S&P's SPIVA scorecard counts closed funds and uses a broader index: 85% of large-cap funds trailed it over five years ([market comparison](docs/MARKET_COMPARISON.md)). Nothing here tests whether low active share predicts future returns.
 6. **Fees.** Rupee totals use one quarter of average assets and simple accrual, and compare with one index fund's regular plan. They are fees paid above an index fund, not losses.
 7. **Derivatives.** Futures are looked through; options are excluded because their exposure cannot be derived from month-end files.
-8. **Calendar.** NAV gap checks count weekdays, not exchange trading days.
+8. **Hand downloads.** AMCs publish portfolios on their own sites in their own formats, so a new month needs about 18 files collected by hand. 233 equity funds in the covered categories are missing: 166 because no file of their fund house has been collected, and 67 because only the large-cap fund's file has (8 houses).
+9. **Calendar.** NAV gap checks count weekdays, not exchange trading days.
 
 ## Documents
 
-- [`reports/memo.md`](reports/memo.md): the recommendation.
+- [`reports/memo.md`](reports/memo.md): the recommendation, in two pages.
+- [`reports/Closet_Indexing_Project_Overview.pdf`](reports/Closet_Indexing_Project_Overview.pdf): the study in eleven slides, with charts.
 - [`DECISIONS.md`](DECISIONS.md): every judgement call, including the mistakes found and corrected.
+- [`docs/MARKET_COMPARISON.md`](docs/MARKET_COMPARISON.md): what already exists, where it is better, and what this adds.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): how the parts fit together and why there is no server.
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md): the monthly refresh, step by step.
 - [`dashboard/README.md`](dashboard/README.md): Power BI model, measures and page layout.

@@ -1,0 +1,39 @@
+{
+ "schema_version":"1.0.0",
+ "release":"2026-08",
+ "slug":"bajaj-finserv-large-cap",
+ "name":"Bajaj Finserv Large Cap Fund",
+ "former_names":[],
+ "amc":"Bajaj Finserv Mutual Fund",
+ "category":"Large Cap",
+ "benchmark_id":"nifty100",
+ "benchmark":"Nifty 100",
+ "label":null,
+ "portfolio":null,
+ "monthly":[],
+ "difference":null,
+ "holdings":[],
+ "fees":{
+  "comparator":"Bandhan Nifty 100 Index Fund",
+  "start":"2024-09-01",
+  "end":"2026-08-31",
+  "regular":{"ter":0.022281,"comparator_ter":0.00617,"gap":0.01611,"rs_per_lakh":3222.08,"days":730},
+  "direct":{"ter":0.007338,"comparator_ter":0.001073,"gap":0.006265,"rs_per_lakh":1252.9,"days":730},
+  "all_regular_investors":{"assets_first":"2026-01","assets_last":"2026-03","assets_crore":1181.74,"gap_crore_per_year":19.04}
+ },
+ "returns":{
+  "regular":{
+   "12m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2025-08-31","end":"2026-08-31","years":1.0,"n_obs":245,"excess":0.039562,"tracking_error":0.030151,"fund_return":null,"comparator_return":null,"t":1.282131,"p":0.199797,"q":0.710388,"tests":32,"distinguishable":false},
+   "24m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2024-08-31","end":"2026-08-31","years":2.0,"n_obs":491,"excess":0.014692,"tracking_error":0.031251,"fund_return":null,"comparator_return":null,"t":0.682894,"p":0.494674,"q":0.947753,"tests":32,"distinguishable":false},
+   "long":{"status":"not_available","reason":"NAV history on file starts on 2024-08-23; a 60-month window to 2026-08-31 needs it by 2021-08-31","comparator":"Axis Nifty 100 Index Fund","start":"2024-08-23","end":"2026-08-31","years":2.02,"n_obs":496,"excess":null,"tracking_error":null,"fund_return":null,"comparator_return":null,"t":null,"p":null,"q":null,"tests":null,"distinguishable":null},
+   "rolling_12m":{"windows":13,"behind":6}
+  },
+  "direct":{
+   "12m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2025-08-31","end":"2026-08-31","years":1.0,"n_obs":245,"excess":0.055427,"tracking_error":0.030041,"fund_return":null,"comparator_return":null,"t":1.796777,"p":0.072371,"q":0.389135,"tests":32,"distinguishable":false},
+   "24m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2024-08-31","end":"2026-08-31","years":2.0,"n_obs":491,"excess":0.029811,"tracking_error":0.031172,"fund_return":null,"comparator_return":null,"t":1.416897,"p":0.156513,"q":0.650301,"tests":32,"distinguishable":false},
+   "long":{"status":"not_available","reason":"NAV history on file starts on 2024-08-23; a 60-month window to 2026-08-31 needs it by 2021-08-31","comparator":"Axis Nifty 100 Index Fund","start":"2024-08-23","end":"2026-08-31","years":2.02,"n_obs":496,"excess":null,"tracking_error":null,"fund_return":null,"comparator_return":null,"t":null,"p":null,"q":null,"tests":null,"distinguishable":null},
+   "rolling_12m":{"windows":13,"behind":2}
+  }
+ },
+ "provenance":null
+}

@@ -1,17 +1,19 @@
-# Roadmap after v1
+# Roadmap
 
 Ordered by how much each item strengthens the project. A step is done only when its "Done when" line is true. Every judgement call goes in DECISIONS.md. No number goes in a document unless the pipeline produced it.
 
-## Priority 0 - close v1 (do first, about half a day)
+## Done
 
-| # | Task | Owner | Done when |
-|---|------|-------|-----------|
-| 0.1 | Take the 5 dashboard screenshots into `dashboard/screenshots/` (01_answer, 02_scatter, 03_fund_detail, 04_robustness, 05_method) | You | 5 PNGs committed |
-| 0.3 | Clean rebuild: delete derived outputs and `data/warehouse.duckdb`, run `python run_pipeline.py` | Claude + you | One command passes end to end, all tests green |
-| 0.4 | Read `README.md` and `reports/memo.md` in full for scope wording (17 funds, 95.6% of assets) | Claude + you | No stale 15-fund wording |
-| 0.5 | Decide whether `closet_indexing.pbix` and the overview PDF are committed | You | Decision recorded |
+- **Version 1** (October 2026): 17 large-cap funds, memo, Power BI dashboard.
+- **Version 2** (December 2026): any month can be built and published ([RUNBOOK](RUNBOOK.md)); 94 funds in 11 categories have active share; corrected significance tests and a five-year comparison; the website and its JSON files; checks on GitHub, a container, a data health check. Compared with what already exists in [MARKET_COMPARISON](MARKET_COMPARISON.md).
 
-## Priority 1 - widen scope: the 15 funds without holdings (biggest weakness)
+## Priority 0 - the first real refresh
+
+The site shows August 2026 while November has been due since 12 December. Until a new month has gone through, "any month can be built" is a claim tested only on old data.
+
+Needs you: about 54 portfolio files (September to November) and one TRI file. [RUNBOOK](RUNBOOK.md) has the steps. Done when: the site shows a month after August, and the runbook's history has a line for it.
+
+## Priority 1 - the 15 large-cap funds without holdings (biggest weakness)
 
 Why first: 17 of 32 funds by count; the memo says small funds are often more active, so the closet count is biased upward.
 
@@ -51,18 +53,17 @@ What the existing pipeline output already says about them (returns and fees need
 
 - **They charge more.** Regular-plan fee above the index fund: 1.40 to 2.01 pp a year (mean 1.72), against 0.83 to 1.51 (mean 1.16) for the 17 classified funds.
 - **They trailed the index more often.** 8 of 15 trailed the Nifty 100 TRI over 24 months after regular-plan fees, against 4 of 17 classified funds.
-- **Consequence for the build:** any of the 8 that falls below 0.40 active share becomes 'closet and underperforming'. The memo template is written for exactly one such fund, and `src/report/numbers.py` stops the build otherwise, so adding these funds can force a rewrite of the memo's recommendation, not just new rows.
+- **Consequence for the memo:** any of the 8 that falls below 0.40 active share becomes 'closet and underperforming'. The memo is written for exactly one such fund, and `check_memo_facts` in `src/report/numbers.py` stops the report step otherwise, so adding these funds can force a rewrite of the memo's recommendation, not just new rows. The website is not affected (D-096).
 
 Order still to be decided by the user (step 1.1 'Done when' needs the choice in DECISIONS.md). Whatever the order, partial batches are reported as partial: a batch picked by size or by return is not a sample of the 15.
 
-## Priority 2 - monthly refresh (starts when Sep-2026 portfolios appear, around mid-October)
+## Priority 2 - fees and returns for the other categories
 
-1. Download the new month's files for every fund. 2. Run `python run_pipeline.py`. 3. Review the quality log. 4. Compare the classification with last month and note any fund that changes class. 5. Rebuild the dashboard export and save a new .pbix. 6. Add a dated line to DECISIONS.md.
-Done when: a one-page RUNBOOK explains these steps and one refresh has been run from it.
+77 of the 94 funds have active share only. AMFI and mfapi.in have their expense ratios and prices, and the readers exist; what is missing is an index fund to compare fees with in each category and the wider fetch plan. Done when: every fund on the site has all three answers, or a reason why not.
 
 ## Priority 3 - better benchmark weights (removes the proxy limitation)
 
-Needs: actual Nifty 100 constituent weights by month from NSE factsheets. Compare active share against the index-fund proxy for the same months. Done when: the difference between the two is reported, and the limitation text is updated with that number.
+Measured so far: two index funds that track the same index differ by at most 1.16 points of active share, so the possible gain is small. Needs: actual Nifty 100 constituent weights by month. NSE's constituent files are licensed. Done when: the difference between the two is reported, and the limitation text is updated with that number.
 
 ## Priority 4 - does active share predict anything? (needs more data)
 
@@ -74,4 +75,4 @@ Add assumptions for exit load and tax to turn "fee gap" into a net switching cos
 
 ## Not planned
 
-More thresholds, more tracking-error windows, more metrics. The sensitivity work is already thorough; the weak point is data coverage.
+More thresholds, more tracking-error windows, more metrics. The sensitivity work is already thorough; the weak point is data coverage. Also not planned: scrapers for fund-house sites (D-087) and a server (D-095).

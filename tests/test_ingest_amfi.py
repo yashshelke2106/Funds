@@ -174,5 +174,5 @@ def test_navall_snapshot_uses_pinned_file_not_newest(tmp_path):
 def test_navall_snapshot_missing_stops(tmp_path):
     from src.ingest.amfi import navall_snapshot
     (tmp_path / "NAVAll_2026-09-27.txt").write_text("y", encoding="utf-8")
-    with pytest.raises(FileNotFoundError, match="NAVALL_SNAPSHOT_DATE"):
+    with pytest.raises(FileNotFoundError, match="releases/2026-08.toml"):
         navall_snapshot(date(2026, 9, 24), tmp_path)

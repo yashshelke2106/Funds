@@ -1,0 +1,9 @@
+# Study release: the month the holdings window ends in, and the AMFI snapshots the build reads.
+# src/config.py derives every study date from this file. A new month is a new file:
+#   python run_pipeline.py --release <YYYY-MM> refresh
+as_of = "2026-08"
+window_months = 24                  # returns and fees: Sep-2024..Aug-2026 (D-003)
+holdings_months = 12                # portfolio disclosures: Sep-2025..Aug-2026 (D-011)
+lookback_months = 12                # NAV history before the window, for rolling 12-month figures (D-004)
+navall_snapshot = 2026-09-24        # data/raw/amfi/NAVAll_<date>.txt (D-047)
+survivorship_snapshot = 2024-09-02  # data/raw/amfi/NAVHistory_<date>.txt (D-007)

@@ -1,0 +1,3 @@
+comparator_fund_id,comparator_label,plan,start,end,years,n_obs,comparator_return_ann,tri_return_ann,comparator_excess_ann,tracking_error
+axis_n100,Axis Nifty 100 Index Fund,regular,2024-08-30,2026-08-31,2.0,491,-0.018222507702568724,-0.00908953960134018,-0.009132968101228545,0.00048447964190786357
+axis_n100,Axis Nifty 100 Index Fund,direct,2024-08-30,2026-08-31,2.0,491,-0.011279409213899028,-0.00908953960134018,-0.002189869612558848,0.00034271768135042777

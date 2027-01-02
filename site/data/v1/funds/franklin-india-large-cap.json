@@ -1,0 +1,123 @@
+{
+ "schema_version":"1.0.0",
+ "release":"2026-08",
+ "slug":"franklin-india-large-cap",
+ "name":"Franklin India Large Cap Fund",
+ "former_names":["Franklin India Bluechip Fund"],
+ "amc":"Franklin Templeton Mutual Fund",
+ "category":"Large Cap",
+ "benchmark_id":"nifty100",
+ "benchmark":"Nifty 100",
+ "label":"more_active",
+ "portfolio":{"month":"2026-08","active_share":0.528319,"overlap":0.471681,"active_share_mean":0.479055,"active_share_min":0.444177,"active_share_max":0.528319,"active_share_equity_only":0.528319,"months":12,"out_of_index_weight":0.134187,"equity_share_of_assets":0.979845,"net_assets_crore":7490.45,"stocks_in_file":36,"positions":36,"derivatives_left_out":0.0},
+ "monthly":[
+  {"month":"2025-09","status":"ok","active_share":0.490202,"reason":null},
+  {"month":"2025-10","status":"ok","active_share":0.478022,"reason":null},
+  {"month":"2025-11","status":"ok","active_share":0.4838,"reason":null},
+  {"month":"2025-12","status":"ok","active_share":0.481631,"reason":null},
+  {"month":"2026-01","status":"ok","active_share":0.503296,"reason":null},
+  {"month":"2026-02","status":"ok","active_share":0.501211,"reason":null},
+  {"month":"2026-03","status":"ok","active_share":0.473921,"reason":null},
+  {"month":"2026-04","status":"ok","active_share":0.449436,"reason":null},
+  {"month":"2026-05","status":"ok","active_share":0.44435,"reason":null},
+  {"month":"2026-06","status":"ok","active_share":0.444177,"reason":null},
+  {"month":"2026-07","status":"ok","active_share":0.4703,"reason":null},
+  {"month":"2026-08","status":"ok","active_share":0.528319,"reason":null}
+ ],
+ "difference":{
+  "overweight":[
+   {"isin":"INE101A01026","name":"Mahindra & Mahindra","w_fund":0.060661,"w_index":0.021612},
+   {"isin":"INE918I01026","name":"Bajaj Finserv","w_fund":0.045597,"w_index":0.00863},
+   {"isin":"INE685A01028","name":"Torrent Pharmaceuticals","w_fund":0.04074,"w_index":0.005481},
+   {"isin":"INE123W01016","name":"SBI Life Insurance Company","w_fund":0.037281,"w_index":0.005768},
+   {"isin":"INE237A01036","name":"Kotak Mahindra Bank","w_fund":0.053299,"w_index":0.022775},
+   {"isin":"INE437A01024","name":"Apollo Hospitals Enterprise","w_fund":0.031383,"w_index":0.006756},
+   {"isin":"INE758T01015","name":"Eternal","w_fund":0.041039,"w_index":0.017495},
+   {"isin":"INE090A01021","name":"ICICI Bank","w_fund":0.099793,"w_index":0.076825},
+   {"isin":"INE646L01027","name":"InterGlobe Aviation","w_fund":0.031459,"w_index":0.008739},
+   {"isin":"INE417T01026","name":"PB Fintech","w_fund":0.018707,"w_index":0.0}
+  ],
+  "underweight":[
+   {"isin":"INE040A01034","name":"HDFC Bank","w_fund":0.052475,"w_index":0.080078},
+   {"isin":"INE002A01018","name":"Reliance Industries","w_fund":0.039703,"w_index":0.06363},
+   {"isin":"INE238A01034","name":"Axis Bank","w_fund":0.015838,"w_index":0.027537},
+   {"isin":"INE860A01027","name":"HCL Technologies","w_fund":0.002545,"w_index":0.010204},
+   {"isin":"INE397D01024","name":"Bharti Airtel","w_fund":0.038018,"w_index":0.040638},
+   {"isin":"INE271C01023","name":"DLF","w_fund":0.001836,"w_index":0.00327}
+  ],
+  "not_held":[
+   {"isin":"INE296A01032","name":"Bajaj Finance","w_fund":0.0,"w_index":0.020895},
+   {"isin":"INE154A01025","name":"ITC","w_fund":0.0,"w_index":0.018166},
+   {"isin":"INE467B01029","name":"Tata Consultancy Services","w_fund":0.0,"w_index":0.018067},
+   {"isin":"INE280A01028","name":"Titan Company","w_fund":0.0,"w_index":0.015538},
+   {"isin":"INE044A01036","name":"Sun Pharmaceutical Industries","w_fund":0.0,"w_index":0.015501},
+   {"isin":"INE585B01010","name":"Maruti Suzuki India","w_fund":0.0,"w_index":0.013033},
+   {"isin":"INE030A01027","name":"Hindustan Unilever","w_fund":0.0,"w_index":0.012874},
+   {"isin":"INE721A01047","name":"Shriram Finance","w_fund":0.0,"w_index":0.011465},
+   {"isin":"INE733E01010","name":"NTPC","w_fund":0.0,"w_index":0.011448},
+   {"isin":"INE081A01020","name":"Tata Steel","w_fund":0.0,"w_index":0.01124}
+  ],
+  "totals":{"more_of_index_stocks":0.394133,"outside_index":0.134187,"less_of_held_stocks":0.074941,"not_held":0.453378}
+ },
+ "holdings":[
+  {"isin":"INE090A01021","name":"ICICI Bank","w_fund":0.099793,"w_index":0.076825},
+  {"isin":"INE101A01026","name":"Mahindra & Mahindra","w_fund":0.060661,"w_index":0.021612},
+  {"isin":"INE237A01036","name":"Kotak Mahindra Bank","w_fund":0.053299,"w_index":0.022775},
+  {"isin":"INE040A01034","name":"HDFC Bank","w_fund":0.052475,"w_index":0.080078},
+  {"isin":"INE018A01030","name":"Larsen & Toubro","w_fund":0.051177,"w_index":0.034918},
+  {"isin":"INE062A01020","name":"State Bank of India","w_fund":0.049045,"w_index":0.032316},
+  {"isin":"INE918I01026","name":"Bajaj Finserv","w_fund":0.045597,"w_index":0.00863},
+  {"isin":"INE009A01021","name":"Infosys","w_fund":0.043246,"w_index":0.029331},
+  {"isin":"INE758T01015","name":"Eternal","w_fund":0.041039,"w_index":0.017495},
+  {"isin":"INE685A01028","name":"Torrent Pharmaceuticals","w_fund":0.04074,"w_index":0.005481},
+  {"isin":"INE002A01018","name":"Reliance Industries","w_fund":0.039703,"w_index":0.06363},
+  {"isin":"INE397D01024","name":"Bharti Airtel","w_fund":0.038018,"w_index":0.040638},
+  {"isin":"INE123W01016","name":"SBI Life Insurance Company","w_fund":0.037281,"w_index":0.005768},
+  {"isin":"INE646L01027","name":"InterGlobe Aviation","w_fund":0.031459,"w_index":0.008739},
+  {"isin":"INE437A01024","name":"Apollo Hospitals Enterprise","w_fund":0.031383,"w_index":0.006756},
+  {"isin":"INE038A01020","name":"Hindalco Industries","w_fund":0.029404,"w_index":0.010844},
+  {"isin":"INE1TAE01010","name":"Tata Motors","w_fund":0.021703,"w_index":0.007257},
+  {"isin":"INE192A01025","name":"Tata Consumer Products","w_fund":0.019821,"w_index":0.004984},
+  {"isin":"INE417T01026","name":"PB Fintech","w_fund":0.018707,"w_index":0.0},
+  {"isin":"INE0J1Y01017","name":"Life Insurance Corporation Of India","w_fund":0.018141,"w_index":0.0},
+  {"isin":"INE01EA01019","name":"Vishal Mega Mart","w_fund":0.017522,"w_index":0.0},
+  {"isin":"INE481G01011","name":"UltraTech Cement","w_fund":0.016927,"w_index":0.009992},
+  {"isin":"INE455K01017","name":"Polycab India","w_fund":0.016024,"w_index":0.0},
+  {"isin":"INE238A01034","name":"Axis Bank","w_fund":0.015838,"w_index":0.027537},
+  {"isin":"INE0HOQ01053","name":"Billionbrains Garage Ventures","w_fund":0.014071,"w_index":0.0},
+  {"isin":"INE196A01026","name":"Marico","w_fund":0.012259,"w_index":0.0},
+  {"isin":"INE117A01022","name":"ABB India","w_fund":0.01135,"w_index":0.002958},
+  {"isin":"INE854D01024","name":"United Spirits","w_fund":0.01106,"w_index":0.003247},
+  {"isin":"INE245A01021","name":"Tata Power Company","w_fund":0.010717,"w_index":0.004269},
+  {"isin":"INE880J01026","name":"JSW Infrastructure","w_fund":0.010567,"w_index":0.0},
+  {"isin":"INE093I01010","name":"Oberoi Realty","w_fund":0.009764,"w_index":0.0},
+  {"isin":"INE849A01020","name":"Trent","w_fund":0.009696,"w_index":0.007068},
+  {"isin":"INE591G01025","name":"Coforge","w_fund":0.009557,"w_index":0.0},
+  {"isin":"INE00H001014","name":"Swiggy","w_fund":0.007573,"w_index":0.0},
+  {"isin":"INE860A01027","name":"HCL Technologies","w_fund":0.002545,"w_index":0.010204},
+  {"isin":"INE271C01023","name":"DLF","w_fund":0.001836,"w_index":0.00327}
+ ],
+ "fees":{
+  "comparator":"Bandhan Nifty 100 Index Fund",
+  "start":"2024-09-01",
+  "end":"2026-08-31",
+  "regular":{"ter":0.019126,"comparator_ter":0.00617,"gap":0.012956,"rs_per_lakh":2591.23,"days":730},
+  "direct":{"ter":0.011823,"comparator_ter":0.001073,"gap":0.01075,"rs_per_lakh":2149.97,"days":730},
+  "all_regular_investors":{"assets_first":"2026-01","assets_last":"2026-03","assets_crore":6507.79,"gap_crore_per_year":84.32}
+ },
+ "returns":{
+  "regular":{
+   "12m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2025-08-31","end":"2026-08-31","years":1.0,"n_obs":245,"excess":0.002199,"tracking_error":0.030801,"fund_return":null,"comparator_return":null,"t":0.043366,"p":0.96541,"q":0.96541,"tests":32,"distinguishable":false},
+   "24m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2024-08-31","end":"2026-08-31","years":2.0,"n_obs":491,"excess":0.013852,"tracking_error":0.031565,"fund_return":null,"comparator_return":null,"t":0.581324,"p":0.561022,"q":0.947753,"tests":32,"distinguishable":false},
+   "long":{"status":"ok","reason":null,"comparator":"Axis Nifty 100 Index Fund","start":"2021-08-31","end":"2026-08-31","years":5.0,"n_obs":1227,"excess":0.00435,"tracking_error":0.036833,"fund_return":0.083632,"comparator_return":0.079282,"t":0.18884,"p":0.850218,"q":0.953761,"tests":27,"distinguishable":false},
+   "rolling_12m":{"windows":24,"behind":11}
+  },
+  "direct":{
+   "12m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2025-08-31","end":"2026-08-31","years":1.0,"n_obs":245,"excess":0.009639,"tracking_error":0.030822,"fund_return":null,"comparator_return":null,"t":0.277387,"p":0.781483,"q":0.916133,"tests":32,"distinguishable":false},
+   "24m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2024-08-31","end":"2026-08-31","years":2.0,"n_obs":491,"excess":0.021246,"tracking_error":0.031573,"fund_return":null,"comparator_return":null,"t":0.905153,"p":0.365384,"q":0.835164,"tests":32,"distinguishable":false},
+   "long":{"status":"ok","reason":null,"comparator":"Axis Nifty 100 Index Fund","start":"2021-08-31","end":"2026-08-31","years":5.0,"n_obs":1227,"excess":0.004908,"tracking_error":0.036845,"fund_return":0.092178,"comparator_return":0.08727,"t":0.219029,"p":0.826627,"q":0.892757,"tests":27,"distinguishable":false},
+   "rolling_12m":{"windows":24,"behind":7}
+  }
+ },
+ "provenance":{"month":"2026-08","file":"franklin_templeton/Monthly-Portfolio-ISIN-31-Aug-2026.xlsx","sheet":"FILCF","gap_to_stated_total_lakh":0.0}
+}

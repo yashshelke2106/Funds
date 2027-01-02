@@ -31,12 +31,14 @@ MIN_OBS = {"12m": 200, "24m": 400}               # a full window has ~245 / ~490
 
 # ---- holdings-based --------------------------------------------------------------------------
 def _drop_keys(con) -> pd.DataFrame:
-    """Keys excluded by D-055 per fund-month: non-ordinary securities and ICICI's covered-call rows."""
-    cc = con.execute("""
-        SELECT DISTINCT fund_id, month, 'NOISIN:' || name_key AS sec_key
+    """ICICI's written covered calls, which its files list among the shares without an ISIN (D-055). A fund may not sell
+    shares it does not own, so a negative quantity gives them away even where the row does not say 'Covered call'
+    (Infosys, Jul-2026: Rs 17 a share)."""
+    return con.execute("""
+        SELECT DISTINCT fund_id, strftime(month, '%Y-%m') AS month, 'NOISIN:' || name_key AS sec_key
         FROM staging.holdings
-        WHERE section = 'equity' AND isin IS NULL AND lower(instrument_name) LIKE '%covered call%'""").df()
-    return cc
+        WHERE section = 'equity' AND isin IS NULL
+          AND (quantity < 0 OR lower(instrument_name) LIKE '%covered call%')""").df()
 
 
 def iter_weights(con):
@@ -45,9 +47,9 @@ def iter_weights(con):
     removed. The single place the exclusions are applied; P4 and P5 both read weights through it."""
     w = con.execute("SELECT * FROM marts.fund_month_weights").df()
     cc = _drop_keys(con)
-    cc_set = set(zip(cc.fund_id, cc.month.astype(str), cc.sec_key))
+    calls = set(zip(cc.fund_id, cc.month, cc.sec_key))
     for (f, m), g in w.groupby(["fund_id", "month"]):
-        drop = set(g.loc[g.non_ordinary, "sec_key"]) | {k for k in g.sec_key if (f, str(m), k) in cc_set}
+        drop = set(g.loc[g.non_ordinary, "sec_key"]) | {k for k in g.sec_key if (f, f"{m:%Y-%m}", k) in calls}
         bench, b_drop = core.renormalise(dict(zip(g.sec_key, g.w_bench)), drop)
         main, d_main = core.renormalise(dict(zip(g.sec_key, g.w_fund_main)), drop)
         eq, d_eq = core.renormalise(dict(zip(g.sec_key, g.w_fund_equity_only)), drop)
@@ -121,22 +123,33 @@ def returns_rolling(con) -> pd.DataFrame:
 
 
 # ---- fees --------------------------------------------------------------------------------------
+def plan_of(codes: pd.DataFrame) -> pd.Series:
+    """'regular', 'direct' or '' for each scheme code. AMFI's scheme list has no plan for a few codes; the name its asset file
+    gives the same code then says which plan it is. A code that neither names stays '' and is reported, not guessed."""
+    listed, named = (codes[c].fillna("").str.strip().str.lower() for c in ("plan", "asset_name"))
+    text = listed.where(listed.ne(""), named)
+    return text.str.extract(r"\b(regular|direct)\b", expand=False).fillna("")
+
+
 def regular_aaum_lakh(con) -> pd.DataFrame:
     """Jan-Mar 2026 AAUM of every regular-plan code (Growth + IDCW) of each study fund, found by the fund's exact
-    AMFI scheme name in the pinned NAVAll (D-046); codes with no AAUM row are counted and reported."""
+    AMFI scheme name in the pinned NAVAll (D-046). Codes with no AAUM row, and codes whose plan is unknown, are counted."""
     from src.ingest.amfi import navall_snapshot, parse_amfi_text
     a = parse_amfi_text(navall_snapshot().read_text(encoding="utf-8"), "navall")
     sm = con.execute("SELECT fund_id, regular_code FROM staging.scheme_map").df()
     names = a[["scheme_code", "scheme_name"]].merge(sm, left_on="scheme_code", right_on="regular_code")[["fund_id", "scheme_name"]]
-    fam = a.merge(names, on="scheme_name")
-    reg = fam[fam.plan.str.lower().str.startswith("regular", na=False) | fam.scheme_code.isin(sm.regular_code)]
     x = pd.read_excel(config.RAW / "aum" / "average-aum.xlsx", header=1)
     x = x[pd.to_numeric(x["AMFI Code"], errors="coerce").notna()].copy()
-    x["code"] = x["AMFI Code"].astype(int)
+    x["scheme_code"], x["asset_name"] = x["AMFI Code"].astype(int), x["Scheme NAV Name"].astype(str)
     x["aaum_lakh"] = pd.to_numeric(x.iloc[:, 2], errors="coerce").fillna(0) + pd.to_numeric(x.iloc[:, 3], errors="coerce").fillna(0)
-    m = reg.merge(x[["code", "aaum_lakh"]], left_on="scheme_code", right_on="code", how="left")
-    return m.groupby("fund_id").agg(regular_aaum_lakh=("aaum_lakh", "sum"), regular_codes=("scheme_code", "nunique"),
-                                    regular_codes_without_aaum=("aaum_lakh", lambda s: int(s.isna().sum()))).reset_index()
+    m = a.merge(names, on="scheme_name").merge(x[["scheme_code", "asset_name", "aaum_lakh"]], on="scheme_code", how="left")
+    plan = plan_of(m).mask(m.scheme_code.isin(sm.regular_code), "regular")
+    unknown = m[plan == ""].groupby("fund_id").agg(codes_of_unknown_plan=("scheme_code", "nunique"),
+                                                   aaum_lakh_of_unknown_plan=("aaum_lakh", "sum"))
+    return m[plan == "regular"].groupby("fund_id").agg(
+        regular_aaum_lakh=("aaum_lakh", "sum"), regular_codes=("scheme_code", "nunique"),
+        regular_codes_without_aaum=("aaum_lakh", lambda s: int(s.isna().sum()))).join(unknown).fillna(
+        {"codes_of_unknown_plan": 0, "aaum_lakh_of_unknown_plan": 0}).astype({"codes_of_unknown_plan": int}).reset_index()
 
 
 def fee_drag(con) -> pd.DataFrame:

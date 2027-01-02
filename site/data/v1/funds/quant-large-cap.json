@@ -1,0 +1,99 @@
+{
+ "schema_version":"1.0.0",
+ "release":"2026-08",
+ "slug":"quant-large-cap",
+ "name":"quant Large Cap Fund",
+ "former_names":[],
+ "amc":"quant Mutual Fund",
+ "category":"Large Cap",
+ "benchmark_id":"nifty100",
+ "benchmark":"Nifty 100",
+ "label":"more_active",
+ "portfolio":{"month":"2026-08","active_share":0.778853,"overlap":0.221147,"active_share_mean":0.729926,"active_share_min":0.638759,"active_share_max":0.856716,"active_share_equity_only":0.815174,"months":12,"out_of_index_weight":0.216205,"equity_share_of_assets":0.692585,"net_assets_crore":3651.08,"stocks_in_file":16,"positions":17,"derivatives_left_out":0.0},
+ "monthly":[
+  {"month":"2025-09","status":"ok","active_share":0.691992,"reason":null},
+  {"month":"2025-10","status":"ok","active_share":0.708708,"reason":null},
+  {"month":"2025-11","status":"ok","active_share":0.670299,"reason":null},
+  {"month":"2025-12","status":"ok","active_share":0.638759,"reason":null},
+  {"month":"2026-01","status":"ok","active_share":0.676611,"reason":null},
+  {"month":"2026-02","status":"ok","active_share":0.856716,"reason":null},
+  {"month":"2026-03","status":"ok","active_share":0.655662,"reason":null},
+  {"month":"2026-04","status":"ok","active_share":0.737153,"reason":null},
+  {"month":"2026-05","status":"ok","active_share":0.780745,"reason":null},
+  {"month":"2026-06","status":"ok","active_share":0.802131,"reason":null},
+  {"month":"2026-07","status":"ok","active_share":0.761489,"reason":null},
+  {"month":"2026-08","status":"ok","active_share":0.778853,"reason":null}
+ ],
+ "difference":{
+  "overweight":[
+   {"isin":"INE346A01027","name":"ICICI Prudential Asset Management Company","w_fund":0.088736,"w_index":0.0},
+   {"isin":"INE364U01010","name":"Adani Green Energy","w_fund":0.081549,"w_index":0.003004},
+   {"isin":"INE423A01024","name":"Adani Enterprises","w_fund":0.081367,"w_index":0.006085},
+   {"isin":"INE324D01010","name":"LG Electronics India","w_fund":0.073708,"w_index":0.0},
+   {"isin":"INE271C01023","name":"DLF","w_fund":0.072964,"w_index":0.00327},
+   {"isin":"INE467B01029","name":"Tata Consultancy Services","w_fund":0.080559,"w_index":0.018067},
+   {"isin":"INE361B01024","name":"Divi's Laboratories","w_fund":0.070197,"w_index":0.008873},
+   {"isin":"INE397D01024","name":"Bharti Airtel","w_fund":0.085432,"w_index":0.040638},
+   {"isin":"INE775A01035","name":"Samvardhana Motherson International","w_fund":0.047898,"w_index":0.005561},
+   {"isin":"INE180C01042","name":"Capri Global Capital","w_fund":0.041564,"w_index":0.0}
+  ],
+  "underweight":[
+   {"isin":"INE213A01029","name":"Oil & Natural Gas Corporation","w_fund":0.004795,"w_index":0.006641}
+  ],
+  "not_held":[
+   {"isin":"INE040A01034","name":"HDFC Bank","w_fund":0.0,"w_index":0.080078},
+   {"isin":"INE090A01021","name":"ICICI Bank","w_fund":0.0,"w_index":0.076825},
+   {"isin":"INE018A01030","name":"Larsen & Toubro","w_fund":0.0,"w_index":0.034918},
+   {"isin":"INE238A01034","name":"Axis Bank","w_fund":0.0,"w_index":0.027537},
+   {"isin":"INE237A01036","name":"Kotak Mahindra Bank","w_fund":0.0,"w_index":0.022775},
+   {"isin":"INE101A01026","name":"Mahindra & Mahindra","w_fund":0.0,"w_index":0.021612},
+   {"isin":"INE296A01032","name":"Bajaj Finance","w_fund":0.0,"w_index":0.020895},
+   {"isin":"INE154A01025","name":"ITC","w_fund":0.0,"w_index":0.018166},
+   {"isin":"INE758T01015","name":"Eternal","w_fund":0.0,"w_index":0.017495},
+   {"isin":"INE280A01028","name":"Titan Company","w_fund":0.0,"w_index":0.015538}
+  ],
+  "totals":{"more_of_index_stocks":0.562647,"outside_index":0.216205,"less_of_held_stocks":0.001846,"not_held":0.777007}
+ },
+ "holdings":[
+  {"isin":"INE002A01018","name":"Reliance Industries","w_fund":0.090475,"w_index":0.06363},
+  {"isin":"INE346A01027","name":"ICICI Prudential Asset Management Company","w_fund":0.088736,"w_index":0.0},
+  {"isin":"INE397D01024","name":"Bharti Airtel","w_fund":0.085432,"w_index":0.040638},
+  {"isin":"INE364U01010","name":"Adani Green Energy","w_fund":0.081549,"w_index":0.003004},
+  {"isin":"INE423A01024","name":"Adani Enterprises","w_fund":0.081367,"w_index":0.006085},
+  {"isin":"INE467B01029","name":"Tata Consultancy Services","w_fund":0.080559,"w_index":0.018067},
+  {"isin":"INE324D01010","name":"LG Electronics India","w_fund":0.073708,"w_index":0.0},
+  {"isin":"INE271C01023","name":"DLF","w_fund":0.072964,"w_index":0.00327},
+  {"isin":"INE361B01024","name":"Divi's Laboratories","w_fund":0.070197,"w_index":0.008873},
+  {"isin":"INE062A01020","name":"State Bank of India","w_fund":0.064819,"w_index":0.032316},
+  {"isin":"INE775A01035","name":"Samvardhana Motherson International","w_fund":0.047898,"w_index":0.005561},
+  {"isin":"INE180C01042","name":"Capri Global Capital","w_fund":0.041564,"w_index":0.0},
+  {"isin":"INE931S01010","name":"Adani Energy Solutions","w_fund":0.039646,"w_index":0.003433},
+  {"isin":"INE009A01021","name":"Infosys","w_fund":0.036043,"w_index":0.029331},
+  {"isin":"INE010B01027","name":"Zydus Lifesciences","w_fund":0.028051,"w_index":0.002143},
+  {"isin":"INE0J1Y01017","name":"Life Insurance Corporation Of India","w_fund":0.012196,"w_index":0.0},
+  {"isin":"INE213A01029","name":"Oil & Natural Gas Corporation","w_fund":0.004795,"w_index":0.006641}
+ ],
+ "fees":{
+  "comparator":"Bandhan Nifty 100 Index Fund",
+  "start":"2024-09-01",
+  "end":"2026-08-31",
+  "regular":{"ter":0.021292,"comparator_ter":0.00617,"gap":0.015122,"rs_per_lakh":3024.41,"days":730},
+  "direct":{"ter":0.006582,"comparator_ter":0.001073,"gap":0.005509,"rs_per_lakh":1101.81,"days":730},
+  "all_regular_investors":{"assets_first":"2026-01","assets_last":"2026-03","assets_crore":2636.58,"gap_crore_per_year":39.87}
+ },
+ "returns":{
+  "regular":{
+   "12m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2025-08-31","end":"2026-08-31","years":1.0,"n_obs":245,"excess":0.067234,"tracking_error":0.069435,"fund_return":null,"comparator_return":null,"t":0.983846,"p":0.325191,"q":0.743295,"tests":32,"distinguishable":false},
+   "24m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2024-08-31","end":"2026-08-31","years":2.0,"n_obs":491,"excess":0.003975,"tracking_error":0.069033,"fund_return":null,"comparator_return":null,"t":0.158514,"p":0.874052,"q":0.947753,"tests":32,"distinguishable":false},
+   "long":{"status":"not_available","reason":"NAV history on file starts on 2022-08-12; a 60-month window to 2026-08-31 needs it by 2021-08-31","comparator":"Axis Nifty 100 Index Fund","start":"2022-08-12","end":"2026-08-31","years":4.05,"n_obs":992,"excess":null,"tracking_error":null,"fund_return":null,"comparator_return":null,"t":null,"p":null,"q":null,"tests":null,"distinguishable":null},
+   "rolling_12m":{"windows":24,"behind":15}
+  },
+  "direct":{
+   "12m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2025-08-31","end":"2026-08-31","years":1.0,"n_obs":245,"excess":0.083245,"tracking_error":0.069409,"fund_return":null,"comparator_return":null,"t":1.197052,"p":0.231286,"q":0.631245,"tests":32,"distinguishable":false},
+   "24m":{"status":"ok","reason":null,"comparator":"Nifty 100 with dividends","start":"2024-08-31","end":"2026-08-31","years":2.0,"n_obs":491,"excess":0.018708,"tracking_error":0.06898,"fund_return":null,"comparator_return":null,"t":0.46132,"p":0.644569,"q":0.850039,"tests":32,"distinguishable":false},
+   "long":{"status":"not_available","reason":"NAV history on file starts on 2022-08-12; a 60-month window to 2026-08-31 needs it by 2021-08-31","comparator":"Axis Nifty 100 Index Fund","start":"2022-08-12","end":"2026-08-31","years":4.05,"n_obs":992,"excess":null,"tracking_error":null,"fund_return":null,"comparator_return":null,"t":null,"p":null,"q":null,"tests":null,"distinguishable":null},
+   "rolling_12m":{"windows":24,"behind":13}
+  }
+ },
+ "provenance":{"month":"2026-08","file":"quant/quant_Large_Cap_Fund_31_Aug_2026.xlsx","sheet":"quant_Large_Cap_Fund","gap_to_stated_total_lakh":0.03}
+}

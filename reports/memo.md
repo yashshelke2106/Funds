@@ -8,57 +8,63 @@
 
 ## Recommendation
 
-**Drop no fund for low active share. Flag the 10 funds below 0.40 active share by showing the index-fund alternative and the fee gap, and take one of them, UTI Large Cap, off the default list for new regular-plan money until a review in six months.**
+**Drop no fund for low active share. Flag the 10 funds below 0.40 by showing the index-fund alternative and the fee gap, and take one of them, UTI Large Cap, off the default list for new regular-plan money until a review in six months.**
 
-This is not a sell call. The evidence does not support telling existing investors to exit, and exits carry tax and exit-load costs this study did not measure.
+This is not a sell call: the evidence does not support exits, and their costs were not measured. It is an exercise for a product team, not investment advice.
 
 ## What the data shows
 
-1. **Most large-cap money sits in portfolios that are about two-thirds index.** Active share against the Nifty 100 runs from 0.29 (Canara Robeco Large Cap) to 0.73 (quant Large Cap). 10 of 17 funds are below 0.40; they hold 68% of the group's regular-plan assets (₹1,84,493 cr). For scale, a Nifty 50 ETF scores 0.17 against the Nifty 100.
-2. **The fee for that exposure is certain.** Regular-plan investors in the 10 funds pay 0.83 to 1.47 percentage points a year (mean 1.10) above the regular plan of a Nifty 100 index fund: about ₹2,197 per ₹1 lakh over two years, and ₹1,783 cr a year at Q4 FY26 assets. Charged against only the part of the portfolio that differs from the index, that is 3.2% a year, against 2.5% for the 7 more active funds.
-3. **Low active share did not mean worse returns in this window.** After regular-plan fees, 9 of the 10 beat the Nifty 100 TRI over 24 months (+0.22% to +4.90% a year), while 3 of the 7 more active funds trailed it. Only 2 of 17 funds (UTI Large Cap and Sundaram Large Cap) did worse than the index fund's regular plan, which itself trailed the TRI by 0.66% a year.
-4. **Two years cannot separate skill from noise.** On 491 daily returns, 1 of 17 funds has an excess return statistically different from zero (Motilal Oswal Large Cap, t = +2.10), about what chance alone produces. The picture also moves: over the latest 12 months, 8 of the 10 trailed the TRI.
+1. **Most large-cap money sits in portfolios that are about two-thirds index.** Active share against the Nifty 100 runs from 0.29 (Canara Robeco Large Cap) to 0.73 (quant Large Cap). The 10 funds below 0.40 hold 68% of the group's regular-plan assets (₹1,84,501 cr). A Nifty 50 ETF scores 0.17.
+2. **The fee for that exposure is certain.** Regular-plan investors in the 10 pay 0.83 to 1.47 percentage points a year (mean 1.10) above a Nifty 100 index fund's regular plan: about ₹2,197 per ₹1 lakh over two years, and ₹1,783 cr a year at Q4 FY26 assets.
+3. **Returns do not settle it, because the answer changes with the window.** After regular-plan fees, 9 of the 10 beat the Nifty 100 TRI over 24 months, and 3 of the 7 more active funds trailed it. Over the latest 12, which the portfolios cover, 8 of the 10 trailed it, against 2 of the 7.
+4. **Two years cannot separate skill from noise.** One fund passes the usual 5% test (Motilal Oswal Large Cap, t = +1.98); corrected for testing 32 funds, none does. Over five years 19 of 27 funds beat the Axis Nifty 100 Index Fund's regular plan, which trails the index by about 0.91 points a year; allowing for that, 14 are ahead, and only Nippon India Large Cap, one of the 10, by more than chance. Closed funds are missing there: S&P's [SPIVA scorecard](https://www.spglobal.com/spdji/en/documents/spiva/spiva-india-scorecard-mid-year-2026.pdf), which counts them and uses a broader index, puts 85% behind.
 
 ## Why UTI Large Cap is treated differently
 
-It is the only fund below the threshold and behind the index on every test run (30 of 30 combinations of threshold, weight definition and performance measure). Its regular plan returned −1.57% a year against the TRI over 24 months, the lowest of the 17, and −0.91% against the index fund's regular plan; it was behind in 18 of 24 rolling 12-month windows. The direct plan is also behind (−0.78%), so distributor commission is not the cause, and adjusting for its lower market sensitivity (beta 0.92) widens the gap (−1.76%). The portfolio overlaps the index by 66%, and investors pay 1.16 points a year above the index fund (₹128 cr a year on ₹11,053 cr).
+One rule for every fund: pause one that is below 0.40 **and** behind the index after fees over both 24 and 12 months. Only UTI Large Cap meets it. Its regular plan returned −1.57% a year against the TRI over 24 months, the lowest of the 17, and −3.15% over 12. It keeps that label in all 30 combinations of threshold, weights and performance measure. Investors pay 1.16 points a year above the index fund (₹128 cr a year on ₹11,053 cr) for a portfolio that overlaps the index by 66%.
 
-The shortfall is **not statistically significant** (t = −0.86). The case is an asymmetry: the fee is certain, evidence of value for it is absent, and pausing a recommendation for new money is cheap to reverse. A recommended list should require evidence that a fund earns its fee, not proof that it fails.
+What speaks against singling it out:
+
+- The shortfall is **not statistically significant** (t = −0.97).
+- Costs explain it. The regular plan charges 1.78% a year; before that the fund was 0.2 points ahead of the index. Half of the shortfall is the regular plan's extra cost over the direct plan, also behind (−0.78%).
+- Others lag too. It trailed in 18 of 24 rolling 12-month windows, Sundaram Large Cap in 24 and HDFC Large Cap in 22, both above 0.40. Of the funds left out, 4 did worse over 24 months.
+
+The case is an asymmetry: the fee is certain, the fund lagged in both windows, and pausing is cheap to reverse. Proof is not the test, because no fund here passes it.
 
 ## What this does not tell you
 
-- **It describes; it does not forecast.** Portfolios cover 12 months and returns 24. Nothing here shows that low active share predicts underperformance.
-- **The threshold is a judgement.** 0.40 sits in the widest gap in the data (any value from 0.369 to 0.433 gives the same groups). At the textbook 0.60, 16 of 17 funds would be "closet", which reflects SEBI's rule that large-cap funds hold 80% in the top 100 stocks, not fund behaviour.
-- **Benchmark weights are a proxy:** the Bandhan Nifty 100 Index Fund's disclosed portfolio (tracking error 0.03% a year), not NSE's weights. Every fund is measured against the Nifty 100, though some state the BSE 100.
-- **15 smaller funds are unclassified** because their portfolios were not collected. Do not apply the flag to them.
-- **Rupee totals** use one quarter of assets (Jan to Mar 2026) and simple accrual. They are fees paid above an index fund, not money lost.
-- **Timing and survivorship.** Portfolios are month-end snapshots, treated as known from the 11th of the next month; trading inside a month is invisible. No large-cap scheme closed or merged in the window (150 scheme codes present at both ends).
+- **It describes; it does not forecast.** Nothing here shows that low active share predicts underperformance.
+- **The threshold is a judgement.** No fund scores between 0.369 and 0.433, so any threshold in that gap gives the same groups. Two wider gaps higher up set apart only one or two funds. The textbook 0.60 would label 16 of 17.
+- **Benchmark weights are a proxy:** the Bandhan Nifty 100 Index Fund's disclosed portfolio, not NSE's weights. Funds tracking one index differ by at most 1.16 points. Some funds name the BSE 100 instead.
+- **The 17 funds were picked by size** in January to March 2026, inside the return window, which favours funds that had done well: 4 trailed the TRI over 24 months, against 8 of the 15 left out. Do not flag those 15: their portfolios were not collected.
+- **Rupee totals** use one quarter of assets and simple accrual. They are fees paid above an index fund, not money lost.
+- **Timing.** Month-end portfolios are treated as known from the 11th of the next month. No large-cap scheme closed or merged in the 24 months.
 
 ## Next steps
 
-1. Add the fee-gap and index-alternative line to the 10 fund pages; pause UTI Large Cap for new regular-plan money.
-2. Re-run in March 2027, with 18 months of portfolios and 30 of returns. Reinstate UTI Large Cap if its 24-month regular-plan return is ahead of the index fund's.
+1. Add the fee gap and the index alternative to the 10 fund pages; pause UTI Large Cap for new money.
+2. Re-run in March 2027, with 18 months of portfolios and 30 of returns. Reinstate it if its 24-month regular-plan return is ahead of the index fund's.
 
 ## Fund-level results
 
 | Fund | Active share | Regular-plan fee above index fund (pp/yr) | Regular-plan excess vs TRI, 24m (%/yr) | t-stat | Same, latest 12m (%/yr) | Fee gap at Q4 FY26 AAUM (₹ cr/yr) | Class |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Canara Robeco Large Cap | 0.29 | 1.06 | +0.65 | +0.46 | −1.09 | 103 | Closet |
-| Mirae Asset Large Cap | 0.32 | 0.94 | +0.95 | +0.73 | −0.40 | 227 | Closet |
-| Aditya Birla Sun Life Large Cap | 0.34 | 1.03 | +0.22 | +0.15 | −0.75 | 247 | Closet |
-| UTI Large Cap | 0.34 | 1.16 | −1.57 | −0.86 | −3.15 | 128 | Closet, underperforming |
-| Kotak Large Cap | 0.34 | 1.14 | +0.42 | +0.33 | −0.25 | 91 | Closet |
-| Motilal Oswal Large Cap | 0.36 | 1.42 | +4.90 | +2.10 | −0.74 | 28 | Closet |
-| Axis Large Cap | 0.36 | 1.00 | +0.60 | +0.29 | +0.35 | 196 | Closet |
-| Bandhan Large Cap | 0.36 | 1.47 | +1.89 | +0.94 | +3.10 | 24 | Closet |
-| ICICI Prudential Large Cap | 0.36 | 0.83 | +0.33 | +0.20 | −2.15 | 426 | Closet |
+| Canara Robeco Large Cap | 0.29 | 1.06 | +0.65 | +0.45 | −1.09 | 103 | Closet |
+| Mirae Asset Large Cap | 0.32 | 0.94 | +0.95 | +0.78 | −0.40 | 227 | Closet |
+| Aditya Birla Sun Life Large Cap | 0.34 | 1.03 | +0.22 | +0.10 | −0.75 | 247 | Closet |
+| UTI Large Cap | 0.34 | 1.16 | −1.57 | −0.97 | −3.15 | 128 | Closet, underperforming |
+| Kotak Large Cap | 0.34 | 1.14 | +0.42 | +0.32 | −0.25 | 91 | Closet |
+| Motilal Oswal Large Cap | 0.36 | 1.42 | +4.90 | +1.98 | −0.74 | 28 | Closet |
+| Axis Large Cap | 0.36 | 1.00 | +0.60 | +0.25 | +0.35 | 196 | Closet |
+| Bandhan Large Cap | 0.36 | 1.47 | +1.89 | +1.01 | +3.10 | 24 | Closet |
+| ICICI Prudential Large Cap | 0.36 | 0.83 | +0.33 | +0.13 | −2.15 | 426 | Closet |
 | Nippon India Large Cap | 0.37 | 0.94 | +1.12 | +0.65 | −1.65 | 312 | Closet |
-| Tata Large Cap | 0.43 | 1.45 | +0.48 | +0.27 | +2.97 | 33 | Truly active |
-| HDFC Large Cap | 0.46 | 0.98 | −0.51 | −0.28 | +0.62 | 281 | Truly active |
-| SBI Large Cap | 0.47 | 0.88 | +1.96 | +1.06 | +1.43 | 334 | Truly active |
-| Sundaram Large Cap | 0.47 | 1.33 | −1.11 | −0.53 | −0.61 | 38 | Truly active |
-| Franklin India Large Cap | 0.48 | 1.30 | +1.39 | +0.61 | +0.22 | 84 | Truly active |
-| DSP Large Cap | 0.54 | 1.36 | −0.39 | −0.15 | −3.04 | 71 | Truly active |
-| quant Large Cap | 0.73 | 1.51 | +0.40 | +0.08 | +6.72 | 40 | Truly active |
+| Tata Large Cap | 0.43 | 1.45 | +0.48 | +0.30 | +2.97 | 33 | Truly active |
+| HDFC Large Cap | 0.46 | 0.98 | −0.51 | −0.33 | +0.62 | 281 | Truly active |
+| SBI Large Cap | 0.47 | 0.88 | +1.96 | +1.16 | +1.43 | 334 | Truly active |
+| Sundaram Large Cap | 0.47 | 1.33 | −1.11 | −0.61 | −0.61 | 38 | Truly active |
+| Franklin India Large Cap | 0.48 | 1.30 | +1.39 | +0.58 | +0.22 | 84 | Truly active |
+| DSP Large Cap | 0.54 | 1.36 | −0.39 | −0.24 | −3.04 | 71 | Truly active |
+| quant Large Cap | 0.73 | 1.51 | +0.40 | +0.16 | +6.72 | 40 | Truly active |
 
-Active share: 12-month mean against the Nifty 100 proxy, futures included. Fee gap: regular plan minus the Bandhan Nifty 100 Index Fund regular plan (mean TER 0.62%). Excess: annualised regular-plan return minus the Nifty 100 TRI (−0.91% a year over the window). t-stat: approximate, information ratio × √years. Methods: `README.md`; every judgement call: `DECISIONS.md`.
+Active share: 12-month mean against the Nifty 100 proxy, futures included. Fee gap: regular plan minus the Bandhan Nifty 100 Index Fund regular plan (mean TER 0.62%). Excess: annualised regular-plan return minus the Nifty 100 TRI (−0.91% a year over the window); the index fund's own regular plan trailed it by 0.66%. t-stat: Newey-West, on 491 daily excess returns. Methods: `README.md`; every judgement call: `DECISIONS.md`.

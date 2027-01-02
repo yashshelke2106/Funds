@@ -60,6 +60,12 @@ def combine(frames: list[pd.DataFrame]) -> pd.DataFrame:
     return df[["date", "tri"]]
 
 
+def read_tri(files: list[Path], end=config.WINDOW_END) -> pd.DataFrame:
+    """All downloads joined and cut at the end of the window, so an older release rebuilds the same after newer files arrive."""
+    tri = combine([parse_tri_file(p) for p in files])
+    return tri[tri["date"] <= end].reset_index(drop=True)
+
+
 def check_coverage(tri: pd.DataFrame, start=config.NAV_START, end=config.WINDOW_END,
                    max_gap_days: int = 7) -> None:
     """Must span [start, end] (first/last trading day within 5 days) with no calendar gap > 7 days."""
@@ -74,7 +80,7 @@ def check_coverage(tri: pd.DataFrame, start=config.NAV_START, end=config.WINDOW_
 
 def calendar_mismatch(tri: pd.DataFrame, nav: pd.DataFrame, codes: list[int],
                       start=config.NAV_START, end=config.WINDOW_END) -> pd.DataFrame:
-    t = set(pd.to_datetime(tri["date"]))
+    t = {d for d in pd.to_datetime(tri["date"]) if pd.Timestamp(start) <= d <= pd.Timestamp(end)}
     rows = []
     for c in codes:
         n = pd.to_datetime(nav.loc[nav.scheme_code == c, "nav_date"])
@@ -131,7 +137,7 @@ def run() -> Path:
         raise BenchmarkFormatError(f"price-return files in data/raw/benchmark: {pr}. Move them out; TRI only.")
     if not files:
         raise FileNotFoundError("no TRI CSVs in data/raw/benchmark")
-    tri = combine([parse_tri_file(p) for p in files])
+    tri = read_tri(files)
     check_coverage(tri)
     out = config.INTERIM / "benchmark_tri.parquet"
     tri.to_parquet(out, index=False)

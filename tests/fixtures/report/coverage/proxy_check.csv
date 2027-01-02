@@ -1,0 +1,31 @@
+benchmark_id,index_fund_a,index_fund_b,month,active_share_between
+nifty100,BANDHAN NIFTY 100 INDEX FUND,Motilal Oswal Nifty 100 ETF,2025-10,0.006339544850473904
+nifty100,Motilal Oswal Nifty 100 ETF,Nippon India ETF Nifty 100,2025-10,0.006263468201159268
+nifty_midcap150,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,DSP Nifty Midcap 150 ETF,2026-08,0.007748216853208147
+nifty_midcap150,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-06,0.009662070358795731
+nifty_midcap150,Aditya Birla Sun Life Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-08,0.008027938469612925
+nifty_midcap150,DSP Nifty Midcap 150 ETF,DSP Nifty Midcap 150 Index Fund,2026-08,0.007543019938551028
+nifty_midcap150,DSP Nifty Midcap 150 ETF,Motilal Oswal Nifty Midcap 150 Index Fund,2026-08,0.0077775412257026656
+nifty_midcap150,DSP Nifty Midcap 150 ETF,Nippon India ETF Nifty Midcap 150,2026-06,0.005998574004601903
+nifty_midcap150,DSP Nifty Midcap 150 ETF,Nippon India ETF Nifty Midcap 150,2026-08,0.009477619185657753
+nifty_midcap150,DSP Nifty Midcap 150 ETF,Nippon India Nifty Midcap 150 Index Fund,2026-06,0.005999367067129834
+nifty_midcap150,DSP Nifty Midcap 150 ETF,Nippon India Nifty Midcap 150 Index Fund,2026-08,0.009441079383085362
+nifty_midcap150,DSP Nifty Midcap 150 ETF,Tata Nifty Midcap 150 Index Fund,2026-06,0.010590373676521755
+nifty_midcap150,DSP Nifty Midcap 150 ETF,Tata Nifty Midcap 150 Index Fund,2026-07,0.005935396703869011
+nifty_midcap150,DSP Nifty Midcap 150 ETF,Tata Nifty Midcap 150 Index Fund,2026-08,0.011558182894266156
+nifty_midcap150,DSP Nifty Midcap 150 ETF,UTI Nifty Midcap 150 Exchange Traded Fund,2026-08,0.007418336323458751
+nifty_midcap150,DSP Nifty Midcap 150 ETF,UTI Nifty Midcap 150 Index Fund,2026-08,0.007712904414698933
+nifty_midcap150,DSP Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-06,0.009909603781836673
+nifty_midcap150,DSP Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-08,0.008101524259616296
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-06,0.009650412892254451
+nifty_midcap150,Motilal Oswal Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-08,0.008028836151564927
+nifty_midcap150,Nippon India ETF Nifty Midcap 150,Tata Nifty Midcap 150 Index Fund,2026-06,0.0102756330222581
+nifty_midcap150,Nippon India ETF Nifty Midcap 150,Tata Nifty Midcap 150 Index Fund,2026-08,0.008100430757326527
+nifty_midcap150,Nippon India Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-06,0.01027494530192206
+nifty_midcap150,Nippon India Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-08,0.008096698733366024
+nifty_midcap150,SBI Nifty Midcap 150 ETF,Tata Nifty Midcap 150 Index Fund,2026-06,0.009807002131780578
+nifty_midcap150,SBI Nifty Midcap 150 Index Fund,Tata Nifty Midcap 150 Index Fund,2026-06,0.009657424130713195
+nifty_midcap150,Tata Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Exchange Traded Fund,2026-06,0.009901301054185862
+nifty_midcap150,Tata Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Exchange Traded Fund,2026-08,0.008065579490848076
+nifty_midcap150,Tata Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Index Fund,2026-06,0.009663158369687022
+nifty_midcap150,Tata Nifty Midcap 150 Index Fund,UTI Nifty Midcap 150 Index Fund,2026-08,0.008042053790913772

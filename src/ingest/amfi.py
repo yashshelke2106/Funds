@@ -143,7 +143,7 @@ def download_history_snapshot(d: date, dest_dir: Path = config.RAW_AMFI) -> Path
     df = parse_amfi_text(text, "history")
     if not (df["nav_date"] == d).any():
         raise RuntimeError(f"AMFI history report for {d} contains no NAVs dated {d} (holiday?). "
-                           "Change SURVIVORSHIP_SNAPSHOT_DATE in src/config.py.")
+                           f"Change survivorship_snapshot in releases/{config.RELEASE}.toml.")
     path = dest_dir / f"NAVHistory_{d.isoformat()}.txt"
     path.write_text(text, encoding="utf-8")
     return path
@@ -154,7 +154,7 @@ def navall_snapshot(d: date = config.NAVALL_SNAPSHOT_DATE, dest_dir: Path = conf
     path = dest_dir / f"NAVAll_{d.isoformat()}.txt"
     if not path.exists():
         have = sorted(p.name for p in dest_dir.glob("NAVAll_*.txt"))
-        raise FileNotFoundError(f"{path} missing (have: {have}). NAVALL_SNAPSHOT_DATE in src/config.py "
+        raise FileNotFoundError(f"{path} missing (have: {have}). navall_snapshot in releases/{config.RELEASE}.toml "
                                 "must name a NAVAll file on disk that matches the cached mfapi data.")
     return path
 

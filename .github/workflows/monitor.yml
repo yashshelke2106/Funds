@@ -1,0 +1,59 @@
+name: data health
+
+# Asks once a week, and daily while a new month becomes due, whether the published data is behind and whether AMFI and
+# mfapi.in still answer in the form the parsers expect (scripts/check_health.py). The result is one GitHub issue labelled
+# data-health: opened when something needs doing, kept up to date, closed when it is resolved.
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"          # Mondays, 09:53 in India
+    - cron: "23 4 12-20 * *"      # portfolios for the month before are due from the 12th
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: data-health              # a Monday between the 12th and the 20th starts two runs; they take turns
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: check the data and its sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write               # the one issue it opens, edits and closes
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Find the open issue
+        id: issue
+        run: |
+          gh label create data-health --force --color D93F0B --description "The published data or one of its sources needs attention"
+          number=$(gh issue list --label data-health --state open --limit 1 --json number --jq '.[].number')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          if [ -n "$number" ]; then gh issue view "$number" --json body --jq .body > open_issue.md; fi
+      - name: Check
+        id: check
+        run: |
+          python3 scripts/check_health.py --open-issue open_issue.md --report health.md
+          cat health.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the issue
+        if: steps.check.outputs.action != 'none'
+        env:
+          ACTION: ${{ steps.check.outputs.action }}
+          TITLE: ${{ steps.check.outputs.title }}
+          NUMBER: ${{ steps.issue.outputs.number }}
+        run: |
+          case "$ACTION" in
+            open)   gh issue create --label data-health --title "$TITLE" --body-file health.md ;;
+            update) gh issue edit "$NUMBER" --title "$TITLE" --body-file health.md ;;
+            close)  gh issue close "$NUMBER" --comment "Resolved, checked by $RUN_URL" ;;
+            *)      echo "unknown action: $ACTION"; exit 1 ;;
+          esac

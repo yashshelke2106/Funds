@@ -13,7 +13,7 @@ WHERE NOT is_option;
 -- Benchmark = the selected Nifty 100 index fund's equity weights (D-010 resolved; it holds no derivatives,
 -- which tests/t06 checks).
 CREATE OR REPLACE TABLE intermediate.benchmark_weights AS
-SELECT w.month, w.sec_key, w.w_equity_only AS w_bench
+SELECT w.month, w.sec_key, w.w_equity_only AS w_bench, w.non_ordinary
 FROM intermediate.fund_weights w
 JOIN staging.benchmark_proxy b ON b.fund_id = w.fund_id AND b.selected
 WHERE w.w_equity_only <> 0;

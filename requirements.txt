@@ -1,8 +1,12 @@
+# What the pipeline and its tests import, as ranges the tests pass on. Install the exact versions from requirements.lock,
+# which is resolved from this file. After a change here, rebuild both locks: run the command printed at the top of
+# requirements.lock, then the one at the top of requirements-dev.lock. Add --upgrade to move to the newest versions.
 pandas>=2.2,<4
-numpy>=1.26
-pyarrow>=16
-requests>=2.32
-openpyxl>=3.1
-xlrd>=2.0.1   # legacy BIFF .xls only (Nippon India, D-034); xlrd 2.x dropped .xlsx support by design
-duckdb>=1.1
-pytest>=8
+numpy>=1.26,<3
+pyarrow>=16            # no upper limit: a new major every quarter, so the number says nothing about breakage
+requests>=2.32,<3
+openpyxl>=3.1,<4
+xlrd>=2.0.1,<3         # legacy BIFF .xls only (Nippon India, D-034); xlrd 2.x dropped .xlsx support by design
+duckdb>=1.1,<3
+jsonschema>=4.23,<5    # src/publish/verify.py: the published files against schemas/
+pytest>=8,<10          # a dependency, not a tool: the pipeline's last step runs the tests

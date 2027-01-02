@@ -8,7 +8,7 @@ WITH f AS (
     WHERE w.fund_id NOT IN (SELECT fund_id FROM staging.benchmark_proxy WHERE selected)
       AND w.fund_id NOT IN (SELECT fund_id FROM staging.reference_portfolios)),
 fm AS (SELECT DISTINCT fund_id, month FROM f),
-b AS (SELECT fm.fund_id, fm.month, bw.sec_key, bw.w_bench FROM fm JOIN intermediate.benchmark_weights bw USING (month))
+b AS (SELECT fm.fund_id, fm.month, bw.sec_key, bw.w_bench, bw.non_ordinary FROM fm JOIN intermediate.benchmark_weights bw USING (month))
 SELECT coalesce(f.fund_id, b.fund_id)  AS fund_id,
        coalesce(f.month, b.month)      AS month,
        coalesce(f.sec_key, b.sec_key)  AS sec_key,
@@ -16,7 +16,7 @@ SELECT coalesce(f.fund_id, b.fund_id)  AS fund_id,
        coalesce(f.w_equity_only, 0)    AS w_fund_equity_only,
        coalesce(b.w_bench, 0)          AS w_bench,
        coalesce(f.no_isin, false)      AS no_isin,
-       coalesce(f.non_ordinary, false) AS non_ordinary,
+       coalesce(f.non_ordinary, b.non_ordinary) AS non_ordinary,     -- whichever side holds it (D-107)
        coalesce(f.foreign_isin, false) AS foreign_isin
 FROM f FULL OUTER JOIN b ON f.fund_id = b.fund_id AND f.month = b.month AND f.sec_key = b.sec_key;
 

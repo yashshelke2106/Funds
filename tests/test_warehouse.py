@@ -17,7 +17,7 @@ import pandas as pd
 import pytest
 
 from src.quality.holdings_checks import INDEX_FUTURE_REFERENCE, index_future_key
-from src.warehouse.build import WarehouseTestError, build
+from src.warehouse.build import SQL_DIR, WarehouseTestError, build
 
 FIX = Path(__file__).parent / "fixtures" / "warehouse"
 WINDOW = (date(2026, 1, 1), date(2026, 12, 31))
@@ -208,3 +208,37 @@ def test_t07_wrong_disclosure_date_is_caught(tmp_path):
         h = h.copy(); h.loc[h.fund_id == "dsp_lc", "available_from"] = h.loc[h.fund_id == "dsp_lc", "as_of"]; return h
     _mutate_parquet(inp, "holdings", early)
     _expect(tmp_path, inp, "t07_available_from")
+
+
+def _altered_sql(tmp_path, name, change):
+    """A copy of sql/ with one file changed, to prove that a check notices a broken rule."""
+    d = tmp_path / "sql"
+    shutil.copytree(SQL_DIR, d)
+    f = d / name
+    new = change(f.read_text(encoding="utf-8"))
+    assert new != f.read_text(encoding="utf-8")
+    f.write_text(new, encoding="utf-8")
+    return d
+
+
+def test_t08_a_preference_share_only_the_index_fund_holds_is_caught(tmp_path):
+    inp = _copy(tmp_path)
+
+    def pref(h):                                           # turn one share of the index fund into a preference share
+        h = h.copy()
+        i = h.index[(h.fund_id == "bandhan_n100") & (h.section == "equity")][-1]
+        h.loc[i, "isin"] = "INE494B04019"
+        return h
+    _mutate_parquet(inp, "holdings", pref)
+    build(tmp_path / "ok.duckdb", inp / "interim", inp / "reference", window=WINDOW)            # flagged, so the check passes
+    old = _altered_sql(tmp_path, "marts/10_marts.sql", lambda s: s.replace("coalesce(f.non_ordinary, b.non_ordinary)",
+                                                                           "coalesce(f.non_ordinary, false)"))
+    with pytest.raises(WarehouseTestError, match="t08_non_ordinary_not_flagged"):
+        build(tmp_path / "wh.duckdb", inp / "interim", inp / "reference", old, WINDOW)
+
+
+def test_a_check_file_with_two_statements_is_refused(tmp_path):
+    two = _altered_sql(tmp_path, "tests/t08_security_flags.sql", lambda s: s + "\nSELECT 1 WHERE false;")
+    inp = _copy(tmp_path)
+    with pytest.raises(WarehouseTestError, match="must hold one statement"):
+        build(tmp_path / "wh.duckdb", inp / "interim", inp / "reference", two, WINDOW)

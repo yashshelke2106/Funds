@@ -1,0 +1,23 @@
+{
+  "name": "closet-index-monitor-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static site; these are development tools only. Nothing here is shipped to the browser.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node test/server.js 8000",
+    "screens": "node test/screens.js",
+    "overview": "node test/overview.js",
+    "test:unit": "node --test \"test/unit/*.test.js\"",
+    "test:browser": "node --test --test-concurrency=1 \"test/browser/*.test.js\"",
+    "test": "npm run test:unit && npm run test:browser"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "puppeteer-core": "26.3.0"
+  }
+}

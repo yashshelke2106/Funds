@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yashshelke2106/Funds/schemas/funds.schema.json",
+  "title": "All funds",
+  "description": "funds.json: one summary per published fund.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release",
+    "funds"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "release": {
+      "$ref": "#/$defs/month"
+    },
+    "funds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "name",
+          "former_names",
+          "amc",
+          "category",
+          "benchmark_id",
+          "label",
+          "portfolio",
+          "fees",
+          "returns"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 80,
+            "not": {
+              "pattern": "(^|-)vs(-|$)"
+            }
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "former_names": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Names the fund had earlier in the returns window, oldest first, from AMFI's expense-ratio files. Large-cap funds only."
+          },
+          "amc": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "Large Cap",
+              "Large & Mid Cap",
+              "Mid Cap",
+              "Small Cap",
+              "Flexi Cap",
+              "Multi Cap",
+              "Focused",
+              "Value",
+              "Contra",
+              "Dividend Yield",
+              "ELSS"
+            ]
+          },
+          "benchmark_id": {
+            "enum": [
+              "nifty100",
+              "nifty_largemidcap250",
+              "nifty_midcap150",
+              "nifty_smallcap250",
+              "nifty500",
+              "nifty500_multicap_50_25_25"
+            ]
+          },
+          "label": {
+            "enum": [
+              "index_like",
+              "more_active",
+              null
+            ],
+            "description": "Large-cap funds with a portfolio only. index_like: 12-month mean active share below the cut-off in meta.json."
+          },
+          "portfolio": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "month",
+                  "active_share",
+                  "active_share_mean",
+                  "active_share_min",
+                  "active_share_max",
+                  "months",
+                  "out_of_index_weight",
+                  "net_assets_crore",
+                  "stocks_in_file"
+                ],
+                "properties": {
+                  "month": {
+                    "$ref": "#/$defs/month"
+                  },
+                  "active_share": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Latest month"
+                  },
+                  "active_share_mean": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Mean of the measured months"
+                  },
+                  "active_share_min": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "active_share_max": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "months": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "out_of_index_weight": {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 2
+                  },
+                  "net_assets_crore": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "stocks_in_file": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          },
+          "fees": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "gap_regular",
+                  "gap_direct"
+                ],
+                "properties": {
+                  "gap_regular": {
+                    "type": "number"
+                  },
+                  "gap_direct": {
+                    "type": "number"
+                  }
+                }
+              }
+            ]
+          },
+          "returns": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "excess_12m_regular",
+                  "excess_24m_regular",
+                  "excess_24m_direct",
+                  "distinguishable_24m_regular"
+                ],
+                "properties": {
+                  "excess_12m_regular": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "excess_24m_regular": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "excess_24m_direct": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "distinguishable_24m_regular": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "month": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+    },
+    "share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}
